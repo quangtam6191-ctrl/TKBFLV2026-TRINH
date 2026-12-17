@@ -3640,5 +3640,231 @@ Sau đó bấm Commit changes → chờ 1–2 phút → quay lại trang web nh�
     window.addEventListener('load', keepQuote);
   })();
 </script>
+  <style id="tkb-remove-dots-css">
+  /* Ẩn chấm tròn giả (::before / ::after) và class chấm trong ô môn học (không đụng thanh Live Sheet & ngôi sao ★) */
+  table td::before,
+  table td::after,
+  table td *::before,
+  table td *::after,
+  .tkb-cell::before,
+  .tkb-cell::after,
+  .tkb-cell *::before,
+  .tkb-cell *::after,
+  .tkb-grid [class*="cell"]::before,
+  .tkb-grid [class*="cell"]::after,
+  .tkb-grid [class*="cell"] *::before,
+  .tkb-grid [class*="cell"] *::after,
+  .card [class*="subject"]:not(.footer-note)::before,
+  .card [class*="subject"]:not(.footer-note)::after,
+  table td [class*="dot" i],
+  table td [class*="bullet" i],
+  table td [class*="indicator" i],
+  table td [class*="marker" i],
+  .tkb-cell [class*="dot" i],
+  .tkb-cell [class*="bullet" i],
+  .tkb-cell [class*="indicator" i],
+  .tkb-cell [class*="marker" i],
+  .tkb-grid [class*="dot" i],
+  .tkb-grid [class*="bullet" i] {
+    display: none !important;
+    content: none !important;
+  }
+</style>
+
+<script id="tkb-fix-dots-and-times">
+  (function () {
+    // Khung giờ đúng theo ảnh bạn gửi (giữ nguyên hàng "Sinh hoạt đầu giờ" 7:45 - 8:00)
+    var TIMES_TH = [
+      '8:00 - 8:30',   // Tiết 1
+      '8:35 - 9:15',   // Tiết 2
+      '9:30 - 10:05',  // Tiết 3
+      '10:10 - 10:45', // Tiết 4
+      '13:15 - 13:50', // Tiết 5
+      '13:55 - 14:30', // Tiết 6
+      '14:45 - 15:20', // Tiết 7
+      '15:25 - 16:00'  // Tiết 8
+    ];
+
+    var TIMES_THCS_THPT = [
+      '8:00 - 8:45',   // Tiết 1
+      '8:50 - 9:35',   // Tiết 2
+      '9:50 - 10:35',  // Tiết 3
+      '10:40 - 11:25', // Tiết 4
+      '13:05 - 14:00', // Tiết 5
+      '14:05 - 14:50', // Tiết 6
+      '15:00 - 15:45', // Tiết 7
+      '15:50 - 16:35'  // Tiết 8
+    ];
+
+    var rxTimeRange = /^\s*\d{1,2}\s*:\s*\d{2}\s*[-–]\s*\d{1,2}\s*:\s*\d{2}\s*$/;
+    var rxLeadingDot = /^[\s\u00A0]*[•●∙·▪◦‣‧]+[\s\u00A0]*/;
+    var rxGrade = /\b(1[0-2]|[1-9])\s*[A-Za-z]\d/; // Chỉ khớp mã lớp như 1A1, 6A1, 10A1, 11A1
+    var busy = false;
+
+    function getCells() {
+      return Array.prototype.slice.call(
+        document.querySelectorAll('table tbody td, .tkb-cell, .tkb-grid > div')
+      );
+    }
+
+    // 1. Bỏ sạch chấm tròn màu trước tên môn (thẻ tròn HTML, SVG nhỏ, hoặc ký tự •)
+    function removeDots() {
+      var cells = getCells();
+      for (var i = 0; i < cells.length; i++) {
+        var cell = cells[i];
+        if (cell.closest('.toolbar, .card-footer-deco, .tkb-deco-footer, footer, .footer-note')) continue;
+
+        var els = cell.querySelectorAll('span, i, b, div, em, small, svg');
+        for (var j = 0; j < els.length; j++) {
+          var el = els[j];
+          var r = el.getBoundingClientRect();
+          if (el.tagName.toLowerCase() === 'svg') {
+            if (r.width > 0 && r.width <= 14 && r.height > 0 && r.height <= 14) {
+              el.style.setProperty('display', 'none', 'important');
+            }
+            continue;
+          }
+          if (el.children.length > 0) continue;
+          var txt = (el.textContent || '').trim();
+          var cs = getComputedStyle(el);
+          var br = parseFloat(cs.borderTopLeftRadius) || 0;
+          var isSmallEmpty = txt === '' && r.width > 0 && r.width <= 16 && r.height > 0 && r.height <= 16;
+          var isBulletOnly = /^[•●∙·▪◦‣‧]+$/.test(txt);
+          var isRoundDot = txt === '' && br >= 3 && r.width > 0 && r.width <= 18 && r.height > 0 && r.height <= 18;
+          if (isSmallEmpty || isBulletOnly || isRoundDot) {
+            el.style.setProperty('display', 'none', 'important');
+          }
+        }
+
+        var walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT, null);
+        var node;
+        while ((node = walker.nextNode())) {
+          if (node.parentElement && node.parentElement.closest('.sub-info, .class-tag, .tkb-time, td.time-cell')) continue;
+          if (rxLeadingDot.test(node.nodeValue)) {
+            node.nodeValue = node.nodeValue.replace(rxLeadingDot, '');
+          }
+        }
+      }
+    }
+
+    // 2. Nhận diện Tiểu học (khối 1–5) hay THCS/THPT (khối 6–12)
+    function isSecondaryOrHigh() {
+      var selects = document.querySelectorAll('select');
+      var isTeacherMode = false;
+      for (var s = 0; s < selects.length; s++) {
+        var sel = selects[s];
+        var val = String(sel.value || '');
+        var optTxt = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '';
+        if (val === 'teacher' || /giáo viên/i.test(optTxt)) {
+          isTeacherMode = true;
+        }
+      }
+
+      if (!isTeacherMode) {
+        for (var k = 0; k < selects.length; k++) {
+          var s2 = selects[k];
+          var txt2 = String(s2.value || '') + ' ' + (s2.options[s2.selectedIndex] ? s2.options[s2.selectedIndex].text : '');
+          var gm = txt2.match(rxGrade);
+          if (gm) return parseInt(gm[1], 10) >= 6;
+        }
+        var badge = document.querySelector('#entityBadge, .entity-badge, .card-header > :last-child');
+        if (badge) {
+          var bm = (badge.textContent || '').match(rxGrade);
+          if (bm) return parseInt(bm[1], 10) >= 6;
+        }
+        var h1 = document.querySelector('h1');
+        if (h1 && /\b(THCS|THPT)\b/i.test(h1.textContent || '')) return true;
+      }
+
+      // Chế độ Giáo viên: dùng giờ THCS/THPT khi mọi lớp đang hiện đều từ khối 6 trở lên
+      var tags = document.querySelectorAll('.class-tag');
+      if (tags.length > 0) {
+        var grades = [];
+        for (var t = 0; t < tags.length; t++) {
+          var tm = (tags[t].textContent || '').match(rxGrade);
+          if (tm) grades.push(parseInt(tm[1], 10));
+        }
+        if (grades.length > 0 && grades.every(function (g) { return g >= 6; })) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // 3. Lấy đúng 8 ô giờ tiết học (hỗ trợ cả <table> lẫn CSS Grid <div>)
+    function findTimeCells() {
+      var cells = Array.prototype.slice.call(document.querySelectorAll('td.time-cell, .tkb-time'));
+      if (cells.length < 8) {
+        cells = [];
+        var rows = document.querySelectorAll('table tbody tr');
+        for (var r = 0; r < rows.length; r++) {
+          var first = rows[r].querySelector('td, th');
+          if (first && rxTimeRange.test(first.textContent || '')) cells.push(first);
+        }
+      }
+      if (cells.length < 8) {
+        cells = Array.prototype.slice.call(document.querySelectorAll('.tkb-grid > div')).filter(function (el) {
+          return el.children.length <= 1 && rxTimeRange.test(el.textContent || '');
+        });
+      }
+      return cells.filter(function (el) {
+        return getComputedStyle(el).display !== 'none';
+      });
+    }
+
+    function applyBellTimes() {
+      var times = isSecondaryOrHigh() ? TIMES_THCS_THPT : TIMES_TH;
+      var cells = findTimeCells();
+      if (cells.length < 8) return;
+      var offset = (cells.length >= 9) ? (cells.length - 8) : 0;
+      for (var i = 0; i < 8; i++) {
+        var cell = cells[offset + i];
+        if (!cell) continue;
+        var target = cell.querySelector('.fit-txt') || cell;
+        if ((target.textContent || '').trim() !== times[i]) {
+          target.textContent = times[i];
+        }
+      }
+    }
+
+    function runAll() {
+      if (busy) return;
+      busy = true;
+      try {
+        removeDots();
+        applyBellTimes();
+      } finally {
+        busy = false;
+      }
+    }
+
+    var debounce = null;
+    function scheduleRun() {
+      clearTimeout(debounce);
+      debounce = setTimeout(runAll, 30);
+    }
+
+    function init() {
+      runAll();
+      setTimeout(runAll, 150);
+      setTimeout(runAll, 500);
+
+      document.addEventListener('change', function (e) {
+        if (e.target && e.target.tagName === 'SELECT') scheduleRun();
+      });
+
+      if (document.body && window.MutationObserver) {
+        new MutationObserver(scheduleRun).observe(document.body, {
+          childList: true,
+          subtree: true
+        });
+      }
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+    window.addEventListener('load', scheduleRun);
+  })();
+</script>
 </body>
 </html>
