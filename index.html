@@ -3483,5 +3483,132 @@ Sau đó bấm Commit changes → chờ 1–2 phút → quay lại trang web nh�
       '<rect x="132.5" y="18" width="17" height="59" rx="3.5" fill="#0066B3" stroke="#0C4A6E" stroke-width="2"/>' +
       '<rect x="136.5" y="27" width="9" height="33" rx="1.5" fill="#DBEAFE" opacity="0.8"/>' +
       '<rect x="151.5" y="28" width="15" height="49" rx="3.5" fill="#FBBF24" stroke="#
+<style id="tkb-footer-fix">
+  .card-footer-deco {
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    height: auto !important;
+    min-height: 48px !important;
+    margin-top: 6px !important;
+    padding: 0 6px 2px 6px !important;
+    border: none !important;
+  }
+  .card-footer-deco > svg {
+    display: block !important;
+    height: 48px !important;
+    width: auto !important;
+    flex-shrink: 0 !important;
+  }
+  .card-footer-deco .footer-note {
+    flex: 0 1 auto !important;
+    margin: 0 auto 4px auto !important;
+    background: #FFFFFF !important;
+    border: 1.8px dashed #F36F21 !important;
+    border-radius: 999px !important;
+    padding: 6px 18px !important;
+    font-family: "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    font-style: italic !important;
+    color: #9A3412 !important;
+    text-align: center !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    transition: opacity 0.25s ease !important;
+    opacity: 1;
+  }
+  .card-footer-deco .footer-note::before,
+  .card-footer-deco .footer-note::after {
+    content: " ★ ";
+    color: #F59E0B;
+    font-style: normal;
+  }
+  .card-footer-deco .footer-note.is-fading {
+    opacity: 0 !important;
+  }
+  @media print {
+    .card-footer-deco {
+      min-height: 12mm !important;
+      margin-top: 1.5mm !important;
+      padding: 0 1.5mm !important;
+    }
+    .card-footer-deco > svg {
+      height: 12mm !important;
+    }
+    .card-footer-deco .footer-note {
+      font-size: 10pt !important;
+      padding: 1.4mm 4.5mm !important;
+      border-width: 0.45mm !important;
+      opacity: 1 !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<script id="tkb-quote-rotator">
+  (function () {
+    var QUOTES = [
+      'Chúc các em có một ngày học tập hiệu quả!',
+      'Mỗi ngày đến trường là một ngày vui!',
+      'Học tập chăm chỉ, tự tin tỏa sáng nhé các em!',
+      'Hãy luôn tò mò, sáng tạo và dũng cảm đặt câu hỏi!',
+      'Một bước nhỏ mỗi ngày tạo nên thành công lớn!',
+      'Hôm nay cố gắng hơn hôm qua một chút là tuyệt vời rồi!',
+      'Đừng ngại thử sức — mỗi sai sót đều là một bài học quý!',
+      'Chúc cả lớp một ngày tràn đầy năng lượng và tiếng cười!',
+      'Kiến thức là hành trang vững chắc nhất cho tương lai!',
+      'Tập trung trong giờ học, hết mình khi vui chơi nhé!',
+      'Tin vào bản thân — các em làm được nhiều hơn mình nghĩ!',
+      'Chúc các em học tốt, hiểu sâu và luôn tích cực!'
+    ];
+    var timer = null;
+    var lastIdx = -1;
+    try { lastIdx = parseInt(localStorage.getItem('tkb_q_last') || '-1', 10); } catch (e) {}
+
+    function pick() {
+      var idx = Math.floor(Math.random() * QUOTES.length);
+      if (QUOTES.length > 1 && idx === lastIdx) idx = (idx + 1) % QUOTES.length;
+      lastIdx = idx;
+      try { localStorage.setItem('tkb_q_last', String(idx)); } catch (e) {}
+      return QUOTES[idx];
+    }
+
+    function show(fade) {
+      var el = document.querySelector('.footer-note');
+      if (!el) return;
+      var text = pick();
+      if (!fade) { el.textContent = text; return; }
+      el.classList.add('is-fading');
+      setTimeout(function () {
+        el.textContent = text;
+        el.classList.remove('is-fading');
+      }, 220);
+    }
+
+    function restart() {
+      clearInterval(timer);
+      timer = setInterval(function () {
+        if (!document.hidden) show(true);
+      }, 5000);
+    }
+
+    function run() {
+      show(false);
+      restart();
+      var el = document.querySelector('.footer-note');
+      if (el) el.onclick = function () { show(true); restart(); };
+      document.addEventListener('change', function (e) {
+        if (e.target && e.target.tagName === 'SELECT') {
+          setTimeout(function () { show(true); restart(); }, 100);
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+    else run();
+  })();
+</script>
 </body>
 </html>
