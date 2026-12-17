@@ -3133,6 +3133,7 @@ Sau đó bấm Commit changes → chờ 1–2 phút → quay lại trang web nh�
     { s: 'C', p: 4, label: '15:50 - 16:35' }
   ]
 };
+  
   <script id="hide-level-and-track">
   (function () {
     var rxLevel = /^cấp\s*[123](?:\s*[•·|\-–:]\s*.*)?$/i;
@@ -3185,56 +3186,55 @@ Sau đó bấm Commit changes → chờ 1–2 phút → quay lại trang web nh�
     window.addEventListener('load', hideBadgeExtras);
   })();
 </script>
-  <script id="hide-level-and-track">
+  <script id="hide-badge-all">
   (function () {
-    var rxLevel = /^cấp\s*[123](?:\s*[•·|\-–:]\s*.*)?$/i;
-    var rxTrack = /^(?:tn|xh|kh|khtn|khxh|ele|pre|tự\s*nhiên|xã\s*hội|hệ\s+.*)(?:\s*[•·|\-–:]\s*.*)?$/i;
+    var rxLevel = /^cấp\s*[123](?:$|[\s•·∙⋅|\-–:,\/].*)/i;
+    var rxTrack = /^(?:(?:tn|xh|kh|khtn|khxh|ele|pre)(?:$|\s*[•·∙⋅|\-–:,\/]\s*.*)|tự\s*nhiên(?:\s*[•·∙⋅|\-–:,\/].*)?|xã\s*hội(?:\s*[•·∙⋅|\-–:,\/].*)?)$/i;
     var rxClassCode = /\d+\s*[a-zA-Z]/;
 
     function norm(s) {
       return String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim();
     }
 
-    function hideBadgeExtras() {
-      var badge = document.querySelector('#entityBadge, .entity-badge, .card-header > :last-child, header > :last-child');
-      if (!badge) return;
-
-      badge.querySelectorAll('span, div, small, p, b, strong').forEach(function (el) {
-        if (el.children.length > 3) return;
+    function hideAllLevelAndTrack() {
+      // Quét toàn trang, không phụ thuộc tên class #entityBadge hay .card-header
+      var nodes = document.querySelectorAll('span, div, small, p, b, strong, em');
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        // Bỏ qua thanh công cụ, dropdown, bảng môn học, tiêu đề h1 và chân trang
+        if (el.closest('table, thead, tbody, select, option, button, label, h1, footer, .toolbar, .card-footer, .card-footer-deco, .footer-note, .footer, .tkb-grid, .tkb-table')) {
+          continue;
+        }
+        if (el.children.length > 3) continue;
         var txt = norm(el.textContent);
-        if (!txt || txt.length > 35) return;
-        if (rxClassCode.test(txt)) return; // Bảo vệ tuyệt đối mã lớp như 10A1, 1A1, 7A2...
+        if (!txt || txt.length > 32) continue;
+        if (rxClassCode.test(txt)) continue; // Bảo vệ tuyệt đối mã lớp như 1A1, 10A1, 7A2...
 
         if (rxLevel.test(txt) || rxTrack.test(txt)) {
           el.style.setProperty('display', 'none', 'important');
         }
-      });
-
-      // Căn lại chữ mã lớp còn lại cho gọn về góc phải
-      badge.style.setProperty('justify-content', 'center', 'important');
-      badge.style.setProperty('align-items', 'flex-end', 'important');
+      }
     }
 
-    function init() {
-      hideBadgeExtras();
-      setTimeout(hideBadgeExtras, 150);
-
-      var badge = document.querySelector('#entityBadge, .entity-badge, .card-header > :last-child, header > :last-child') || document.body;
-      if (badge && window.MutationObserver) {
-        var timer = null;
+    function start() {
+      hideAllLevelAndTrack();
+      setTimeout(hideAllLevelAndTrack, 100);
+      setTimeout(hideAllLevelAndTrack, 400);
+      if (document.body && window.MutationObserver) {
+        var t = null;
         new MutationObserver(function () {
-          clearTimeout(timer);
-          timer = setTimeout(hideBadgeExtras, 20);
-        }).observe(badge, { childList: true, subtree: true, characterData: true });
+          clearTimeout(t);
+          t = setTimeout(hideAllLevelAndTrack, 25);
+        }).observe(document.body, { childList: true, subtree: true, characterData: true });
       }
     }
 
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init);
+      document.addEventListener('DOMContentLoaded', start);
     } else {
-      init();
+      start();
     }
-    window.addEventListener('load', hideBadgeExtras);
+    window.addEventListener('load', hideAllLevelAndTrack);
   })();
 </script>
 </body>
