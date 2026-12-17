@@ -2993,5 +2993,145 @@
     }
   })();
 </script>
+  <script id="auto-bell-times">
+  (function () {
+    // Khung giờ đúng theo bảng bạn gửi (dòng "Sinh hoạt đầu giờ" 7:45 - 8:00 được giữ nguyên)
+    var TIMES_TH = [
+      '8:00 - 8:30',   // Tiết 1 (S1)
+      '8:35 - 9:15',   // Tiết 2 (S2)
+      '9:30 - 10:05',  // Tiết 3 (S3)
+      '10:10 - 10:45', // Tiết 4 (S4)
+      '13:15 - 13:50', // Tiết 5 (C1)
+      '13:55 - 14:30', // Tiết 6 (C2)
+      '14:45 - 15:20', // Tiết 7 (C3)
+      '15:25 - 16:00'  // Tiết 8 (C4)
+    ];
+
+    var TIMES_THCS_THPT = [
+      '8:00 - 8:45',   // Tiết 1 (S1)
+      '8:50 - 9:35',   // Tiết 2 (S2)
+      '9:50 - 10:35',  // Tiết 3 (S3)
+      '10:40 - 11:25', // Tiết 4 (S4)
+      '13:05 - 14:00', // Tiết 5 (C1)
+      '14:05 - 14:50', // Tiết 6 (C2)
+      '15:00 - 15:45', // Tiết 7 (C3)
+      '15:50 - 16:35'  // Tiết 8 (C4)
+    ];
+
+    var updating = false;
+
+    function isSecondaryOrHigh() {
+      var modeEl = document.getElementById('viewMode');
+      var selEl = document.getElementById('entitySelect');
+      var isTeacher = modeEl && modeEl.value === 'teacher';
+
+      if (!isTeacher) {
+        var text = '';
+        if (selEl && selEl.value) {
+          text = selEl.value;
+        } else {
+          var badge = document.querySelector('#entityTitleMain, .entity-badge .label, .entity-badge');
+          text = badge ? badge.textContent : '';
+        }
+        var m = String(text).match(/(\d{1,2})\s*[A-Za-z]/);
+        if (m) return parseInt(m[1], 10) >= 6;
+      }
+
+      // Chế độ Giáo viên: nếu toàn bộ các lớp đang dạy đều từ khối 6 trở lên thì dùng giờ THCS/THPT
+      var tags = Array.from(document.querySelectorAll('.class-tag'));
+      if (tags.length > 0) {
+        var grades = tags.map(function (el) {
+          var gm = (el.textContent || '').match(/(\d{1,2})\s*[A-Za-z]/);
+          return gm ? parseInt(gm[1], 10) : 0;
+        }).filter(function (g) { return g > 0; });
+        if (grades.length > 0 && grades.every(function (g) { return g >= 6; })) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function getTimeCells() {
+      var cells = Array.from(document.querySelectorAll('td.time-cell, .tkb-time'));
+      if (cells.length === 0) {
+        cells = Array.from(document.querySelectorAll('table tbody tr')).map(function (tr) {
+          var first = tr.querySelector('td');
+          return (first && /\d{1,2}\s*:\s*\d{2}/.test(first.textContent || '')) ? first : null;
+        }).filter(Boolean);
+      }
+      return cells.filter(function (el) {
+        return getComputedStyle(el).display !== 'none';
+      });
+    }
+
+    function applyBellTimes() {
+      if (updating) return;
+      updating = true;
+      try {
+        var times = isSecondaryOrHigh() ? TIMES_THCS_THPT : TIMES_TH;
+        var cells = getTimeCells();
+        var offset = cells.length === 9 ? 1 : 0; // Bỏ qua ô đầu nếu là "7:45 - 8:00" (Sinh hoạt đầu giờ)
+        if (cells.length >= 8 && cells.length <= 9) {
+          for (var i = 0; i < 8; i++) {
+            var cell = cells[i + offset];
+            if (!cell) continue;
+            var target = cell.querySelector('.fit-txt') || cell;
+            if ((target.textContent || '').trim() !== times[i]) {
+              target.textContent = times[i];
+            }
+          }
+        }
+      } finally {
+        updating = false;
+      }
+    }
+
+    function init() {
+      applyBellTimes();
+      setTimeout(applyBellTimes, 150);
+
+      var selEl = document.getElementById('entitySelect');
+      var modeEl = document.getElementById('viewMode');
+      if (selEl) selEl.addEventListener('change', function () { setTimeout(applyBellTimes, 0); });
+      if (modeEl) modeEl.addEventListener('change', function () { setTimeout(applyBellTimes, 0); });
+
+      var host = document.getElementById('tkbBody') || document.getElementById('tkbGrid') || document.querySelector('table') || document.body;
+      if (host && window.MutationObserver) {
+        new MutationObserver(applyBellTimes).observe(host, { childList: true, subtree: true });
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+    window.addEventListener('load', applyBellTimes);
+  })();
+</script>
+Sau đó bấm Commit changes → chờ 1–2 phút → quay lại trang web nhấn Ctrl + Shift + R.Chọn lớp 1A1–5A* → tự hiện giờ Tiểu học (8:00 - 8:30 … 15:25 - 16:00).   Chọn lớp 6A1–12A* (kể cả 10A1_PRE, 11A1_TN...) → tự đổi sang giờ THCS & THPT (8:00 - 8:45 … 15:50 - 16:35).   Khi Xem theo Giáo viên: giáo viên chỉ dạy khối 6–12 sẽ hiện giờ THCS/THPT; giáo viên dạy liên cấp (vừa Tiểu học vừa THCS/THPT) mặc định giữ giờ Tiểu học.Cách 2: Sửa trực tiếp trong biến SLOTS_MAP gốc (nếu bạn tìm thấy dòng đó)Nếu trong file index.html có sẵn SLOTS_MAP và getActiveScheduleKey, bạn sửa thẳng 2 chỗ này rồi bỏ qua Cách 1:Thay nội dung SLOTS_MAP thành:JavaScriptconst SLOTS_MAP = {
+  '35p': [
+    { s: 'S', p: 0, label: '7:45 - 8:00', homeroom: true },
+    { s: 'S', p: 1, label: '8:00 - 8:30' },
+    { s: 'S', p: 2, label: '8:35 - 9:15' },
+    { s: 'S', p: 3, label: '9:30 - 10:05' },
+    { s: 'S', p: 4, label: '10:10 - 10:45' },
+    { s: 'C', p: 1, label: '13:15 - 13:50' },
+    { s: 'C', p: 2, label: '13:55 - 14:30' },
+    { s: 'C', p: 3, label: '14:45 - 15:20' },
+    { s: 'C', p: 4, label: '15:25 - 16:00' }
+  ],
+  '45p': [
+    { s: 'S', p: 0, label: '7:45 - 8:00', homeroom: true },
+    { s: 'S', p: 1, label: '8:00 - 8:45' },
+    { s: 'S', p: 2, label: '8:50 - 9:35' },
+    { s: 'S', p: 3, label: '9:50 - 10:35' },
+    { s: 'S', p: 4, label: '10:40 - 11:25' },
+    { s: 'C', p: 1, label: '13:05 - 14:00' },
+    { s: 'C', p: 2, label: '14:05 - 14:50' },
+    { s: 'C', p: 3, label: '15:00 - 15:45' },
+    { s: 'C', p: 4, label: '15:50 - 16:35' }
+  ]
+};
 </body>
 </html>
