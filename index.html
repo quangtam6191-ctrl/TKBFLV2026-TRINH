@@ -3133,5 +3133,57 @@ Sau đó bấm Commit changes → chờ 1–2 phút → quay lại trang web nh�
     { s: 'C', p: 4, label: '15:50 - 16:35' }
   ]
 };
+  <script id="hide-level-and-track">
+  (function () {
+    var rxLevel = /^cấp\s*[123](?:\s*[•·|\-–:]\s*.*)?$/i;
+    var rxTrack = /^(?:tn|xh|kh|khtn|khxh|ele|pre|tự\s*nhiên|xã\s*hội|hệ\s+.*)(?:\s*[•·|\-–:]\s*.*)?$/i;
+    var rxClassCode = /\d+\s*[a-zA-Z]/;
+
+    function norm(s) {
+      return String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+    }
+
+    function hideBadgeExtras() {
+      var badge = document.querySelector('#entityBadge, .entity-badge, .card-header > :last-child, header > :last-child');
+      if (!badge) return;
+
+      badge.querySelectorAll('span, div, small, p, b, strong').forEach(function (el) {
+        if (el.children.length > 3) return;
+        var txt = norm(el.textContent);
+        if (!txt || txt.length > 35) return;
+        if (rxClassCode.test(txt)) return; // Bảo vệ tuyệt đối mã lớp như 10A1, 1A1, 7A2...
+
+        if (rxLevel.test(txt) || rxTrack.test(txt)) {
+          el.style.setProperty('display', 'none', 'important');
+        }
+      });
+
+      // Căn lại chữ mã lớp còn lại cho gọn về góc phải
+      badge.style.setProperty('justify-content', 'center', 'important');
+      badge.style.setProperty('align-items', 'flex-end', 'important');
+    }
+
+    function init() {
+      hideBadgeExtras();
+      setTimeout(hideBadgeExtras, 150);
+
+      var badge = document.querySelector('#entityBadge, .entity-badge, .card-header > :last-child, header > :last-child') || document.body;
+      if (badge && window.MutationObserver) {
+        var timer = null;
+        new MutationObserver(function () {
+          clearTimeout(timer);
+          timer = setTimeout(hideBadgeExtras, 20);
+        }).observe(badge, { childList: true, subtree: true, characterData: true });
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+    window.addEventListener('load', hideBadgeExtras);
+  })();
+</script>
 </body>
 </html>
