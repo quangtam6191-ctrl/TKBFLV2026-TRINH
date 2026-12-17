@@ -611,7 +611,31 @@
       margin: 0;
       padding: 0;
     }
+<script id="update-date-range">
+  (function () {
+    var NEW_TEXT = '(Áp dụng từ ngày 21/12/2026 đến 25/12/2026)';
 
+    function updateSubTitle() {
+      var el = document.querySelector('.title-box .subtitle') || document.getElementById('subTitle');
+      if (!el) return;
+      if (el.textContent.trim() !== NEW_TEXT) {
+        el.textContent = NEW_TEXT;
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', updateSubTitle);
+    } else {
+      updateSubTitle();
+    }
+    window.addEventListener('load', function () { setTimeout(updateSubTitle, 150); });
+
+    var target = document.querySelector('.title-box .subtitle') || document.getElementById('subTitle') || document.body;
+    if (target && window.MutationObserver) {
+      new MutationObserver(updateSubTitle).observe(target, { childList: true, subtree: true, characterData: true });
+    }
+  })();
+</script>
     body {
       font-family: "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif;
       min-height: 100vh;
