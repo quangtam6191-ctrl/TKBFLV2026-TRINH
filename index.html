@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thời Khóa Biểu FPT Schools — Áp dụng từ ngày 21/12/2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --fpt-orange: #F37021;
+      --fpt-orange-dark: #D9530A;
+      --fpt-blue: #005AAB;
+      --fpt-green: #00A651;
+      --text-dark: #1E293B;
+      --border-color: #CBD5E1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 28px;
+      color: var(--text-dark);
+      transition: background 0.25s ease;
+    }
+
+    /* =====================================================================
+       THANH CÔNG CỤ TRÊN CÙNG (ẨN KHI IN)
+       ===================================================================== */
+    .toolbar {
+      width: 100%;
+      background: #ffffff;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .toolbar-row {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 10px;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: 4px;
+    }
+
+    .toolbar-title {
+      font-weight: 800;
+      font-size: 14px;
+      color: #0F172A;
+    }
+
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #FFFBEB;
+      color: #B45309;
+      border: 1px solid #FCD34D;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .source-badge.live {
+      background: #ECFDF5;
+      color: #047857;
+      border-color: #6EE7B7;
+    }
+
+    .source-badge.amber {
+      background: #FFFBEB;
+      color: #B45309;
+      border-color: #FCD34D;
+    }
+
+    .source-badge.loading {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border-color: #BFDBFE;
+    }
+
+    .source-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .toolbar select {
+      padding: 6px 10px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #1E293B;
+      background: #FFFFFF;
+      cursor: pointer;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .toolbar select:focus {
+      border-color: var(--fpt-orange);
+      box-shadow: 0 0 0 3px rgba(243, 112, 33, 0.2);
+    }
+
+    .checkbox-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .checkbox-wrap:hover {
+      background: #F8FAFC;
+    }
+
+    .checkbox-wrap input {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--fpt-orange);
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      border: 1.5px solid transparent;
+    }
+
+    .btn-sheet {
+      background: #ECFDF5;
+      color: #047857;
+      border-color: #6EE7B7;
+    }
+
+    .btn-sheet:hover {
+      background: #D1FAE5;
+    }
+
+    .btn-refresh {
+      background: #F8FAFC;
+      color: #334155;
+      border-color: #CBD5E1;
+      padding: 6px 10px;
+    }
+
+    .btn-refresh:hover {
+      background: #E2E8F0;
+    }
+
+    .btn-print {
+      background: var(--fpt-orange);
+      color: #ffffff;
+    }
+
+    .btn-print:hover {
+      background: var(--fpt-orange-dark);
+    }
+
+    .mobile-zoom-group {
+      display: none;
+      align-items: center;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .mobile-zoom-group button {
+      border: none;
+      background: #F8FAFC;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 8px;
+      cursor: pointer;
+    }
+
+    .mobile-zoom-group button.active {
+      background: #0F172A;
+      color: #FFFFFF;
+    }
+
+    /* =====================================================================
+       KHUNG CHUNG THỜI KHÓA BIỂU
+       ===================================================================== */
+    .scroll-stage {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+      padding: 0 10px;
+    }
+
+    .canvas-wrapper {
+      width: 100%;
+      max-width: 1120px;
+      padding: 12px;
+      border-radius: 20px;
+      transition: all 0.25s ease;
+    }
+
+    .card {
+      background: #ffffff;
+      padding: 20px 24px 14px 24px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .top-stripe {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(90deg, #005AAB 0%, #005AAB 33.33%, #F37021 33.33%, #F37021 66.66%, #00A651 66.66%, #00A651 100%);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .logo-box {
+      min-width: 122px;
+      display: flex;
+      align-items: center;
+    }
+
+    .fpt-logo-img {
+      height: 44px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .fpt-logo-svg-wrap {
+      display: none;
+      align-items: center;
+    }
+
+    .title-box {
+      text-align: center;
+      flex: 1;
+    }
+
+    .title-box h1 {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      line-height: 1.15;
+    }
+
+    .title-box .subtitle {
+      font-size: 12.5px;
+      font-weight: 600;
+      font-style: italic;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    .entity-badge {
+      text-align: right;
+      min-width: 142px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+
+    .entity-level-pill {
+      display: none;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .entity-badge .label {
+      font-size: 22px;
+      font-weight: 900;
+      color: #111827;
+      line-height: 1.15;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .entity-badge.teacher-mode .label {
+      font-size: 15px;
+      color: var(--fpt-blue);
+    }
+
+    .track-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      color: #0F172A;
+      letter-spacing: 0.25px;
+    }
+
+    .track-pill.tn { background: #DBEAFE; color: #1E40AF; }
+    .track-pill.xh { background: #FEF3C7; color: #92400E; }
+    .track-pill.eng { background: #DCFCE7; color: #166534; }
+
+    /* Bảng thời khóa biểu */
+    table.tkb-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 5px;
+      table-layout: fixed;
+    }
+
+    .tkb-table th {
+      color: #ffffff;
+      padding: 8px 6px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 13.5px;
+      line-height: 1.25;
+    }
+
+    .tkb-table th span.en {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 500;
+      opacity: 0.92;
+      margin-top: 1px;
+    }
+
+    .tkb-table th.time-col {
+      width: 116px;
+    }
+
+    .tkb-table td {
+      background: #ffffff;
+      padding: 6px 5px;
+      text-align: center;
+      vertical-align: middle;
+      height: 46px;
+      font-size: 12px;
+      line-height: 1.26;
+    }
+
+    .tkb-table td.time-cell {
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 11.5px;
+    }
+
+    .tkb-table td.homeroom-row {
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: 0.3px;
+      height: 34px;
+    }
+
+    .tkb-table td.lunch-divider-cell {
+      height: 22px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      border: none;
+    }
+
+    .subject-name {
+      font-weight: 700;
+      color: #0F172A;
+      word-break: break-word;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .subj-dot {
+      display: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .sub-info {
+      display: block;
+      font-size: 10.2px;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    .sub-info.class-tag {
+      color: var(--fpt-blue);
+      font-weight: 700;
+    }
+
+    .empty-cell {
+      color: #CBD5E1;
+      font-size: 11px;
+    }
+
+    /* Footer */
+    .card-footer-deco {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding: 4px 4px 0 4px;
+      min-height: 32px;
+      gap: 10px;
+    }
+
+    .footer-note {
+      font-size: 11px;
+      color: #64748B;
+      font-style: italic;
+      text-align: center;
+      flex: 1;
+    }
+
+    /* =====================================================================
+       THEME 1: CẤP 1 – TIỂU HỌC (Ấm áp, pastel, bo tròn)
+       ===================================================================== */
+    body.theme-cap1 {
+      font-family: "Nunito", "Be Vietnam Pro", sans-serif;
+      background:
+        radial-gradient(rgba(243, 112, 33, 0.14) 1.5px, transparent 1.5px) 0 0 / 22px 22px,
+        linear-gradient(135deg, #FFEDD5 0%, #FEF3C7 100%);
+    }
+
+    body.theme-cap1 .canvas-wrapper {
+      background: transparent;
+      padding: 8px;
+    }
+
+    body.theme-cap1 .card {
+      background: #FFFDF8;
+      border-radius: 26px;
+      border: 3px solid #FDBA74;
+      box-shadow: 0 14px 30px -8px rgba(243, 112, 33, 0.28);
+    }
+
+    body.theme-cap1 .title-box h1 {
+      color: #C2410C;
+      font-size: 27px;
+    }
+
+    body.theme-cap1 .entity-level-pill {
+      display: inline-block;
+      background: #FEF3C7;
+      color: #B45309;
+      border: 1.5px solid #FCD34D;
+    }
+
+    body.theme-cap1 .entity-badge .label {
+      background: #F37021;
+      color: #FFFFFF;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 18px;
+      box-shadow: 0 3px 8px rgba(243, 112, 33, 0.3);
+    }
+
+    body.theme-cap1 .tkb-table {
+      border-spacing: 6px;
+    }
+
+    body.theme-cap1 .tkb-table th {
+      background: #F37021;
+      border-radius: 14px;
+      box-shadow: 0 2px 0 #D9530A;
+    }
+
+    body.theme-cap1 .tkb-table th.time-col {
+      background: #EA580C;
+    }
+
+    body.theme-cap1 .tkb-table td {
+      border: 1.5px solid #FED7AA;
+      border-radius: 14px;
+      font-size: 12.5px;
+      height: 48px;
+    }
+
+    body.theme-cap1 .tkb-table td.time-cell {
+      background: #EA580C;
+      border-color: #EA580C;
+    }
+
+    body.theme-cap1 .tkb-table td.time-cell.afternoon {
+      background: #F97316;
+      border-color: #F97316;
+    }
+
+    body.theme-cap1 .tkb-table td.homeroom-row {
+      background: #FEF3C7;
+      border: 1.5px dashed #F59E0B;
+      color: #B45309;
+      font-size: 13px;
+    }
+
+    body.theme-cap1 .tkb-table tr.lunch-row {
+      display: none;
+    }
+
+    body.theme-cap1.color-subjects td.sub-viet { background: #FFF1E6; border-color: #FDBA74; }
+    body.theme-cap1.color-subjects td.sub-math { background: #E0F2FE; border-color: #7DD3FC; }
+    body.theme-cap1.color-subjects td.sub-eng  { background: #DCFCE7; border-color: #86EFAC; }
+    body.theme-cap1.color-subjects td.sub-stem { background: #F3E8FF; border-color: #D8B4FE; }
+    body.theme-cap1.color-subjects td.sub-art  { background: #FCE7F3; border-color: #F9A8D4; }
+    body.theme-cap1.color-subjects td.sub-pe   { background: #ECFCCB; border-color: #BEF264; }
+    body.theme-cap1.color-subjects td.sub-life { background: #FEF9C3; border-color: #FDE047; }
+
+    /* =====================================================================
+       THEME 2: CẤP 2 – THCS (Hiện đại, FPT Blue, vạch màu dọc)
+       ===================================================================== */
+    body.theme-cap2 {
+      background: linear-gradient(135deg, #004B8D 0%, #0284C7 55%, #0EA5E9 100%);
+    }
+
+    body.theme-cap2 .canvas-wrapper {
+      background: transparent;
+      padding: 8px;
+    }
+
+    body.theme-cap2 .top-stripe {
+      display: block;
+      height: 6px;
+    }
+
+    body.theme-cap2 .card {
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 18px 40px -10px rgba(0, 38, 77, 0.45);
+      padding-top: 24px;
+    }
+
+    body.theme-cap2 .title-box h1 {
+      color: #004B8D;
+    }
+
+    body.theme-cap2 .entity-level-pill {
+      display: inline-block;
+      background: #E0F2FE;
+      color: #0369A1;
+    }
+
+    body.theme-cap2 .entity-badge .label {
+      background: #EFF6FF;
+      color: #005AAB;
+      border: 2px solid #005AAB;
+      border-radius: 10px;
+      padding: 3px 12px;
+      font-size: 19px;
+    }
+
+    body.theme-cap2 .tkb-table {
+      border-spacing: 5px;
+    }
+
+    body.theme-cap2 .tkb-table th {
+      background: #005AAB;
+      border-radius: 8px;
+      border-bottom: 3px solid #38BDF8;
+    }
+
+    body.theme-cap2 .tkb-table th.time-col {
+      background: #004B8D;
+    }
+
+    body.theme-cap2 .tkb-table td {
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      height: 44px;
+    }
+
+    body.theme-cap2 .tkb-table td.time-cell {
+      background: #0284C7;
+      border-color: #0284C7;
+    }
+
+    body.theme-cap2 .tkb-table td.time-cell.afternoon {
+      background: #0F4C81;
+      border-color: #0F4C81;
+    }
+
+    body.theme-cap2 .tkb-table td.homeroom-row {
+      background: #EFF6FF;
+      border: 1px solid #93C5FD;
+      color: #1E40AF;
+      height: 32px;
+    }
+
+    body.theme-cap2 .tkb-table td.lunch-divider-cell {
+      background: #F0F9FF;
+      color: #0369A1;
+      border: 1px dashed #7DD3FC;
+      border-radius: 6px;
+    }
+
+    body.theme-cap2.color-subjects td.sub-math { border-left: 4px solid #2563EB; background: #F8FBFF; }
+    body.theme-cap2.color-subjects td.sub-viet { border-left: 4px solid #F37021; background: #FFFBF7; }
+    body.theme-cap2.color-subjects td.sub-eng  { border-left: 4px solid #0D9488; background: #F4FCFB; }
+    body.theme-cap2.color-subjects td.sub-stem { border-left: 4px solid #7C3AED; background: #FAF7FF; }
+    body.theme-cap2.color-subjects td.sub-art,
+    body.theme-cap2.color-subjects td.sub-pe   { border-left: 4px solid #16A34A; background: #F5FCF7; }
+    body.theme-cap2.color-subjects td.sub-life { border-left: 4px solid #D97706; background: #FFFCF2; }
+
+    /* =====================================================================
+       THEME 3: CẤP 3 – THPT (Academic Minimal Slate, tiết kiệm mực)
+       ===================================================================== */
+    body.theme-cap3 {
+      background:
+        linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px) 0 0 / 28px 28px,
+        #0F172A;
+    }
+
+    body.theme-cap3 .canvas-wrapper {
+      background: transparent;
+      padding: 8px;
+    }
+
+    body.theme-cap3 .top-stripe {
+      display: block;
+      height: 4px;
+    }
+
+    body.theme-cap3 .card {
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+      box-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.55);
+      padding-top: 22px;
+    }
+
+    body.theme-cap3 .title-box h1 {
+      color: #0F172A;
+      letter-spacing: 0.8px;
+    }
+
+    body.theme-cap3 .entity-level-pill {
+      display: inline-block;
+      background: #1E293B;
+      color: #FFFFFF;
+      border-radius: 4px;
+    }
+
+    body.theme-cap3 .entity-badge .label {
+      color: #0F172A;
+      border: 1.5px solid #0F172A;
+      border-radius: 4px;
+      padding: 3px 10px;
+      font-size: 18px;
+      background: #F8FAFC;
+    }
+
+    body.theme-cap3 .tkb-table {
+      border-spacing: 3px;
+    }
+
+    body.theme-cap3 .tkb-table th {
+      background: #1E293B;
+      border-radius: 4px;
+      border-bottom: 3px solid #F37021;
+      font-size: 13px;
+      padding: 7px 5px;
+    }
+
+    body.theme-cap3 .tkb-table th.time-col {
+      background: #0F172A;
+    }
+
+    body.theme-cap3 .tkb-table td {
+      border: 1px solid #CBD5E1;
+      border-radius: 4px;
+      height: 44px;
+      font-size: 11.8px;
+    }
+
+    body.theme-cap3 .tkb-table td.time-cell {
+      background: #334155;
+      border-color: #334155;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+    }
+
+    body.theme-cap3 .tkb-table td.time-cell.afternoon {
+      background: #1E3A5F;
+      border-color: #1E3A5F;
+    }
+
+    body.theme-cap3 .tkb-table td.homeroom-row {
+      background: #F8FAFC;
+      border: 1px solid #94A3B8;
+      color: #1E293B;
+      height: 30px;
+    }
+
+    body.theme-cap3 .tkb-table td.lunch-divider-cell {
+      background: #F1F5F9;
+      color: #334155;
+      border: 1px solid #CBD5E1;
+      border-radius: 3px;
+      font-size: 9.8px;
+      letter-spacing: 1px;
+      height: 20px;
+    }
+
+    body.theme-cap3.color-subjects .subj-dot { display: inline-block; }
+    body.theme-cap3.color-subjects td.sub-math { background: #F8FAFC; border-left: 3px solid #2563EB; }
+    body.theme-cap3.color-subjects td.sub-math .subj-dot { background: #2563EB; }
+    body.theme-cap3.color-subjects td.sub-viet { background: #FCFCFB; border-left: 3px solid #EA580C; }
+    body.theme-cap3.color-subjects td.sub-viet .subj-dot { background: #EA580C; }
+    body.theme-cap3.color-subjects td.sub-eng  { background: #F8FCFB; border-left: 3px solid #0D9488; }
+    body.theme-cap3.color-subjects td.sub-eng  .subj-dot { background: #0D9488; }
+    body.theme-cap3.color-subjects td.sub-stem { background: #FAF9FC; border-left: 3px solid #7C3AED; }
+    body.theme-cap3.color-subjects td.sub-stem .subj-dot { background: #7C3AED; }
+    body.theme-cap3.color-subjects td.sub-art,
+    body.theme-cap3.color-subjects td.sub-pe   { background: #F8FCF9; border-left: 3px solid #16A34A; }
+    body.theme-cap3.color-subjects td.sub-art .subj-dot,
+    body.theme-cap3.color-subjects td.sub-pe  .subj-dot { background: #16A34A; }
+    body.theme-cap3.color-subjects td.sub-life { background: #FCFBF7; border-left: 3px solid #CA8A04; }
+    body.theme-cap3.color-subjects td.sub-life .subj-dot { background: #CA8A04; }
+
+    /* =====================================================================
+       THEME 4: FPT CAM CỔ ĐIỂN (MẪU GỐC)
+       ===================================================================== */
+    body.theme-classic {
+      background-color: var(--fpt-orange);
+    }
+
+    body.theme-classic .canvas-wrapper {
+      background: var(--fpt-orange);
+      border-radius: 16px;
+    }
+
+    body.theme-classic .card {
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.16);
+    }
+
+    body.theme-classic .title-box h1 {
+      color: #111827;
+    }
+
+    body.theme-classic .tkb-table th {
+      background: var(--fpt-orange);
+      border-radius: 7px;
+      box-shadow: 0 2px 4px rgba(243, 112, 33, 0.25);
+    }
+
+    body.theme-classic .tkb-table th.time-col {
+      background: #E85D04;
+    }
+
+    body.theme-classic .tkb-table td {
+      border: 1.5px solid #94A3B8;
+      border-radius: 7px;
+      height: 46px;
+    }
+
+    body.theme-classic .tkb-table td.time-cell {
+      background: var(--fpt-orange);
+      border-color: var(--fpt-orange);
+    }
+
+    body.theme-classic .tkb-table td.time-cell.afternoon {
+      background: #EA580C;
+      border-color: #EA580C;
+    }
+
+    body.theme-classic .tkb-table td.homeroom-row {
+      background: #FFF7ED;
+      border: 1.5px solid #FDBA74;
+      color: #9A3412;
+      height: 36px;
+    }
+
+    body.theme-classic .tkb-table tr.lunch-row {
+      display: none;
+    }
+
+    body.theme-classic.color-subjects td.sub-viet { background: #FFF7ED; }
+    body.theme-classic.color-subjects td.sub-math { background: #F0F9FF; }
+    body.theme-classic.color-subjects td.sub-eng  { background: #F0FDF4; }
+    body.theme-classic.color-subjects td.sub-stem { background: #FAF5FF; }
+    body.theme-classic.color-subjects td.sub-art  { background: #FDF2F8; }
+    body.theme-classic.color-subjects td.sub-pe   { background: #F7FEE7; }
+    body.theme-classic.color-subjects td.sub-life { background: #FEFCE8; }
+
+    /* =====================================================================
+       MODAL CẤU HÌNH GOOGLE SHEET & CHIA SẺ LINK
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 650px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 92vh;
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #F8FAFC;
+    }
+
+    .modal-header h2 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 24px;
+      line-height: 1;
+      color: #64748B;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 13px;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 700;
+      color: #1E293B;
+      margin-bottom: 6px;
+    }
+
+    .sheet-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      outline: none;
+    }
+
+    .sheet-input:focus {
+      border-color: var(--fpt-orange);
+      box-shadow: 0 0 0 3px rgba(243, 112, 33, 0.2);
+    }
+
+    .modal-hint {
+      font-size: 11.8px;
+      color: #475569;
+      line-height: 1.5;
+      margin-top: 8px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .modal-hint code {
+      background: #E2E8F0;
+      color: #0F172A;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    .modal-status {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .modal-status.show { display: block; }
+    .modal-status.ok { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+    .modal-status.err { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+    .modal-status.info { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .share-links-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .share-link-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 7px;
+      padding: 6px 10px;
+    }
+
+    .share-link-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #334155;
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* =====================================================================
+       IN ẤN / XUẤT PDF KHỔ A4 NGANG
+       ===================================================================== */
+    @page {
+      size: A4 landscape;
+      margin: 7mm;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        padding: 0 !important;
+        min-height: auto !important;
+      }
+      .toolbar,
+      .modal-backdrop,
+      .toast {
+        display: none !important;
+      }
+      .scroll-stage {
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .canvas-wrapper {
+        width: 100% !important;
+        max-width: none !important;
+        padding: 6px !important;
+      }
+      .card {
+        box-shadow: none !important;
+        padding: 14px 18px 10px 18px !important;
+      }
+      .tkb-table td {
+        height: 41px !important;
+      }
+      .tkb-table td.homeroom-row {
+        height: 28px !important;
+      }
+      .tkb-table td.lunch-divider-cell {
+        height: 19px !important;
+      }
+    }
+
+    /* =====================================================================
+       RESPONSIVE TRÊN ĐIỆN THOẠI (<= 768px)
+       ===================================================================== */
+    @media (max-width: 768px) {
+      .mobile-zoom-group {
+        display: inline-flex;
+      }
+      .card {
+        padding: 14px 12px 10px 12px;
+        min-width: 720px;
+      }
+      .scroll-stage.fit-mobile .card {
+        min-width: 0;
+        width: 100%;
+        padding: 12px 6px 8px 6px;
+      }
+      .scroll-stage.fit-mobile .card-header {
+        flex-wrap: wrap;
+        justify-content: center;
+        text-align: center;
+        gap: 6px;
+      }
+      .scroll-stage.fit-mobile .logo-box {
+        min-width: auto;
+      }
+      .scroll-stage.fit-mobile .fpt-logo-img {
+        height: 30px;
+      }
+      .scroll-stage.fit-mobile .title-box h1 {
+        font-size: 16px;
+      }
+      .scroll-stage.fit-mobile .entity-badge {
+        min-width: auto;
+        align-items: center;
+      }
+      .scroll-stage.fit-mobile .tkb-table {
+        border-spacing: 2px;
+      }
+      .scroll-stage.fit-mobile .tkb-table th.time-col {
+        width: 56px;
+      }
+      .scroll-stage.fit-mobile .tkb-table th {
+        font-size: 8.5px;
+        padding: 4px 1px;
+      }
+      .scroll-stage.fit-mobile .tkb-table th span.en {
+        font-size: 7px;
+      }
+      .scroll-stage.fit-mobile .tkb-table td {
+        font-size: 8px;
+        padding: 3px 2px;
+        height: 36px;
+      }
+      .scroll-stage.fit-mobile .tkb-table td.time-cell {
+        font-size: 7.5px;
+      }
+      .scroll-stage.fit-mobile .sub-info {
+        font-size: 6.5px;
+      }
+      .scroll-stage.fit-mobile .footer-note {
+        font-size: 8.5px;
+      }
+    }
+  </style>
+</head>
+<body class="theme-cap1 color-subjects">
+
+  <!-- THANH CÔNG CỤ TRÊN CÙNG -->
+  <header class="toolbar">
+    <div class="toolbar-row">
+      <div class="brand-group">
+        <span class="toolbar-title">FPT TKB</span>
+        <span id="sourceBadge" class="source-badge amber" title="Bấm để mở cấu hình Google Sheet">
+          <span class="source-dot"></span>
+          <span id="sourceBadgeText">Dữ liệu mẫu (21/12/2026)</span>
+        </span>
+      </div>
+
+      <select id="levelFilter" aria-label="Lọc theo cấp học">
+        <option value="all">Tất cả cấp</option>
+        <option value="1">Cấp 1 (Tiểu học)</option>
+        <option value="2">Cấp 2 (THCS)</option>
+        <option value="3">Cấp 3 (THPT)</option>
+      </select>
+
+      <select id="themeSelect" aria-label="Chọn giao diện">
+        <option value="cap1">🎒 Cấp 1 – Tiểu học</option>
+        <option value="cap2">📘 Cấp 2 – THCS</option>
+        <option value="cap3">🎓 Cấp 3 – THPT</option>
+        <option value="classic">🟠 Cổ điển (FPT Cam)</option>
+      </select>
+
+      <select id="viewMode" aria-label="Chế độ xem">
+        <option value="class">Xem theo Lớp</option>
+        <option value="teacher">Xem theo Giáo viên</option>
+      </select>
+
+      <select id="entitySelect" aria-label="Chọn lớp hoặc giáo viên"></select>
+    </div>
+
+    <div class="toolbar-row">
+      <label class="checkbox-wrap" title="Tự động đổi giao diện Cấp 1 / 2 / 3 theo lớp đang chọn">
+        <input type="checkbox" id="autoTheme" checked />
+        <span>Tự đổi theme theo cấp</span>
+      </label>
+
+      <label class="checkbox-wrap" id="toggleTeacherWrap">
+        <input type="checkbox" id="showTeacher" checked />
+        <span>Hiện tên GV</span>
+      </label>
+
+      <label class="checkbox-wrap">
+        <input type="checkbox" id="colorSubjects" checked />
+        <span>Tô màu theo môn</span>
+      </label>
+
+      <button type="button" class="btn btn-sheet" id="btnOpenSheetModal">Nguồn Google Sheet</button>
+      <button type="button" class="btn btn-refresh" id="btnRefreshSheet" title="Tải lại từ Google Sheet">↻ Làm mới</button>
+
+      <div class="mobile-zoom-group" id="mobileZoomGroup">
+        <button type="button" id="btnFitMobile" class="active">Vừa màn hình</button>
+        <button type="button" id="btnFullA4">Rộng A4</button>
+      </div>
+
+      <button type="button" class="btn btn-print" onclick="window.print()">In / Lưu PDF (A4 Ngang)</button>
+    </div>
+  </header>
+
+  <!-- KHUNG THỜI KHÓA BIỂU -->
+  <div class="scroll-stage fit-mobile" id="scrollStage">
+    <div class="canvas-wrapper">
+      <div class="card">
+        <div class="top-stripe" aria-hidden="true"></div>
+
+        <div class="card-header">
+          <!-- Logo PNG (tự hiện khi upload logo_fpt.png lên GitHub) + SVG dự phòng -->
+          <div class="logo-box">
+            <img src="logo_fpt.png" alt="FPT Schools" class="fpt-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';">
+            <span class="fpt-logo-svg-wrap" aria-label="Logo FPT">
+              <svg viewBox="0 0 132 42" width="118" height="38" role="img" aria-label="FPT Schools">
+                <g transform="skewX(-12) translate(10,0)">
+                  <rect x="0" y="5" width="32" height="30" rx="8" fill="#005AAB"></rect>
+                  <text x="16" y="27" text-anchor="middle" fill="#FFFFFF" font-family="Be Vietnam Pro, Arial, sans-serif" font-weight="900" font-size="20">F</text>
+                  <rect x="36" y="5" width="32" height="30" rx="8" fill="#F37021"></rect>
+                  <text x="52" y="27" text-anchor="middle" fill="#FFFFFF" font-family="Be Vietnam Pro, Arial, sans-serif" font-weight="900" font-size="20">P</text>
+                  <rect x="72" y="5" width="32" height="30" rx="8" fill="#00A651"></rect>
+                  <text x="88" y="27" text-anchor="middle" fill="#FFFFFF" font-family="Be Vietnam Pro, Arial, sans-serif" font-weight="900" font-size="20">T</text>
+                </g>
+                <circle cx="118" cy="31" r="6" fill="none" stroke="#005AAB" stroke-width="1.5"></circle>
+                <text x="118" y="34" text-anchor="middle" fill="#005AAB" font-family="Arial, sans-serif" font-weight="700" font-size="7.5">R</text>
+              </svg>
+            </span>
+          </div>
+
+          <div class="title-box">
+            <h1 id="cardMainTitle">THỜI KHÓA BIỂU</h1>
+            <div class="subtitle" id="cardSubtitle">(Áp dụng từ ngày 21/12/2026)</div>
+          </div>
+
+          <div class="entity-badge" id="entityBadge">
+            <span class="entity-level-pill" id="entityLevelPill">CẤP 1</span>
+            <div class="label" id="entityTitle">LỚP 1A1</div>
+          </div>
+        </div>
+
+        <table class="tkb-table">
+          <thead>
+            <tr>
+              <th class="time-col">Thời gian<span class="en">Time</span></th>
+              <th>Thứ Hai<span class="en">Monday</span></th>
+              <th>Thứ Ba<span class="en">Tuesday</span></th>
+              <th>Thứ Tư<span class="en">Wednesday</span></th>
+              <th>Thứ Năm<span class="en">Thursday</span></th>
+              <th>Thứ Sáu<span class="en">Friday</span></th>
+            </tr>
+          </thead>
+          <tbody id="tkbBody"></tbody>
+        </table>
+
+        <div class="card-footer-deco" id="cardFooter"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CẤU HÌNH GOOGLE SHEET -->
+  <div class="modal-backdrop hidden" id="sheetModal" role="dialog" aria-modal="true" aria-labelledby="sheetModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="sheetModalTitle">Cấu hình Google Sheet</h2>
+        <button type="button" class="modal-close" id="btnCloseModal" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="field-label" for="sheetUrlInput">Link Google Sheet (hỗ trợ /edit, /pub?output=csv hoặc /gviz)</label>
+          <input type="url" id="sheetUrlInput" class="sheet-input" placeholder="https://docs.google.com/spreadsheets/d/.../edit" />
+          <div class="modal-hint">
+            <strong>Cấu trúc chuẩn 25 cột (Clean Matrix):</strong> <code>Thứ | Buổi | Tiết | 1A1 | 1A2 | ... | 11A1_XH</code>. Mỗi ô ghi theo dạng <code>Môn-Giáo viên</code> (tự tách bằng dấu <code>-</code> cuối cùng nên hỗ trợ cả <code>HĐTN-HN-Nguyễn Thị Hoàn</code>).<br />
+            <strong>Tự nhận diện 3 định dạng:</strong> (1) Ma trận chuẩn 25 cột, (2) File Excel trường gốc (có banner ngày áp dụng, ô gộp trống, cột ngăn cách, <code>HIỆU TRƯỞNG</code>), (3) Bảng phẳng 6 cột <code>Thứ,Buổi,Tiết,Lớp,Môn,Giáo viên</code>.<br />
+            <strong>Lưu ý chia sẻ công khai (CORS):</strong> Vào Google Sheet → bấm <strong>Chia sẻ</strong> → chọn <em>"Bất kỳ ai có đường liên kết → Người xem"</em> (hoặc <em>Tệp → Chia sẻ → Xuất bản lên web → .csv</em>).
+          </div>
+        </div>
+
+        <div id="modalStatus" class="modal-status"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-print" id="btnSaveAndLoadSheet">Lưu &amp; Tải dữ liệu</button>
+          <button type="button" class="btn btn-refresh" id="btnResetDefaultSheet">Khôi phục Sheet mặc định</button>
+          <button type="button" class="btn btn-sheet" id="btnDownloadCsv25">Tải file CSV chuẩn (25 cột)</button>
+        </div>
+
+        <div class="share-links-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span class="field-label" style="margin:0;">3 link chia sẻ theo từng cấp học</span>
+            <button type="button" class="btn btn-refresh" id="btnCopyAll3Links">Copy 3 link theo cấp</button>
+          </div>
+          <div class="share-link-item">
+            <strong>Cấp 1</strong>
+            <span class="share-link-text" id="shareLinkCap1"></span>
+            <button type="button" class="btn btn-refresh" data-copy-target="shareLinkCap1">Copy</button>
+          </div>
+          <div class="share-link-item">
+            <strong>Cấp 2</strong>
+            <span class="share-link-text" id="shareLinkCap2"></span>
+            <button type="button" class="btn btn-refresh" data-copy-target="shareLinkCap2">Copy</button>
+          </div>
+          <div class="share-link-item">
+            <strong>Cấp 3</strong>
+            <span class="share-link-text" id="shareLinkCap3"></span>
+            <button type="button" class="btn btn-refresh" data-copy-target="shareLinkCap3">Copy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CẤU HÌNH MẶC ĐỊNH & DỮ LIỆU FALLBACK_CSV (25 CỘT — 21/12/2026)
+    // =========================================================================
+    const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1JpaxSDxDVMXsHGyVD-uHdTC3HuMZu830EiNLz2Iz0Zk/edit?usp=drive_web';
+    const DEFAULT_SUBTITLE = 'Áp dụng từ ngày 21/12/2026';
+
+    const STORAGE_KEYS = {
+      sheetUrl: 'fpt_tkb_sheet_url_2026',
+      csvCache: 'fpt_tkb_csv_cache_2026',
+      csvCacheTime: 'fpt_tkb_csv_cache_time_2026'
+    };
+
+    const SLOTS = [
+      { s: 'S', p: 0, label: '7:45 - 8:00', homeroom: true },
+      { s: 'S', p: 1, label: '8:00 - 8:35' },
+      { s: 'S', p: 2, label: '8:40 - 9:15' },
+      { s: 'S', p: 3, label: '9:30 - 10:05' },
+      { s: 'S', p: 4, label: '10:10 - 10:45' },
+      { s: 'C', p: 1, label: '13:15 - 13:50' },
+      { s: 'C', p: 2, label: '13:55 - 14:30' },
+      { s: 'C', p: 3, label: '14:45 - 15:20' },
+      { s: 'C', p: 4, label: '15:25 - 16:00' }
+    ];
+
+    const DAYS = [2, 3, 4, 5, 6];
+
+    const FALLBACK_CSV = `Thứ,Buổi,Tiết,1A1,1A2,1A3,2A1,2A2,2A3,3A1,3A2,6A1,6A2,7A1,7A2,7A3,8A1,8A2,10A1_ELE,10A1_PRE,10A1_TN,10A2_XH,11A1,11A1_TN,11A1_XH
+2,S,1,Hoạt động trải nghiệm-Nguyễn T. Ánh Hồng,Hoạt động trải nghiệm-Lê Hải Yến,Hoạt động trải nghiệm-Văn Thị Bích Trâm,Hoạt động trải nghiệm-Hoàng S. Hương Lý,Hoạt động trải nghiệm-Nguyễn Huỳnh Hương G,Hoạt động trải nghiệm-Mai T. Mỹ Lệ,Hoạt động trải nghiệm-Hồ Xuân Ni,Hoạt động trải nghiệm-Hoàng Thị Vân,HĐTN-HN-Nguyễn Thị Hoàn,HĐTN-HN-Nguyễn Anh Thoa,HĐTN-HN-Nguyễn A. Thu Uyên,HĐTN-HN-Nguyễn Trà Mi,HĐTN-HN-Bùi Thanh Tâm,HĐTN-HN-Nguyễn Đ. Lộc Anh,HĐTN-HN-Dương T. Thu Nhung,,,HĐTN-HN-Trần T.Thanh Nhi,HĐTN-HN-Phạm T. Thanh Tâm,HĐTN-HN-Nguyễn Thị Trâm,,
+2,S,2,Mĩ thuật-Đinh Thị Thảo,Oxford English (NN)-Gianluigi Mazzilli,Văn hoá đọc-Văn Thị Bích Trâm,Tiếng Anh-Nguyễn T. Mỹ Duyên,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Việt-Mai T. Mỹ Lệ,TH-CN (Công nghệ)-Ngô Thị Huyền Ngân,Giáo dục thể chất-Hà Nam Ninh,Lịch sử và Địa lí_Lịch sử-Lương Ngọc Duyên,Âm nhạc-Nguyễn Thị Trinh Ngu,Giáo dục thể chất-Nguyễn Văn Bình,Oxford English (NN)-Grechelle Balaba Sol,Oxford English-GVNN(QN),Lịch sử và Địa lý_ Địa lí-Dương T. Thu Nhung,Tiếng Anh-Nguyễn Thị Trâm,,,Vật lí-Bùi Thanh Tâm,Toán-Trần T.Thanh Nhi,,Hóa học-Trần T.Trúc Quỳnh,Lịch Sử-Phan Trùng Ngạn
+2,S,3,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Oxford English (NN)-Gianluigi Mazzilli,Supplementary English-Nguyễn Trà Mi,Tiếng Anh-Nguyễn T. Mỹ Duyên,Tiếng Việt-Nguyễn Huỳnh Hương G,Tiếng Việt-Mai T. Mỹ Lệ,Tiếng Anh-Nguyễn Thị Kim Thi,Giáo dục thể chất-Hà Nam Ninh,Âm nhạc-Nguyễn Thị Trinh Ngu,Oxford English-GVNN(QN),Giáo dục thể chất-Nguyễn Văn Bình,Lịch sử và Địa lý_ Địa lí-Lương Ngọc Duyên,Khoa học tự nhiên-Lê Thị Thuỷ Trúc,Mĩ thuật-Đinh Thị Thảo,Robotics-Ngô Thị Huyền Ngân,,,Lịch Sử-Phan Trùng Ngạn,Toán-Trần T.Thanh Nhi,,Hóa học-Trần T.Trúc Quỳnh,Ngữ văn-Tưởng Tài Diệu Thư
+2,S,4,Toán-Nguyễn T. Ánh Hồng,Tiếng Việt-Lê Hải Yến,Supplementary English-Nguyễn Trà Mi,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Việt-Nguyễn Huỳnh Hương G,Toán-Mai T. Mỹ Lệ,Tiếng Anh-Nguyễn Thị Kim Thi,Toán-Hoàng Thị Vân,Oxford English-GVNN(QN),Lịch sử và Địa lí_Lịch sử-Lương Ngọc Duyên,Âm nhạc-Nguyễn Thị Trinh Ngu,Tin học-Nguyễn A. Thu Uyên,Khoa học tự nhiên-Lê Thị Thuỷ Trúc,Coding-Huỳnh Thị Tiểu Linh,Mĩ thuật-Đinh Thị Thảo,,,Toán-Trần T.Thanh Nhi,Lịch Sử-Phan Trùng Ngạn,,Vật lí-Bùi Thanh Tâm,Địa Lí-Dương T. Thu Nhung
+2,C,1,Tiếng Việt-Nguyễn T. Ánh Hồng,Toán-Lê Hải Yến,Tiếng Việt-Văn Thị Bích Trâm,Tiếng Việt-Hoàng S. Hương Lý,Oxford English (VN)-Nguyễn T. Mỹ Duyên,Oxford English (NN)-Gianluigi Mazzilli,Tiếng Việt-Hồ Xuân Ni,Oxford English-GVNN(QN),Ngữ văn-Nguyễn Thị Hoàn,Khoa học tự nhiên-Nguyễn Anh Thoa,Tiếng Anh-Nguyễn Đ. Lộc Anh,Giáo dục thể chất-Nguyễn Văn Bình,Toán-Nguyễn Đào Như Ngọc,Khoa học tự nhiên-Trần T.Trúc Quỳnh,Coding-Huỳnh Thị Tiểu Linh,,,Sinh học-Lê Thị Thuỷ Trúc,Tiếng Anh-Huỳnh Thị Thu Hồng,Tiếng Anh-Nguyễn Thị Trâm,,
+2,C,2,Tiếng Việt-Nguyễn T. Ánh Hồng,Mĩ thuật-Đinh Thị Thảo,Tiếng Việt-Văn Thị Bích Trâm,Tiếng Việt-Hoàng S. Hương Lý,Oxford English (VN)-Nguyễn T. Mỹ Duyên,Oxford English (NN)-Gianluigi Mazzilli,Tiếng Việt-Hồ Xuân Ni,Oxford English-GVNN(QN),Ngữ văn-Nguyễn Thị Hoàn,Khoa học tự nhiên-Nguyễn Anh Thoa,Oxford English (VN)-Nguyễn Đ. Lộc Anh,Giáo dục thể chất-Nguyễn Văn Bình,Toán-Nguyễn Đào Như Ngọc,Khoa học tự nhiên-Trần T.Trúc Quỳnh,Oxford English (NN)-Grechelle Balaba Sol,,,Sinh học-Lê Thị Thuỷ Trúc,GDQP-AN-Phan Hữu Hà,Vật lí-Bùi Thanh Tâm,,
+2,C,3,Oxford English (NN)-Gianluigi Mazzilli,Tiếng Anh-Nguyễn Thị Kim Thi,Mĩ thuật-Đinh Thị Thảo,Supplementary English-Nguyễn T. Mỹ Duyên,Giáo dục thể chất-Hà Nam Ninh,STEM-Huỳnh Thị Tiểu Linh,Oxford English-GVNN(QN),Wellbeing-Nguyễn Viết Vũ,Công nghệ-Lê Thị Thuỷ Trúc,Ngữ văn-Nguyễn Thị Hoàn,Ngữ văn-Tưởng Tài Diệu Thư,Tiếng Anh-Nguyễn Trà Mi,Giáo dục thể chất-Nguyễn Văn Bình,Oxford English (NN)-Grechelle Balaba Sol,Toán-Nguyễn Đào Như Ngọc,,,GDQP-AN-Phan Hữu Hà,Địa Lí-Dương T. Thu Nhung,Vật lí-Bùi Thanh Tâm,,
+2,C,4,Oxford English (NN)-Gianluigi Mazzilli,Tiếng Anh-Nguyễn Thị Kim Thi,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Supplementary English-Nguyễn T. Mỹ Duyên,Giáo dục thể chất-Hà Nam Ninh,STEM-Huỳnh Thị Tiểu Linh,Oxford English-GVNN(QN),Mĩ thuật-Đinh Thị Thảo,Giáo dục công dân-Lương Duy Gia Hân,Ngữ văn-Nguyễn Thị Hoàn,Ngữ văn-Tưởng Tài Diệu Thư,Tiếng Anh-Nguyễn Trà Mi,Giáo dục thể chất-Nguyễn Văn Bình,Oxford English (NN)-Grechelle Balaba Sol,Toán-Nguyễn Đào Như Ngọc,,,AI Project-Bùi Thanh Tâm,Địa Lí-Dương T. Thu Nhung,GDQP-AN-Phan Hữu Hà,,
+3,S,1,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Việt-Lê Hải Yến,Tiếng Việt-Văn Thị Bích Trâm,Giáo dục thể chất-Đặng Xuân Khang,Toán-Nguyễn Huỳnh Hương G,Âm nhạc-Lê Thị Yến Vi,Giáo dục thể chất-Hà Nam Ninh,Tiếng Việt-Hoàng Thị Vân,Toán-Trần T.Thanh Nhi,Oxford English (NN)-Gianluigi Mazzilli,Oxford English (NN)-Grechelle Balaba Sol,Oxford English-GVNN(QN),Toán-Nguyễn Đào Như Ngọc,Ngữ văn-Nguyễn Thị Hoàn,Khoa học tự nhiên-Trần T.Trúc Quỳnh,,,Ngữ văn-Nguyễn Thị Cẩm Ly,Tin học-Nguyễn A. Thu Uyên,Ngữ văn-Tưởng Tài Diệu Thư,,
+3,S,2,Văn hoá đọc-Nguyễn T. Ánh Hồng,Âm nhạc-Lê Thị Yến Vi,Tiếng Việt-Văn Thị Bích Trâm,Giáo dục thể chất-Đặng Xuân Khang,Toán-Nguyễn Huỳnh Hương G,Đạo đức-Đỗ Thuỵ Hà My,Giáo dục thể chất-Hà Nam Ninh,Tiếng Việt-Hoàng Thị Vân,Toán-Trần T.Thanh Nhi,Oxford English (NN)-Gianluigi Mazzilli,Oxford English (NN)-Grechelle Balaba Sol,Oxford English-GVNN(QN),Toán-Nguyễn Đào Như Ngọc,Ngữ văn-Nguyễn Thị Hoàn,Khoa học tự nhiên-Trần T.Trúc Quỳnh,,,HĐTN (TC văn)-Nguyễn Thị Cẩm Ly,Tin học-Nguyễn A. Thu Uyên,Ngữ văn-Tưởng Tài Diệu Thư,,
+3,S,3,Tiếng Việt-Nguyễn T. Ánh Hồng,Giáo dục thể chất-Đặng Xuân Khang,Toán-Văn Thị Bích Trâm,Tiếng Việt-Hoàng S. Hương Lý,Âm nhạc-Lê Thị Yến Vi,Robotics-Huỳnh Thị Tiểu Linh,Tiếng Việt-Hồ Xuân Ni,Văn hoá đọc-Hoàng Thị Vân,Oxford English (NN)-Gianluigi Mazzilli,Toán-Nguyễn Thị Bảo Khanh,Khoa học tự nhiên-Nguyễn Anh Thoa,Ngữ văn-Tưởng Tài Diệu Thư,Công nghệ-Trần T.Trúc Quỳnh,Oxford English (NN)-Grechelle Balaba Sol,Oxford English-GVNN(QN),,,Tiếng Anh-Nguyễn Đ. Lộc Anh,Ngữ văn-Nguyễn Thị Cẩm Ly,Tin học-Nguyễn A. Thu Uyên,,
+3,S,4,Tiếng Việt-Nguyễn T. Ánh Hồng,Giáo dục thể chất-Đặng Xuân Khang,Âm nhạc-Lê Thị Yến Vi,Tiếng Việt-Hoàng S. Hương Lý,Tiếng Việt-Nguyễn Huỳnh Hương G,Robotics-Huỳnh Thị Tiểu Linh,Tiếng Việt-Hồ Xuân Ni,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Oxford English (NN)-Gianluigi Mazzilli,Toán-Nguyễn Thị Bảo Khanh,Khoa học tự nhiên-Nguyễn Anh Thoa,Ngữ văn-Tưởng Tài Diệu Thư,Ngữ văn-Nguyễn Thị Hoàn,Oxford English (NN)-Grechelle Balaba Sol,Oxford English-GVNN(QN),,,Tiếng Anh-Nguyễn Đ. Lộc Anh,Ngữ văn-Nguyễn Thị Cẩm Ly,Tin học-Nguyễn A. Thu Uyên,,
+3,C,1,Giáo dục thể chất-Đặng Xuân Khang,Tiếng Việt-Lê Hải Yến,Oxford English (NN)-Gianluigi Mazzilli,Toán-Hoàng S. Hương Lý,Tiếng Việt-Nguyễn Huỳnh Hương G,Tiếng Việt-Mai T. Mỹ Lệ,Supplementary English-Nguyễn Thị Kim Thi,Toán-Hoàng Thị Vân,Ngữ văn-Nguyễn Thị Hoàn,Tiếng Anh-Nguyễn T. Mỹ Duyên,Lịch sử và Địa lí_Lịch sử-Lương Ngọc Duyên,Tiếng Anh-Nguyễn Trà Mi,Lịch sử và Địa lý_ Địa lí-Dương T. Thu Nhung,Tiếng Anh-Nguyễn Đ. Lộc Anh,Ngữ văn-Tưởng Tài Diệu Thư,,,Hóa học-Trần T.Trúc Quỳnh,Giáo dục kinh tế và pháp luật-Lương Duy Gia Hân,Tiếng Anh-Nguyễn Thị Trâm,,
+3,C,2,Giáo dục thể chất-Đặng Xuân Khang,Tiếng Việt-Lê Hải Yến,Oxford English (NN)-Gianluigi Mazzilli,Đạo đức-Đỗ Thuỵ Hà My,Tiếng Việt-Nguyễn Huỳnh Hương G,Tiếng Việt-Mai T. Mỹ Lệ,Supplementary English-Nguyễn Thị Kim Thi,Toán-Hoàng Thị Vân,Ngữ văn-Nguyễn Thị Hoàn,Supplementary English-Nguyễn T. Mỹ Duyên,Supplementary English-Nguyễn Đ. Lộc Anh,Lịch sử và Địa lí_Lịch sử-Lương Ngọc Duyên,Tin học-Nguyễn A. Thu Uyên,Công nghệ-Nguyễn Anh Thoa,Ngữ văn-Tưởng Tài Diệu Thư,,,Hóa học-Trần T.Trúc Quỳnh,Giáo dục kinh tế và pháp luật-Lương Duy Gia Hân,Tiếng Anh-Nguyễn Thị Trâm,,
+3,C,3,Toán-Nguyễn T. Ánh Hồng,Supplementary English-Nguyễn Thị Kim Thi,Tiếng Việt-Văn Thị Bích Trâm,Tiếng Việt-Hoàng S. Hương Lý,STEM-Huỳnh Thị Tiểu Linh,Giáo dục thể chất-Đặng Xuân Khang,Toán-Hồ Xuân Ni,TH-CN (Công nghệ)-Ngô Thị Huyền Ngân,Tin học-Nguyễn A. Thu Uyên,Lịch sử và Địa lý_ Địa lí-Dương T. Thu Nhung,Toán-Nguyễn Đào Như Ngọc,Toán-Nguyễn Thị Bảo Khanh,Oxford English (NN)-Gianluigi Mazzilli,Lịch sử và Địa lí_Lịch sử-Cao V. Thế,Lịch sử và Địa lí_Lịch sử-Lương Ngọc Duyên,Oxford English (NN)-Grechelle Balaba Sol,,,,Dự án PDP-Nguyễn Viết Vũ,,
+3,C,4,Đạo đức-Nguyễn T. Ánh Hồng,Supplementary English-Nguyễn Thị Kim Thi,Tiếng Việt-Văn Thị Bích Trâm,Tiếng Việt-Hoàng S. Hương Lý,STEM-Huỳnh Thị Tiểu Linh,Giáo dục thể chất-Đặng Xuân Khang,Toán-Hồ Xuân Ni,Đạo đức-Đỗ Thuỵ Hà My,Lịch sử và Địa lí_Lịch sử-Lương Ngọc Duyên,Công nghệ-Lê Thị Thuỷ Trúc,Toán-Nguyễn Đào Như Ngọc,Toán-Nguyễn Thị Bảo Khanh,Oxford English (NN)-Gianluigi Mazzilli,Tin học-Nguyễn A. Thu Uyên,Công nghệ-Nguyễn Anh Thoa,Oxford English (NN)-Grechelle Balaba Sol,,,,Dự án PDP-Nguyễn Viết Vũ,,
+4,S,1,Âm nhạc-Lê Thị Yến Vi,STEM-Ngô Thị Huyền Ngân,Oxford English-GVNN(QN),Oxford English (NN)-Gianluigi Mazzilli,Mĩ thuật-Đinh Thị Thảo,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tin học và Công nghệ (TH)-Nguyễn A. Thu Uyên,Oxford English (NN)-Grechelle Balaba Sol,Khoa học tự nhiên-Lê Thị Thuỷ Trúc,Giáo dục thể chất-Hà Nam Ninh,Giáo dục công dân-Lương Duy Gia Hân,Toán-Nguyễn Thị Bảo Khanh,Tiếng Anh-Huỳnh Thị Thu Hồng,Khoa học tự nhiên-Trần T.Trúc Quỳnh,Toán-Nguyễn Đào Như Ngọc,,,Giáo dục thể chất-Nguyễn Văn Bình,Dự án PDP-Lâm Thu Ngân,Ngữ văn-Tưởng Tài Diệu Thư,,
+4,S,2,Toán-Nguyễn T. Ánh Hồng,STEM-Ngô Thị Huyền Ngân,Oxford English-GVNN(QN),Oxford English (NN)-Gianluigi Mazzilli,Toán-Nguyễn Huỳnh Hương G,Mĩ thuật-Đinh Thị Thảo,Âm nhạc-Lê Thị Yến Vi,Oxford English (NN)-Grechelle Balaba Sol,Khoa học tự nhiên-Lê Thị Thuỷ Trúc,Giáo dục thể chất-Hà Nam Ninh,Lịch sử và Địa lý_ Địa lí-Dương T. Thu Nhung,Toán-Nguyễn Thị Bảo Khanh,Tiếng Anh-Huỳnh Thị Thu Hồng,Khoa học tự nhiên-Trần T.Trúc Quỳnh,Toán-Nguyễn Đào Như Ngọc,,,Giáo dục thể chất-Nguyễn Văn Bình,AI Project-Bùi Thanh Tâm,Ngữ văn-Tưởng Tài Diệu Thư,,
+4,S,3,Oxford English-GVNN(QN),Toán-Lê Hải Yến,Tiếng Việt-Văn Thị Bích Trâm,Mĩ thuật-Đinh Thị Thảo,Oxford English (NN)-Gianluigi Mazzilli,Supplementary English-Nguyễn Trà Mi,Văn hoá đọc-Hồ Xuân Ni,Âm nhạc-Lê Thị Yến Vi,Tiếng Anh-Nguyễn Thị Trâm,Tiếng Anh-Nguyễn T. Mỹ Duyên,Tiếng Anh-Nguyễn Đ. Lộc Anh,Coding-Ngô Thị Huyền Ngân,Coding-Bùi Thanh Tâm,Toán-Nguyễn Thị Bảo Khanh,Giáo dục thể chất-Hà Nam Ninh,,,Toán-Trần T.Thanh Nhi,Giáo dục thể chất-Nguyễn Văn Bình,Oxford English (NN)-Grechelle Balaba Sol,,
+4,S,4,Oxford English-GVNN(QN),Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Việt-Văn Thị Bích Trâm,Âm nhạc-Lê Thị Yến Vi,Oxford English (NN)-Gianluigi Mazzilli,Supplementary English-Nguyễn Trà Mi,Mĩ thuật-Đinh Thị Thảo,Tin học và Công nghệ (TH)-Nguyễn A. Thu Uyên,Tiếng Anh-Nguyễn Thị Trâm,Tiếng Anh-Nguyễn T. Mỹ Duyên,Tiếng Anh-Nguyễn Đ. Lộc Anh,Coding-Ngô Thị Huyền Ngân,Coding-Bùi Thanh Tâm,Toán-Nguyễn Thị Bảo Khanh,Giáo dục thể chất-Hà Nam Ninh,,,Toán-Trần T.Thanh Nhi,Giáo dục thể chất-Nguyễn Văn Bình,Oxford English (NN)-Grechelle Balaba Sol,,
+4,C,1,Supplementary English-Nguyễn Thị Kim Thi,Oxford English-GVNN(QN),Tiếng Anh-Nguyễn Trà Mi,STEM-Huỳnh Thị Tiểu Linh,Tiếng Anh-Nguyễn T. Mỹ Duyên,Oxford English (NN)-Gianluigi Mazzilli,Oxford English (NN)-Grechelle Balaba Sol,Tiếng Anh-Huỳnh Thị Thu Hồng,Toán-Trần T.Thanh Nhi,Toán-Nguyễn Thị Bảo Khanh,Tin học-Nguyễn A. Thu Uyên,Ngữ văn-Tưởng Tài Diệu Thư,Giáo dục công dân-Lương Duy Gia Hân,Robotics-Ngô Thị Huyền Ngân,Supplementary English-Nguyễn Thị Trâm,,,Wellbeing-Võ Hồng Kính,Vật lí-Bùi Thanh Tâm,,Hóa học-Trần T.Trúc Quỳnh,Địa Lí-Dương T. Thu Nhung
+4,C,2,Supplementary English-Nguyễn Thị Kim Thi,Oxford English-GVNN(QN),Tiếng Anh-Nguyễn Trà Mi,STEM-Huỳnh Thị Tiểu Linh,Tiếng Anh-Nguyễn T. Mỹ Duyên,Oxford English (NN)-Gianluigi Mazzilli,Oxford English (NN)-Grechelle Balaba Sol,Tiếng Anh-Huỳnh Thị Thu Hồng,Toán-Trần T.Thanh Nhi,Toán-Nguyễn Thị Bảo Khanh,Coding-Ngô Thị Huyền Ngân,Ngữ văn-Tưởng Tài Diệu Thư,Lịch sử và Địa lí_Lịch sử-Cao V. Thế,Ngữ văn-Nguyễn Thị Hoàn,Oxford English (VN)-Nguyễn Thị Trâm,,,Ngữ văn-Nguyễn Thị Cẩm Ly,Vật lí-Bùi Thanh Tâm,,Sinh học-Lê Thị Thuỷ Trúc,Địa Lí-Dương T. Thu Nhung
+4,C,3,Tiếng Việt-Nguyễn T. Ánh Hồng,Tiếng Việt-Lê Hải Yến,Đạo đức-Văn Thị Bích Trâm,Toán-Hoàng S. Hương Lý,Tiếng Việt-Nguyễn Huỳnh Hương G,Tiếng Việt-Mai T. Mỹ Lệ,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Việt-Hoàng Thị Vân,Coding-Huỳnh Thị Tiểu Linh,Oxford English (NN)-Gianluigi Mazzilli,Coding-Ngô Thị Huyền Ngân,Oxford English (NN)-Grechelle Balaba Sol,Toán-Nguyễn Đào Như Ngọc,Tiếng Anh-Nguyễn Đ. Lộc Anh,Ngữ văn-Tưởng Tài Diệu Thư,,,Dự án PDP-Võ Hồng Kính,HĐTN (TC văn)-Nguyễn Thị Cẩm Ly,,Sinh học-Lê Thị Thuỷ Trúc,Giáo dục kinh tế và pháp luật-Lương Duy Gia Hân
+4,C,4,Tiếng Việt-Nguyễn T. Ánh Hồng,Tiếng Việt-Lê Hải Yến,Tiếng Việt-Văn Thị Bích Trâm,Toán-Hoàng S. Hương Lý,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Việt-Mai T. Mỹ Lệ,Wellbeing-Nguyễn Viết Vũ,Tiếng Việt-Hoàng Thị Vân,Coding-Huỳnh Thị Tiểu Linh,Oxford English (NN)-Gianluigi Mazzilli,Công nghệ-Trần T.Trúc Quỳnh,Oxford English (NN)-Grechelle Balaba Sol,Toán-Nguyễn Đào Như Ngọc,Tiếng Anh-Nguyễn Đ. Lộc Anh,Ngữ văn-Tưởng Tài Diệu Thư,,,Dự án PDP-Võ Hồng Kính,Ngữ văn-Nguyễn Thị Cẩm Ly,,Toán-Trần T.Thanh Nhi,Giáo dục kinh tế và pháp luật-Lương Duy Gia Hân
+5,S,1,Tiếng Việt-Nguyễn T. Ánh Hồng,Tiếng Việt-Lê Hải Yến,Oxford English (NN)-Gianluigi Mazzilli,Toán-Hoàng S. Hương Lý,Văn hoá đọc-Nguyễn Huỳnh Hương G,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Anh-Nguyễn Thị Kim Thi,Oxford English (NN)-Grechelle Balaba Sol,Giáo dục thể chất-Hà Nam Ninh,Ngữ văn-Nguyễn Thị Hoàn,Âm nhạc-Nguyễn Thị Trinh Ngu,Oxford English (VN)-Nguyễn Trà Mi,HĐTN-HN-Bùi Thanh Tâm,Toán-Nguyễn Thị Bảo Khanh,Giáo dục công dân-Lương Duy Gia Hân,,,HĐTN (TC TA)-Hoàng Quốc Việt,Địa Lí-Dương T. Thu Nhung,Toán-Trần T.Thanh Nhi,,
+5,S,2,Tiếng Việt-Nguyễn T. Ánh Hồng,Tiếng Việt-Lê Hải Yến,Oxford English (NN)-Gianluigi Mazzilli,Toán-Hoàng S. Hương Lý,Đạo đức-Đỗ Thuỵ Hà My,Toán-Mai T. Mỹ Lệ,Tiếng Anh-Nguyễn Thị Kim Thi,Oxford English (NN)-Grechelle Balaba Sol,Giáo dục thể chất-Hà Nam Ninh,Ngữ văn-Nguyễn Thị Hoàn,Ngữ văn-Tưởng Tài Diệu Thư,Supplementary English-Nguyễn Trà Mi,Âm nhạc-Nguyễn Thị Trinh Ngu,Toán-Nguyễn Thị Bảo Khanh,Tiếng Anh-Nguyễn Thị Trâm,,,Tin học-Nguyễn A. Thu Uyên,HĐTN (TC TA)-Hoàng Quốc Việt,Toán-Trần T.Thanh Nhi,,
+5,S,3,STEM-Ngô Thị Huyền Ngân,Văn hoá đọc-Lê Hải Yến,Tiếng Việt-Văn Thị Bích Trâm,Oxford English (VN)-Nguyễn T. Mỹ Duyên,Tiếng Việt-Nguyễn Huỳnh Hương G,Toán-Mai T. Mỹ Lệ,Toán-Hồ Xuân Ni,Tiếng Việt-Hoàng Thị Vân,Khoa học tự nhiên-Lê Thị Thuỷ Trúc,Coding-Huỳnh Thị Tiểu Linh,Khoa học tự nhiên-Nguyễn Anh Thoa,Âm nhạc-Nguyễn Thị Trinh Ngu,Oxford English (NN)-Gianluigi Mazzilli,Giáo dục công dân-Lương Duy Gia Hân,Tiếng Anh-Nguyễn Thị Trâm,,,Tin học-Nguyễn A. Thu Uyên,Toán-Trần T.Thanh Nhi,HĐTN (TC TA)-Hoàng Quốc Việt,,
+5,S,4,STEM-Ngô Thị Huyền Ngân,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Việt-Văn Thị Bích Trâm,Oxford English (VN)-Nguyễn T. Mỹ Duyên,Tiếng Việt-Nguyễn Huỳnh Hương G,Văn hoá đọc-Mai T. Mỹ Lệ,Toán-Hồ Xuân Ni,Tiếng Việt-Hoàng Thị Vân,Khoa học tự nhiên-Lê Thị Thuỷ Trúc,Coding-Huỳnh Thị Tiểu Linh,Khoa học tự nhiên-Nguyễn Anh Thoa,Ngữ văn-Tưởng Tài Diệu Thư,Oxford English (NN)-Gianluigi Mazzilli,Oxford English (NN)-Grechelle Balaba Sol,Âm nhạc-Hoàng Quốc Việt,,,Hóa học-Trần T.Trúc Quỳnh,Toán-Trần T.Thanh Nhi,AI Project-Bùi Thanh Tâm,,
+5,C,1,Tiếng Việt-Nguyễn T. Ánh Hồng,Tiếng Việt-Lê Hải Yến,STEM-Ngô Thị Huyền Ngân,Tiếng Việt-Hoàng S. Hương Lý,Oxford English (NN)-Gianluigi Mazzilli,Tiếng Việt-Mai T. Mỹ Lệ,Tiếng Việt-Hồ Xuân Ni,Supplementary English-Huỳnh Thị Thu Hồng,Supplementary English-Nguyễn Thị Trâm,Toán-Nguyễn Thị Bảo Khanh,Oxford English (NN)-Grechelle Balaba Sol,Khoa học tự nhiên-Nguyễn Anh Thoa,Ngữ văn-Nguyễn Thị Hoàn,Âm nhạc-Hoàng Quốc Việt,Lịch sử và Địa lý_ Địa lí-Dương T. Thu Nhung,,,Vật lí-Bùi Thanh Tâm,Lịch Sử-Phan Trùng Ngạn,Dự án PDP-Nguyễn Viết Vũ,,
+5,C,2,Tiếng Việt-Nguyễn T. Ánh Hồng,Tiếng Việt-Lê Hải Yến,STEM-Ngô Thị Huyền Ngân,Tiếng Việt-Hoàng S. Hương Lý,Oxford English (NN)-Gianluigi Mazzilli,Tiếng Việt-Mai T. Mỹ Lệ,Tiếng Việt-Hồ Xuân Ni,Supplementary English-Huỳnh Thị Thu Hồng,Oxford English (VN)-Nguyễn Thị Trâm,Toán-Nguyễn Thị Bảo Khanh,Oxford English (NN)-Grechelle Balaba Sol,Khoa học tự nhiên-Nguyễn Anh Thoa,Ngữ văn-Nguyễn Thị Hoàn,Lịch sử và Địa lí_Lịch sử-Cao V. Thế,Ngữ văn-Tưởng Tài Diệu Thư,,,Vật lí-Bùi Thanh Tâm,Wellbeing-Nguyễn Viết Vũ,Lịch Sử-Phan Trùng Ngạn,,
+5,C,3,Tiếng Anh-Nguyễn Thị Kim Thi,Oxford English (NN)-Gianluigi Mazzilli,Giáo dục thể chất-Hà Nam Ninh,Robotics-Ngô Thị Huyền Ngân,Toán-Nguyễn Huỳnh Hương G,Tiếng Anh-Nguyễn Trà Mi,Đạo đức-Đỗ Thuỵ Hà My,Toán-Hoàng Thị Vân,Toán-Trần T.Thanh Nhi,Giáo dục công dân-Lương Duy Gia Hân,Toán-Nguyễn Đào Như Ngọc,Toán-Nguyễn Thị Bảo Khanh,Khoa học tự nhiên-Lê Thị Thuỷ Trúc,Ngữ văn-Nguyễn Thị Hoàn,Khoa học tự nhiên-Trần T.Trúc Quỳnh,Oxford English (VN)-Nguyễn Đ. Lộc Anh,Oxford English (VN)-Huỳnh Thị Thu Hồng,,,Robotics-Bùi Thanh Tâm,,
+5,C,4,Tiếng Anh-Nguyễn Thị Kim Thi,Oxford English (NN)-Gianluigi Mazzilli,Giáo dục thể chất-Hà Nam Ninh,Robotics-Ngô Thị Huyền Ngân,Toán-Nguyễn Huỳnh Hương G,Tiếng Anh-Nguyễn Trà Mi,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Toán-Hoàng Thị Vân,Toán-Trần T.Thanh Nhi,Tin học-Nguyễn A. Thu Uyên,Toán-Nguyễn Đào Như Ngọc,Toán-Nguyễn Thị Bảo Khanh,Khoa học tự nhiên-Lê Thị Thuỷ Trúc,Ngữ văn-Nguyễn Thị Hoàn,Khoa học tự nhiên-Trần T.Trúc Quỳnh,Oxford English (VN)-Nguyễn Đ. Lộc Anh,Oxford English (VN)-Huỳnh Thị Thu Hồng,,,Robotics-Bùi Thanh Tâm,,
+6,S,1,Tiếng Việt-Nguyễn T. Ánh Hồng,Supplementary English-Nguyễn Thị Kim Thi,Supplementary English-Nguyễn Trà Mi,Oxford English (NN)-Gianluigi Mazzilli,Robotics-Huỳnh Thị Tiểu Linh,Tiếng Việt-Mai T. Mỹ Lệ,Oxford English (NN)-Grechelle Balaba Sol,Tiếng Anh-Huỳnh Thị Thu Hồng,Tiếng Anh-Nguyễn Thị Trâm,Oxford English (VN)-Nguyễn T. Mỹ Duyên,Toán-Nguyễn Đào Như Ngọc,Âm nhạc-Nguyễn Thị Trinh Ngu,Lịch sử và Địa lý_ Địa lí-Dương T. Thu Nhung,Oxford English (VN)-Nguyễn Đ. Lộc Anh,Lịch sử và Địa lí_Lịch sử-Lương Ngọc Duyên,,,Toán-Trần T.Thanh Nhi,Ngữ văn-Nguyễn Thị Cẩm Ly,Giáo dục thể chất-Hà Nam Ninh,,
+6,S,2,Tiếng Việt-Nguyễn T. Ánh Hồng,Supplementary English-Nguyễn Thị Kim Thi,Supplementary English-Nguyễn Trà Mi,Oxford English (NN)-Gianluigi Mazzilli,Robotics-Huỳnh Thị Tiểu Linh,Tiếng Việt-Mai T. Mỹ Lệ,Oxford English (NN)-Grechelle Balaba Sol,Tiếng Anh-Huỳnh Thị Thu Hồng,Lịch sử và Địa lý_ Địa lí-Lương Ngọc Duyên,Ngữ văn-Nguyễn Thị Hoàn,Toán-Nguyễn Đào Như Ngọc,Khoa học tự nhiên-Nguyễn Anh Thoa,Âm nhạc-Nguyễn Thị Trinh Ngu,Supplementary English-Nguyễn Đ. Lộc Anh,Tin học-Nguyễn A. Thu Uyên,,,Toán-Trần T.Thanh Nhi,Ngữ văn-Nguyễn Thị Cẩm Ly,Giáo dục thể chất-Hà Nam Ninh,,
+6,S,3,Oxford English (NN)-Gianluigi Mazzilli,Toán-Lê Hải Yến,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Việt-Hoàng S. Hương Lý,Tiếng Việt-Nguyễn Huỳnh Hương G,Oxford English (VN)-Nguyễn Trà Mi,Toán-Hồ Xuân Ni,Tiếng Việt-Hoàng Thị Vân,Âm nhạc-Nguyễn Thị Trinh Ngu,Lịch sử và Địa lí_Lịch sử-Lương Ngọc Duyên,Oxford English (NN)-Grechelle Balaba Sol,Khoa học tự nhiên-Nguyễn Anh Thoa,Tiếng Anh-Huỳnh Thị Thu Hồng,Toán-Nguyễn Thị Bảo Khanh,Toán-Nguyễn Đào Như Ngọc,,,Ngữ văn-Nguyễn Thị Cẩm Ly,Robotics-Bùi Thanh Tâm,Oxford English (VN)-Nguyễn Thị Trâm,,
+6,S,4,Oxford English (NN)-Gianluigi Mazzilli,Đạo đức-Lê Hải Yến,Tiếng Việt-Văn Thị Bích Trâm,Tiếng Việt-Hoàng S. Hương Lý,Tiếng Việt-Nguyễn Huỳnh Hương G,Oxford English (VN)-Nguyễn Trà Mi,Toán-Hồ Xuân Ni,Tiếng Việt-Hoàng Thị Vân,Ngữ văn-Nguyễn Thị Hoàn,Âm nhạc-Nguyễn Thị Trinh Ngu,Lịch sử và Địa lý_ Địa lí-Dương T. Thu Nhung,Lịch sử và Địa lý_ Địa lí-Lương Ngọc Duyên,Oxford English (VN)-Huỳnh Thị Thu Hồng,Toán-Nguyễn Thị Bảo Khanh,Toán-Nguyễn Đào Như Ngọc,,,Ngữ văn-Nguyễn Thị Cẩm Ly,Robotics-Bùi Thanh Tâm,Oxford English (VN)-Nguyễn Thị Trâm,,
+6,C,1,Supplementary English-Nguyễn Thị Kim Thi,Tiếng Việt-Lê Hải Yến,Toán-Văn Thị Bích Trâm,Văn hoá đọc-Hoàng S. Hương Lý,Supplementary English-Nguyễn T. Mỹ Duyên,Toán-Mai T. Mỹ Lệ,Tiếng Việt-Hồ Xuân Ni,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Oxford English (NN)-Gianluigi Mazzilli,Khoa học tự nhiên-Nguyễn Anh Thoa,Ngữ văn-Tưởng Tài Diệu Thư,Giáo dục công dân-Lương Duy Gia Hân,Ngữ văn-Nguyễn Thị Hoàn,Giáo dục thể chất-Hà Nam Ninh,Oxford English (NN)-Grechelle Balaba Sol,,,Tiếng Anh-Nguyễn Đ. Lộc Anh,Tiếng Anh-Huỳnh Thị Thu Hồng,Toán-Trần T.Thanh Nhi,,
+6,C,2,Supplementary English-Nguyễn Thị Kim Thi,Tiếng Việt-Lê Hải Yến,Toán-Văn Thị Bích Trâm,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Supplementary English-Nguyễn T. Mỹ Duyên,Toán-Mai T. Mỹ Lệ,Tiếng Việt-Hồ Xuân Ni,Toán-Hoàng Thị Vân,Oxford English (NN)-Gianluigi Mazzilli,Khoa học tự nhiên-Nguyễn Anh Thoa,Ngữ văn-Tưởng Tài Diệu Thư,Công nghệ-Trần T.Trúc Quỳnh,Ngữ văn-Nguyễn Thị Hoàn,Giáo dục thể chất-Hà Nam Ninh,Oxford English (NN)-Grechelle Balaba Sol,,,Robotics-Bùi Thanh Tâm,Tiếng Anh-Huỳnh Thị Thu Hồng,Toán-Trần T.Thanh Nhi,,
+6,C,3,Hoạt động trải nghiệm-Nguyễn T. Ánh Hồng,Hoạt động trải nghiệm-Lê Hải Yến,Hoạt động trải nghiệm-Văn Thị Bích Trâm,Hoạt động trải nghiệm-Hoàng S. Hương Lý,Hoạt động trải nghiệm-Nguyễn Huỳnh Hương G,Hoạt động trải nghiệm-Mai T. Mỹ Lệ,Hoạt động trải nghiệm-Hồ Xuân Ni,Hoạt động trải nghiệm-Hoàng Thị Vân,HĐTN-HN(H)-Lương Duy Gia Hân,HĐTN-HN-Nguyễn Anh Thoa,HĐTN-HN-Nguyễn A. Thu Uyên,HĐTN-HN-Nguyễn Trà Mi,Supplementary English-Huỳnh Thị Thu Hồng,HĐTN-HN-Nguyễn Đ. Lộc Anh,HĐTN-HN-Dương T. Thu Nhung,,,Robotics-Bùi Thanh Tâm,Dự án PDP-Lâm Thu Ngân,HĐTN (TC văn)-Tưởng Tài Diệu Thư,,
+6,C,4,Hoạt động trải nghiệm-Nguyễn T. Ánh Hồng,Hoạt động trải nghiệm-Lê Hải Yến,Hoạt động trải nghiệm-Văn Thị Bích Trâm,Hoạt động trải nghiệm-Hoàng S. Hương Lý,Hoạt động trải nghiệm-Nguyễn Huỳnh Hương G,Hoạt động trải nghiệm-Mai T. Mỹ Lệ,Hoạt động trải nghiệm-Hồ Xuân Ni,Hoạt động trải nghiệm-Hoàng Thị Vân,HĐTN-HN-Nguyễn Thị Hoàn,HĐTN-HN-Nguyễn Anh Thoa,HĐTN-HN-Nguyễn A. Thu Uyên,HĐTN-HN-Nguyễn Trà Mi,HĐTN-HN-Bùi Thanh Tâm,HĐTN-HN-Nguyễn Đ. Lộc Anh,HĐTN-HN-Dương T. Thu Nhung,,,HĐTN-HN(H)-Lương Duy Gia Hân,HĐTN-HN-Phạm T. Thanh Tâm,HĐTN-HN-Nguyễn Thị Trâm,,`;
+
+    // =========================================================================
+    // 2. HÀM TIỆN ÍCH (XSS, CHUẨN HÓA URL, PARSE CSV RFC-4180, AUTO-DETECT 3 DẠNG)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeKey(str) {
+      return String(str ?? '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/[^a-z0-9]+/g, '');
+    }
+
+    function cleanCellText(str) {
+      return String(str ?? '').replace(/\\_/g, '_').trim();
+    }
+
+    function naturalSortVi(list) {
+      return [...new Set(list.filter(Boolean))].sort((a, b) =>
+        a.localeCompare(b, 'vi', { numeric: true, sensitivity: 'base' })
+      );
+    }
+
+    function detectLevel(className) {
+      const m = String(className ?? '').trim().match(/^(\d{1,2})/);
+      if (!m) return '1';
+      const grade = parseInt(m[1], 10);
+      if (grade >= 1 && grade <= 5) return '1';
+      if (grade >= 6 && grade <= 9) return '2';
+      if (grade >= 10 && grade <= 12) return '3';
+      return '1';
+    }
+
+    function getSubjectCategoryClass(subjectName) {
+      const n = normalizeKey(subjectName);
+      if (n.includes('tiengviet') || n.includes('nguvan') || n.includes('vanhoadoc') || n.includes('lichsu') || n.includes('diali') || n.includes('gdcd') || n.includes('kinhte')) {
+        return 'sub-viet';
+      }
+      if (n.includes('toan') || n.includes('vatli') || n.includes('hoahoc') || n.includes('sinhhoc') || n.includes('khoahoctunhien')) {
+        return 'sub-math';
+      }
+      if (n.includes('english') || n.includes('oxford') || n.includes('tienganh') || n.includes('supplementary')) {
+        return 'sub-eng';
+      }
+      if (n.includes('stem') || n.includes('robotics') || n.includes('coding') || n.includes('tinhoc') || n.includes('congnghe') || n.includes('aiproject')) {
+        return 'sub-stem';
+      }
+      if (n.includes('mithuat') || n.includes('amnhac')) {
+        return 'sub-art';
+      }
+      if (n.includes('thechat') || n.includes('gdqp')) {
+        return 'sub-pe';
+      }
+      return 'sub-life';
+    }
+
+    // Chuyển đổi thông minh link Google Sheet -> { primary, fallback } CSV URL
+    function toCsvUrl(rawUrl) {
+      const urlStr = String(rawUrl ?? '').trim();
+      if (!urlStr) return { primary: '', fallback: '' };
+
+      try {
+        const u = new URL(urlStr);
+        // Giữ nguyên nếu đã là CSV hoặc gviz CSV
+        if (u.searchParams.get('output') === 'csv' || u.searchParams.get('tqx') === 'out:csv') {
+          return { primary: u.toString(), fallback: '' };
+        }
+        if (u.pathname.includes('/pubhtml')) {
+          u.pathname = u.pathname.replace('/pubhtml', '/pub');
+          u.searchParams.set('output', 'csv');
+          return { primary: u.toString(), fallback: '' };
+        }
+        const idMatch = u.pathname.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+        if (idMatch && idMatch[1]) {
+          const id = idMatch[1];
+          let gid = u.searchParams.get('gid') || '';
+          if (!gid && u.hash) {
+            const hm = u.hash.match(/gid=(\d+)/);
+            if (hm) gid = hm[1];
+          }
+          const gviz = new URL(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq`);
+          gviz.searchParams.set('tqx', 'out:csv');
+          if (gid) gviz.searchParams.set('gid', gid);
+
+          const exp = new URL(`https://docs.google.com/spreadsheets/d/${id}/export`);
+          exp.searchParams.set('format', 'csv');
+          if (gid) exp.searchParams.set('gid', gid);
+
+          return { primary: gviz.toString(), fallback: exp.toString() };
+        }
+        return { primary: u.toString(), fallback: '' };
+      } catch (e) {
+        return { primary: urlStr, fallback: '' };
+      }
+    }
+
+    // Parser CSV chuẩn RFC-4180 (xử lý BOM UTF-8, ngoặc kép, dấu phẩy, CRLF/LF)
+    function parseCSV(text) {
+      const clean = String(text ?? '').replace(/^\uFEFF/, '');
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            cell += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          row.push(cell);
+          cell = '';
+        } else if ((ch === '\r' || ch === '\n') && !inQuotes) {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cell);
+          rows.push(row);
+          row = [];
+          cell = '';
+        } else {
+          cell += ch;
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function parseDayValue(val) {
+      const k = normalizeKey(val);
+      if (!k) return null;
+      if (k === '2' || k === 't2' || k === 'thuhai' || k === 'thu2' || k === 'monday' || k === 'mon') return 2;
+      if (k === '3' || k === 't3' || k === 'thuba' || k === 'thu3' || k === 'tuesday' || k === 'tue') return 3;
+      if (k === '4' || k === 't4' || k === 'thutu' || k === 'thu4' || k === 'wednesday' || k === 'wed') return 4;
+      if (k === '5' || k === 't5' || k === 'thunam' || k === 'thu5' || k === 'thursday' || k === 'thu') return 5;
+      if (k === '6' || k === 't6' || k === 'thusau' || k === 'thu6' || k === 'friday' || k === 'fri') return 6;
+      if (k === '7' || k === 't7' || k === 'thubay' || k === 'thu7' || k === 'saturday' || k === 'sat') return 7;
+      const n = parseInt(val, 10);
+      return (n >= 2 && n <= 7) ? n : null;
+    }
+
+    function parseSessionValue(val) {
+      const k = normalizeKey(val);
+      if (!k) return '';
+      if (k === 's' || k.startsWith('sang') || k.startsWith('morn')) return 'S';
+      if (k === 'c' || k.startsWith('chieu') || k.startsWith('after')) return 'C';
+      return '';
+    }
+
+    function parsePeriodValue(val) {
+      const k = normalizeKey(val);
+      if (!k) return null;
+      if (k === 'shdg' || k === 'sinhhoatdaugio') return 0;
+      const m = k.match(/(\d+)/);
+      if (!m) return null;
+      const n = parseInt(m[1], 10);
+      return (n >= 0 && n <= 5) ? n : null;
+    }
+
+    // Tách "Môn-Giáo viên" bằng lastIndexOf('-') để không vỡ tên môn có dấu '-'
+    function splitSubjectTeacher(cellVal) {
+      const cleaned = cleanCellText(cellVal);
+      if (!cleaned) return null;
+      const lastDash = cleaned.lastIndexOf('-');
+      if (lastDash === -1) {
+        return { sub: cleaned, t: '' };
+      }
+      const sub = cleaned.slice(0, lastDash).trim();
+      const t = cleaned.slice(lastDash + 1).trim();
+      if (!sub) return null;
+      return { sub, t };
+    }
+
+    // Tự nhận diện cả 3 định dạng CSV:
+    // (1) Clean Matrix 25 cột, (2) Raw School Matrix (.xlsx export), (3) Flat 6 cột
+    function parseTimetableCsv(csvText) {
+      const rows = parseCSV(csvText);
+      if (!rows || rows.length < 2) {
+        throw new Error('Dữ liệu CSV trống hoặc thiếu dòng tiêu đề.');
+      }
+
+      let subtitle = '';
+      let headerIdx = -1;
+
+      // Tìm dòng tiêu đề và trích xuất ngày dd/mm/yyyy nếu có banner đầu bảng
+      for (let i = 0; i < Math.min(rows.length, 10); i++) {
+        const row = rows[i];
+        const joined = row.join(' ');
+        const dateMatch = joined.match(/(\d{1,2}\/\d{1,2}\/\d{4})/);
+        if (dateMatch && !subtitle) {
+          subtitle = `Áp dụng từ ngày ${dateMatch[1]}`;
+        }
+        const norm = row.map(normalizeKey);
+        const hasDay = norm.some(h => ['thu', 'day', 'd'].includes(h));
+        const hasPeriod = norm.some(h => ['tiet', 'period', 'p'].includes(h));
+        if (hasDay && hasPeriod) {
+          headerIdx = i;
+          break;
+        }
+      }
+
+      if (headerIdx === -1) {
+        headerIdx = 0;
+      }
+
+      const rawHeaders = rows[headerIdx].map(cleanCellText);
+      const normHeaders = rawHeaders.map(normalizeKey);
+
+      const idxD = normHeaders.findIndex(h => ['thu', 'day', 'd'].includes(h));
+      const idxS = normHeaders.findIndex(h => ['buoi', 'session', 's'].includes(h));
+      const idxP = normHeaders.findIndex(h => ['tiet', 'period', 'p'].includes(h));
+      const idxFlatClass = normHeaders.findIndex(h => ['lop', 'class', 'c'].includes(h));
+      const idxFlatSub = normHeaders.findIndex(h => ['mon', 'monhoc', 'subject', 'sub'].includes(h));
+      const idxFlatTeacher = normHeaders.findIndex(h => ['giaovien', 'gv', 'teacher', 't'].includes(h));
+
+      const records = [];
+      let classesOrder = [];
+
+      // --- Trường hợp 3: Flat 6-column CSV ---
+      if (idxFlatClass !== -1 && idxFlatSub !== -1 && idxD !== -1 && idxP !== -1) {
+        let lastD = null;
+        let lastS = 'S';
+        for (let i = headerIdx + 1; i < rows.length; i++) {
+          const r = rows[i];
+          const firstJoin = r.join(' ').toUpperCase();
+          if (firstJoin.includes('HIỆU TRƯỞNG')) break;
+
+          const dParsed = parseDayValue(r[idxD]);
+          if (dParsed !== null) lastD = dParsed;
+          const sParsed = idxS !== -1 ? parseSessionValue(r[idxS]) : '';
+          if (sParsed) lastS = sParsed;
+          const p = parsePeriodValue(r[idxP]);
+          const c = cleanCellText(r[idxFlatClass]);
+          const sub = cleanCellText(r[idxFlatSub]);
+          const t = idxFlatTeacher !== -1 ? cleanCellText(r[idxFlatTeacher]) : '';
+
+          if (lastD !== null && lastD <= 6 && p !== null && p >= 1 && p <= 4 && c && sub) {
+            records.push({ d: lastD, s: lastS, p, c, sub, t });
+          }
+        }
+        classesOrder = naturalSortVi(records.map(r => r.c));
+      } else {
+        // --- Trường hợp 1 & 2: Clean Matrix hoặc Raw School Matrix ---
+        const classCols = [];
+        for (let cIdx = 0; cIdx < rawHeaders.length; cIdx++) {
+          if (cIdx === idxD || cIdx === idxS || cIdx === idxP) continue;
+          const name = rawHeaders[cIdx];
+          if (!name) continue; // Bỏ qua cột ngăn cách rỗng giữa các khối
+          if (/^\d{1,2}[A-Za-z]/.test(name)) {
+            classCols.push({ idx: cIdx, name });
+          }
+        }
+
+        if (idxD === -1 || idxP === -1 || classCols.length === 0) {
+          throw new Error('Không nhận diện được cột Thứ, Tiết hoặc các cột Lớp trong file CSV.');
+        }
+
+        classesOrder = classCols.map(cc => cc.name);
+        let lastD = null;
+        let lastS = 'S';
+
+        for (let i = headerIdx + 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!r || r.every(v => !String(v ?? '').trim())) continue;
+
+          const rowUpper = r.join(' ').toUpperCase();
+          if (rowUpper.includes('HIỆU TRƯỞNG')) break; // Bỏ qua footer chữ ký
+
+          const dParsed = parseDayValue(r[idxD]);
+          if (dParsed !== null) lastD = dParsed;
+
+          const sParsed = idxS !== -1 ? parseSessionValue(r[idxS]) : '';
+          if (sParsed) lastS = sParsed;
+
+          const p = parsePeriodValue(r[idxP]);
+          if (lastD === null || p === null) continue;
+          // Bỏ qua Thứ 7 trống và Tiết 5 trống
+          if (lastD > 6 || p < 1 || p > 4) continue;
+
+          for (const cc of classCols) {
+            const cellRaw = r[cc.idx];
+            if (!cellRaw || !String(cellRaw).trim()) continue;
+            const parsed = splitSubjectTeacher(cellRaw);
+            if (!parsed) continue;
+            records.push({
+              d: lastD,
+              s: lastS,
+              p,
+              c: cc.name,
+              sub: parsed.sub,
+              t: parsed.t
+            });
+          }
+        }
+      }
+
+      if (records.length === 0) {
+        throw new Error('Không tìm thấy tiết học hợp lệ nào trong dữ liệu.');
+      }
+
+      return {
+        subtitle: subtitle || DEFAULT_SUBTITLE,
+        classes: classesOrder.length ? classesOrder : naturalSortVi(records.map(r => r.c)),
+        teachers: naturalSortVi(records.map(r => r.t)),
+        records
+      };
+    }
+
+    // =========================================================================
+    // 3. TRẠNG THÁI ỨNG DỤNG & DOM
+    // =========================================================================
+    const params = new URLSearchParams(window.location.search);
+
+    const state = {
+      dataset: null,
+      rawCsv: FALLBACK_CSV,
+      sheetUrl: params.get('sheet') || localStorage.getItem(STORAGE_KEYS.sheetUrl) || DEFAULT_SHEET_URL,
+      isCustomSheet: Boolean(params.get('sheet') || localStorage.getItem(STORAGE_KEYS.sheetUrl)),
+      source: 'fallback' // 'live' | 'cache' | 'fallback' | 'loading'
+    };
+
+    const sourceBadgeEl = document.getElementById('sourceBadge');
+    const sourceBadgeTextEl = document.getElementById('sourceBadgeText');
+    const levelFilterEl = document.getElementById('levelFilter');
+    const themeSelectEl = document.getElementById('themeSelect');
+    const viewModeEl = document.getElementById('viewMode');
+    const entitySelectEl = document.getElementById('entitySelect');
+    const autoThemeEl = document.getElementById('autoTheme');
+    const showTeacherEl = document.getElementById('showTeacher');
+    const toggleTeacherWrap = document.getElementById('toggleTeacherWrap');
+    const colorSubjectsEl = document.getElementById('colorSubjects');
+
+    const cardMainTitleEl = document.getElementById('cardMainTitle');
+    const cardSubtitleEl = document.getElementById('cardSubtitle');
+    const entityBadgeEl = document.getElementById('entityBadge');
+    const entityLevelPillEl = document.getElementById('entityLevelPill');
+    const entityTitleEl = document.getElementById('entityTitle');
+    const tkbBodyEl = document.getElementById('tkbBody');
+    const cardFooterEl = document.getElementById('cardFooter');
+
+    const scrollStageEl = document.getElementById('scrollStage');
+    const btnFitMobileEl = document.getElementById('btnFitMobile');
+    const btnFullA4El = document.getElementById('btnFullA4');
+
+    const sheetModalEl = document.getElementById('sheetModal');
+    const sheetUrlInputEl = document.getElementById('sheetUrlInput');
+    const modalStatusEl = document.getElementById('modalStatus');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+    }
+
+    function setSourceBadge(type, text) {
+      state.source = type;
+      sourceBadgeEl.className = `source-badge ${type}`;
+      sourceBadgeTextEl.textContent = text;
+    }
+
+    function setModalStatus(type, text) {
+      modalStatusEl.className = `modal-status show ${type}`;
+      modalStatusEl.textContent = text;
+    }
+
+    function formatTimeNow(ts) {
+      const d = new Date(ts);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    // =========================================================================
+    // 4. GIAO DIỆN, FOOTER & RENDER BẢNG
+    // =========================================================================
+    function renderFooter(theme) {
+      if (theme === 'cap3') {
+        cardFooterEl.innerHTML = `
+          <div class="footer-note" style="font-style:normal;font-weight:600;color:#475569;text-align:left;">
+            TN: Tự nhiên &bull; XH: Xã hội &bull; ELE / PRE: Phân ban Tiếng Anh &bull; NN: GV nước ngoài
+          </div>
+          <div class="footer-note" style="text-align:right;color:#64748B;">
+            FPT Schools &mdash; Academic Schedule System
+          </div>
+        `;
+        return;
+      }
+
+      if (theme === 'cap2') {
+        cardFooterEl.innerHTML = `
+          <svg width="46" height="28" viewBox="0 0 64 38" aria-hidden="true">
+            <circle cx="16" cy="19" r="11" fill="none" stroke="#005AAB" stroke-width="2.5"/>
+            <ellipse cx="16" cy="19" rx="5" ry="11" fill="none" stroke="#0284C7" stroke-width="2"/>
+            <line x1="5" y1="19" x2="27" y2="19" stroke="#0284C7" stroke-width="2"/>
+            <path d="M40 28 L47 8 L54 28" fill="none" stroke="#00A651" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="47" cy="9" r="2.2" fill="#F37021"/>
+          </svg>
+          <div class="footer-note">Hệ thống Thời khóa biểu THCS FPT Schools — Đồng bộ từ Google Sheet</div>
+          <svg width="52" height="28" viewBox="0 0 68 38" aria-hidden="true">
+            <rect x="4" y="6" width="60" height="26" rx="6" fill="#EFF6FF" stroke="#005AAB" stroke-width="2"/>
+            <text x="34" y="23.5" text-anchor="middle" fill="#005AAB" font-family="ui-monospace, monospace" font-weight="800" font-size="14">&lt;/&gt;</text>
+          </svg>
+        `;
+        return;
+      }
+
+      const noteText = theme === 'cap1'
+        ? 'FPT Primary School — Chúc các con mỗi ngày đến trường là một ngày vui!'
+        : 'Hệ thống Thời khóa biểu FPT Schools — Xuất tự động từ dữ liệu gốc';
+
+      cardFooterEl.innerHTML = `
+        <svg width="48" height="30" viewBox="0 0 64 42" aria-hidden="true">
+          <rect x="4" y="28" width="44" height="9" rx="3" fill="#2563EB"/>
+          <rect x="8" y="19" width="40" height="9" rx="3" fill="#F59E0B"/>
+          <rect x="12" y="10" width="34" height="9" rx="3" fill="#10B981"/>
+          <circle cx="50" cy="22" r="8" fill="#EF4444"/>
+          <path d="M50 14 Q52 9 56 10" stroke="#16A34A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div class="footer-note">${noteText}</div>
+        <svg width="68" height="30" viewBox="0 0 90 42" aria-hidden="true">
+          <circle cx="20" cy="18" r="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="3"/>
+          <line x1="27" y1="25" x2="36" y2="34" stroke="#F37021" stroke-width="4" stroke-linecap="round"/>
+          <rect x="46" y="12" width="7" height="24" rx="2" fill="#EF4444"/>
+          <rect x="56" y="8" width="7" height="28" rx="2" fill="#F59E0B"/>
+          <rect x="66" y="14" width="7" height="22" rx="2" fill="#10B981"/>
+          <rect x="76" y="10" width="7" height="26" rx="2" fill="#3B82F6"/>
+        </svg>
+      `;
+    }
+
+    function applyAutoThemeIfEnabled() {
+      if (!autoThemeEl.checked) return;
+      if (viewModeEl.value === 'class' && entitySelectEl.value) {
+        themeSelectEl.value = `cap${detectLevel(entitySelectEl.value)}`;
+      } else if (levelFilterEl.value === '1' || levelFilterEl.value === '2' || levelFilterEl.value === '3') {
+        themeSelectEl.value = `cap${levelFilterEl.value}`;
+      }
+    }
+
+    function populateEntities(preferredValue = '') {
+      if (!state.dataset) return;
+      const mode = viewModeEl.value;
+      const lvl = levelFilterEl.value;
+      entitySelectEl.innerHTML = '';
+
+      let list = [];
+      if (mode === 'class') {
+        list = lvl === 'all'
+          ? state.dataset.classes
+          : state.dataset.classes.filter(c => detectLevel(c) === lvl);
+      } else {
+        if (lvl === 'all') {
+          list = state.dataset.teachers;
+        } else {
+          const ts = state.dataset.records
+            .filter(r => detectLevel(r.c) === lvl)
+            .map(r => r.t);
+          list = naturalSortVi(ts);
+        }
+      }
+
+      if (list.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = mode === 'class' ? 'Chưa có lớp' : 'Chưa có GV';
+        entitySelectEl.appendChild(opt);
+      } else {
+        list.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item;
+          opt.textContent = mode === 'class' ? `Lớp ${item}` : item;
+          entitySelectEl.appendChild(opt);
+        });
+        if (preferredValue && list.includes(preferredValue)) {
+          entitySelectEl.value = preferredValue;
+        }
+      }
+
+      toggleTeacherWrap.style.display = mode === 'class' ? 'inline-flex' : 'none';
+      entityBadgeEl.classList.toggle('teacher-mode', mode === 'teacher');
+
+      applyAutoThemeIfEnabled();
+      renderTable();
+    }
+
+    function renderEntityBadge(mode, selected, theme) {
+      if (!selected) {
+        entityTitleEl.textContent = '—';
+        return;
+      }
+      if (mode === 'teacher') {
+        entityTitleEl.textContent = `GV: ${selected}`;
+        return;
+      }
+      if (theme === 'cap3' && selected.includes('_')) {
+        const [base, suffix] = selected.split('_');
+        let labelText = suffix;
+        let cls = 'track-pill';
+        if (suffix === 'TN') { labelText = 'TN • Tự nhiên'; cls = 'track-pill tn'; }
+        else if (suffix === 'XH') { labelText = 'XH • Xã hội'; cls = 'track-pill xh'; }
+        else if (suffix === 'ELE' || suffix === 'PRE') { labelText = `${suffix} • Tiếng Anh`; cls = 'track-pill eng'; }
+        entityTitleEl.innerHTML = `${escapeHtml(base)} <span class="${cls}">${escapeHtml(labelText)}</span>`;
+        return;
+      }
+      entityTitleEl.textContent = `LỚP ${selected}`;
+    }
+
+    function renderTable() {
+      if (!state.dataset) return;
+      const mode = viewModeEl.value;
+      const selected = entitySelectEl.value;
+      const showTeacher = showTeacherEl.checked;
+      const theme = themeSelectEl.value || 'cap1';
+
+      document.body.classList.remove('theme-cap1', 'theme-cap2', 'theme-cap3', 'theme-classic');
+      document.body.classList.add(`theme-${theme}`);
+      document.body.classList.toggle('color-subjects', colorSubjectsEl.checked);
+
+      cardSubtitleEl.textContent = `(${state.dataset.subtitle || DEFAULT_SUBTITLE})`;
+
+      if (theme === 'cap1') {
+        cardMainTitleEl.textContent = 'THỜI KHÓA BIỂU TIỂU HỌC';
+        entityLevelPillEl.textContent = 'CẤP 1 • TIỂU HỌC';
+      } else if (theme === 'cap2') {
+        cardMainTitleEl.textContent = 'THỜI KHÓA BIỂU THCS';
+        entityLevelPillEl.textContent = 'CẤP 2 • THCS';
+      } else if (theme === 'cap3') {
+        cardMainTitleEl.textContent = 'THỜI KHÓA BIỂU THPT';
+        entityLevelPillEl.textContent = 'CẤP 3 • THPT';
+      } else {
+        cardMainTitleEl.textContent = 'THỜI KHÓA BIỂU';
+        entityLevelPillEl.textContent = '';
+      }
+
+      renderEntityBadge(mode, selected, theme);
+
+      const filtered = state.dataset.records.filter(r =>
+        mode === 'class' ? r.c === selected : r.t === selected
+      );
+
+      let html = '';
+      SLOTS.forEach((slot, idx) => {
+        if (idx === 5) {
+          const dividerText = theme === 'cap3'
+            ? 'NGHỈ TRƯA • BUỔI CHIỀU (AFTERNOON)'
+            : 'Nghỉ trưa • 10:45 – 13:15';
+          html += `
+            <tr class="lunch-row">
+              <td colspan="6" class="lunch-divider-cell">${dividerText}</td>
+            </tr>`;
+        }
+
+        if (slot.homeroom) {
+          const icon = theme === 'cap1' ? '⭐ ' : '';
+          html += `
+            <tr>
+              <td class="time-cell">${escapeHtml(slot.label)}</td>
+              <td colspan="5" class="homeroom-row">${icon}Sinh hoạt đầu giờ</td>
+            </tr>`;
+          return;
+        }
+
+        const isAfternoon = slot.s === 'C' ? 'afternoon' : '';
+        html += `<tr><td class="time-cell ${isAfternoon}">${escapeHtml(slot.label)}</td>`;
+
+        DAYS.forEach(day => {
+          const matches = filtered.filter(r => r.d === day && r.s === slot.s && r.p === slot.p);
+          if (matches.length === 0) {
+            html += `<td class="empty-cell">—</td>`;
+          } else {
+            const catClass = getSubjectCategoryClass(matches[0].sub);
+            const inner = matches.map(m => {
+              const subHtml = `<div class="subject-name"><span class="subj-dot"></span><span>${escapeHtml(m.sub)}</span></div>`;
+              if (mode === 'class') {
+                return (showTeacher && m.t)
+                  ? `${subHtml}<span class="sub-info">${escapeHtml(m.t)}</span>`
+                  : subHtml;
+              }
+              return `${subHtml}<span class="sub-info class-tag">Lớp ${escapeHtml(m.c)}</span>`;
+            }).join('<hr style="border:none;border-top:1px dashed #CBD5E1;margin:2px 0;">');
+            html += `<td class="${catClass}">${inner}</td>`;
+          }
+        });
+
+        html += `</tr>`;
+      });
+
+      tkbBodyEl.innerHTML = html;
+      renderFooter(theme);
+    }
+
+    // =========================================================================
+    // 5. TẢI DỮ LIỆU TỪ GOOGLE SHEET (GVIZ -> EXPORT FALLBACK) & CACHE
+    // =========================================================================
+    async function fetchCsvWithBust(url) {
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetch(`${url}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = (await res.text()).replace(/^\uFEFF/, '');
+      if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
+        throw new Error('Sheet chưa bật chia sẻ công khai (trả về trang đăng nhập HTML).');
+      }
+      return text;
+    }
+
+    async function loadFromGoogleSheet(rawUrl, isManual = false) {
+      const { primary, fallback } = toCsvUrl(rawUrl);
+      if (!primary) {
+        if (isManual) setModalStatus('err', 'Vui lòng nhập đường link Google Sheet hợp lệ.');
+        return false;
+      }
+
+      if (isManual) setModalStatus('info', 'Đang kết nối và tải dữ liệu từ Google Sheet...');
+      setSourceBadge('loading', 'Đang tải Sheet...');
+
+      let csvText = '';
+      let lastErr = null;
+
+      try {
+        csvText = await fetchCsvWithBust(primary);
+      } catch (err1) {
+        lastErr = err1;
+        if (fallback) {
+          try {
+            csvText = await fetchCsvWithBust(fallback);
+            lastErr = null;
+          } catch (err2) {
+            lastErr = err2;
+          }
+        }
+      }
+
+      if (lastErr) {
+        const msg = lastErr.message || 'Không kết nối được Google Sheet.';
+        if (isManual) {
+          setModalStatus('err', `Chưa tải được: ${msg}. Hãy đảm bảo Google Sheet đã chia sẻ "Bất kỳ ai có đường liên kết → Người xem" hoặc "Xuất bản lên web → .csv".`);
+        }
+        const cachedCsv = localStorage.getItem(STORAGE_KEYS.csvCache);
+        if (cachedCsv) {
+          const cachedTime = localStorage.getItem(STORAGE_KEYS.csvCacheTime);
+          setSourceBadge('amber', `Cache offline${cachedTime ? ' ' + formatTimeNow(Number(cachedTime)) : ''}`);
+        } else {
+          setSourceBadge('amber', 'Dữ liệu mẫu (21/12/2026)');
+        }
+        return false;
+      }
+
+      try {
+        const parsed = parseTimetableCsv(csvText);
+        const now = Date.now();
+        state.dataset = parsed;
+        state.rawCsv = csvText;
+        state.sheetUrl = rawUrl.trim();
+        state.isCustomSheet = (state.sheetUrl !== DEFAULT_SHEET_URL);
+
+        localStorage.setItem(STORAGE_KEYS.sheetUrl, state.sheetUrl);
+        localStorage.setItem(STORAGE_KEYS.csvCache, csvText);
+        localStorage.setItem(STORAGE_KEYS.csvCacheTime, String(now));
+
+        setSourceBadge('live', `Live Sheet • ${formatTimeNow(now)}`);
+        if (isManual) {
+          setModalStatus('ok', `Đã đồng bộ thành công ${parsed.records.length} tiết học (${parsed.classes.length} lớp, ${parsed.teachers.length} GV).`);
+        }
+        showToast('Đã cập nhật dữ liệu mới từ Google Sheet!');
+        updateShareLinks();
+        populateEntities(entitySelectEl.value);
+        return true;
+      } catch (parseErr) {
+        if (isManual) setModalStatus('err', `Lỗi đọc dữ liệu CSV: ${parseErr.message}`);
+        setSourceBadge('amber', 'Dữ liệu mẫu (21/12/2026)');
+        return false;
+      }
+    }
+
+    // Xuất file CSV chuẩn 25 cột (Clean Matrix) từ dữ liệu hiện tại
+    function downloadCleanCsv25() {
+      if (!state.dataset) return;
+      const escCsv = (val) => {
+        const s = String(val ?? '');
+        return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+
+      const classes = state.dataset.classes;
+      const lookup = new Map();
+      state.dataset.records.forEach(r => {
+        const key = `${r.d}|${r.s}|${r.p}|${r.c}`;
+        const cell = r.t ? `${r.sub}-${r.t}` : r.sub;
+        if (!lookup.has(key)) lookup.set(key, cell);
+      });
+
+      const lines = [['Thứ', 'Buổi', 'Tiết', ...classes].map(escCsv).join(',')];
+      DAYS.forEach(d => {
+        ['S', 'C'].forEach(s => {
+          [1, 2, 3, 4].forEach(p => {
+            const row = [d, s, p];
+            classes.forEach(c => {
+              row.push(lookup.get(`${d}|${s}|${p}|${c}`) || '');
+            });
+            lines.push(row.map(escCsv).join(','));
+          });
+        });
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'TKB_FPT_Chuan_25_Cot.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Đã tải file TKB_FPT_Chuan_25_Cot.csv');
+    }
+
+    function getShareUrl(cap) {
+      const base = window.location.origin === 'null'
+        ? window.location.href.split('?')[0]
+        : (window.location.origin + window.location.pathname);
+      const u = new URLSearchParams();
+      u.set('cap', String(cap));
+      if (state.isCustomSheet && state.sheetUrl) {
+        u.set('sheet', state.sheetUrl);
+      }
+      return `${base}?${u.toString()}`;
+    }
+
+    function updateShareLinks() {
+      document.getElementById('shareLinkCap1').textContent = getShareUrl(1);
+      document.getElementById('shareLinkCap2').textContent = getShareUrl(2);
+      document.getElementById('shareLinkCap3').textContent = getShareUrl(3);
+    }
+
+    function copyText(text, successMsg = 'Đã sao chép đường link!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Không thể sao chép tự động.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openSheetModal() {
+      sheetUrlInputEl.value = state.sheetUrl || DEFAULT_SHEET_URL;
+      updateShareLinks();
+      modalStatusEl.className = 'modal-status';
+      if (state.source !== 'live') {
+        setModalStatus('info', 'Hiện đang hiển thị dữ liệu mẫu / cache. Nếu bạn muốn đồng bộ trực tiếp, hãy đảm bảo Google Sheet đã bật chia sẻ "Bất kỳ ai có đường liên kết → Người xem" rồi bấm Lưu & Tải dữ liệu.');
+      }
+      sheetModalEl.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 6. GẮN SỰ KIỆN & KHỞI TẠO TỨC THÌ
+    // =========================================================================
+    sourceBadgeEl.addEventListener('click', openSheetModal);
+    document.getElementById('btnOpenSheetModal').addEventListener('click', openSheetModal);
+    document.getElementById('btnCloseModal').addEventListener('click', () => sheetModalEl.classList.add('hidden'));
+    sheetModalEl.addEventListener('click', e => {
+      if (e.target === sheetModalEl) sheetModalEl.classList.add('hidden');
+    });
+
+    document.getElementById('btnRefreshSheet').addEventListener('click', () => {
+      loadFromGoogleSheet(state.sheetUrl, false);
+    });
+    document.getElementById('btnSaveAndLoadSheet').addEventListener('click', () => {
+      loadFromGoogleSheet(sheetUrlInputEl.value, true);
+    });
+    document.getElementById('btnResetDefaultSheet').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEYS.sheetUrl);
+      state.sheetUrl = DEFAULT_SHEET_URL;
+      state.isCustomSheet = false;
+      sheetUrlInputEl.value = DEFAULT_SHEET_URL;
+      updateShareLinks();
+      loadFromGoogleSheet(DEFAULT_SHEET_URL, true);
+    });
+    document.getElementById('btnDownloadCsv25').addEventListener('click', downloadCleanCsv25);
+
+    document.getElementById('btnCopyAll3Links').addEventListener('click', () => {
+      const text = `Cấp 1 (Tiểu học): ${getShareUrl(1)}\nCấp 2 (THCS): ${getShareUrl(2)}\nCấp 3 (THPT): ${getShareUrl(3)}`;
+      copyText(text, 'Đã copy cả 3 link theo cấp!');
+    });
+
+    document.querySelectorAll('[data-copy-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const el = document.getElementById(btn.dataset.copyTarget);
+        if (el) copyText(el.textContent);
+      });
+    });
+
+    levelFilterEl.addEventListener('change', () => populateEntities());
+    viewModeEl.addEventListener('change', () => populateEntities());
+    entitySelectEl.addEventListener('change', () => {
+      applyAutoThemeIfEnabled();
+      renderTable();
+    });
+    themeSelectEl.addEventListener('change', () => {
+      // Đổi theme thủ công thì hiển thị ngay giao diện đã chọn
+      autoThemeEl.checked = false;
+      renderTable();
+    });
+    autoThemeEl.addEventListener('change', () => {
+      if (autoThemeEl.checked) {
+        applyAutoThemeIfEnabled();
+        renderTable();
+      }
+    });
+    showTeacherEl.addEventListener('change', renderTable);
+    colorSubjectsEl.addEventListener('change', renderTable);
+
+    btnFitMobileEl.addEventListener('click', () => {
+      scrollStageEl.classList.add('fit-mobile');
+      btnFitMobileEl.classList.add('active');
+      btnFullA4El.classList.remove('active');
+    });
+    btnFullA4El.addEventListener('click', () => {
+      scrollStageEl.classList.remove('fit-mobile');
+      btnFullA4El.classList.add('active');
+      btnFitMobileEl.classList.remove('active');
+    });
+
+    (async function init() {
+      // 1. Hiển thị ngay từ cache localStorage hoặc FALLBACK_CSV để không chờ mạng
+      const cachedCsv = localStorage.getItem(STORAGE_KEYS.csvCache);
+      const cachedTime = localStorage.getItem(STORAGE_KEYS.csvCacheTime);
+      let loadedFromCache = false;
+      if (cachedCsv) {
+        try {
+          state.dataset = parseTimetableCsv(cachedCsv);
+          state.rawCsv = cachedCsv;
+          loadedFromCache = true;
+          setSourceBadge('amber', `Cache offline${cachedTime ? ' ' + formatTimeNow(Number(cachedTime)) : ''}`);
+        } catch (e) {
+          loadedFromCache = false;
+        }
+      }
+      if (!loadedFromCache) {
+        state.dataset = parseTimetableCsv(FALLBACK_CSV);
+        setSourceBadge('amber', 'Dữ liệu mẫu (21/12/2026)');
+      }
+
+      // 2. Đọc URL parameters
+      const paramCap = params.get('cap');
+      const paramTheme = params.get('theme');
+      const paramLop = params.get('lop');
+      const paramGv = params.get('gv');
+
+      if (paramCap === '1' || paramCap === '2' || paramCap === '3') {
+        levelFilterEl.value = paramCap;
+        themeSelectEl.value = `cap${paramCap}`;
+      } else if (paramCap === 'classic') {
+        autoThemeEl.checked = false;
+        themeSelectEl.value = 'classic';
+      }
+
+      if (['cap1', 'cap2', 'cap3', 'classic'].includes(paramTheme)) {
+        autoThemeEl.checked = false;
+        themeSelectEl.value = paramTheme;
+      }
+
+      if (paramGv) {
+        viewModeEl.value = 'teacher';
+        populateEntities(paramGv);
+      } else {
+        viewModeEl.value = 'class';
+        populateEntities(paramLop || '');
+      }
+
+      // 3. Đồng bộ nền từ Google Sheet
+      const synced = await loadFromGoogleSheet(state.sheetUrl, false);
+      if (synced) {
+        if (paramGv) populateEntities(paramGv);
+        else if (paramLop) populateEntities(paramLop);
+      }
+    })();
+  </script>
+</body>
+</html>
