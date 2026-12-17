@@ -1,6 +1,207 @@
 <!DOCTYPE html>
 <html lang="vi">
-<head>
+<style id="fix-big-print">
+  /* 1. Phóng to chữ, tăng tương phản viền đen & nền vàng kem như mẫu 11A1 KHTN */
+  .canvas-wrapper {
+    width: 98% !important;
+    max-width: 1122px !important;
+    background: #F79443 !important;
+    padding: 8px 10px !important;
+    border-radius: 14px !important;
+    box-sizing: border-box !important;
+  }
+  .card {
+    display: block !important;
+    width: 100% !important;
+    background: #FFF6C6 !important;
+    border: 3px solid #FFFDF4 !important;
+    box-shadow: 0 0 0 2px #EB6B1D inset !important;
+    border-radius: 14px !important;
+    padding: 10px 14px 8px 14px !important;
+    box-sizing: border-box !important;
+  }
+  .card-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 6px !important;
+    gap: 10px !important;
+  }
+  .logo-box img,
+  .logo-box svg {
+    height: 68px !important;
+    width: auto !important;
+  }
+  .title-box h1 {
+    font-size: 42px !important;
+    font-weight: 900 !important;
+    color: #0F172A !important;
+    line-height: 1.05 !important;
+  }
+  .title-box .subtitle {
+    font-size: 17px !important;
+    color: #1E293B !important;
+    margin-top: 2px !important;
+  }
+  .entity-badge .label,
+  .entity-badge .label-main,
+  .entity-badge .label-sub {
+    font-size: 36px !important;
+    font-weight: 900 !important;
+    color: #0F172A !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    line-height: 1.05 !important;
+  }
+  .entity-badge .level-kicker { display: none !important; }
+
+  table.tkb-table {
+    display: table !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 6px 5px !important;
+    table-layout: fixed !important;
+    box-sizing: border-box !important;
+  }
+  .tkb-table th {
+    background: #F07326 !important;
+    color: #0F172A !important;
+    border: 2px solid #1E293B !important;
+    border-radius: 9px !important;
+    padding: 6px 4px !important;
+    font-size: 21px !important;
+    font-weight: 900 !important;
+    line-height: 1.1 !important;
+    box-shadow: none !important;
+  }
+  .tkb-table th span.en {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: #1E293B !important;
+    opacity: 1 !important;
+  }
+  .tkb-table th.time-col {
+    width: 17% !important;
+    background: #ED6C1C !important;
+  }
+  .tkb-table td {
+    background: #FFFFFF !important;
+    border: 1.8px solid #1E293B !important;
+    border-radius: 9px !important;
+    height: 54px !important;
+    padding: 3px 5px !important;
+    vertical-align: middle !important;
+    text-align: center !important;
+  }
+  .tkb-table td.time-cell,
+  .tkb-table td.time-cell.afternoon {
+    background: #F06F1E !important;
+    border: 1.8px solid #1E293B !important;
+    color: #0F172A !important;
+    font-size: 19px !important;
+    font-weight: 900 !important;
+    white-space: nowrap !important;
+  }
+  .tkb-table td.homeroom-row {
+    background: #FFFFFF !important;
+    border: 1.8px solid #1E293B !important;
+    color: #0F172A !important;
+    font-size: 20px !important;
+    font-weight: 900 !important;
+    height: 38px !important;
+  }
+  .subject-name {
+    font-size: 18px !important;
+    font-weight: 900 !important;
+    color: #0F172A !important;
+    line-height: 1.12 !important;
+  }
+  .sub-info {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #334155 !important;
+    margin-top: 1px !important;
+  }
+  .card-footer-deco {
+    margin-top: 4px !important;
+    height: 36px !important;
+  }
+  .card-footer-deco svg {
+    height: 36px !important;
+    width: auto !important;
+  }
+  .footer-note {
+    font-size: 11px !important;
+    color: #78350F !important;
+  }
+
+  /* 2. Ép xuất PDF / In kín đúng 1 trang A4 ngang, mất viền trắng ngoài */
+  @page {
+    size: 297mm 210mm;
+    margin: 0mm !important;
+  }
+  @media print {
+    html, body {
+      display: block !important;
+      width: 297mm !important;
+      height: 209mm !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      background: #F79443 !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .toolbar, .print-tip { display: none !important; }
+    .preview-stage { display: block !important; padding: 0 !important; margin: 0 !important; }
+    .scale-box { width: 297mm !important; height: 209mm !important; margin: 0 !important; }
+    .canvas-wrapper {
+      display: block !important;
+      width: 297mm !important;
+      max-width: none !important;
+      height: 209mm !important;
+      padding: 4mm 5mm !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      transform: none !important;
+      box-sizing: border-box !important;
+    }
+    .card {
+      display: block !important;
+      width: 100% !important;
+      height: 201mm !important;
+      padding: 3.5mm 4.5mm 2mm 4.5mm !important;
+      box-shadow: none !important;
+      box-sizing: border-box !important;
+    }
+    .card-header { height: 22mm !important; margin-bottom: 1.5mm !important; }
+    .logo-box img, .logo-box svg { height: 19mm !important; }
+    .title-box h1 { font-size: 30pt !important; }
+    .title-box .subtitle { font-size: 13.5pt !important; }
+    .entity-badge .label,
+    .entity-badge .label-main { font-size: 26pt !important; }
+    .entity-badge .label-sub { font-size: 22pt !important; }
+    table.tkb-table {
+      width: 100% !important;
+      border-spacing: 2mm 1.5mm !important;
+      margin: 0 !important;
+    }
+    .tkb-table th { font-size: 15.5pt !important; height: 15mm !important; padding: 1mm !important; }
+    .tkb-table th span.en { font-size: 10.5pt !important; }
+    .tkb-table td { height: 14.2mm !important; padding: 0.8mm 1.5mm !important; }
+    .tkb-table td.time-cell,
+    .tkb-table td.time-cell.afternoon { font-size: 14pt !important; }
+    .tkb-table td.homeroom-row { height: 9.5mm !important; font-size: 15pt !important; }
+    .subject-name { font-size: 13.2pt !important; }
+    .sub-info { font-size: 8.5pt !important; }
+    .card-footer-deco { height: 10mm !important; margin-top: 1.5mm !important; }
+    .card-footer-deco svg { height: 10mm !important; }
+  }
+</style>
+  <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Thời Khóa Biểu FPT Schools — Áp dụng từ ngày 21/12/2026</title>
