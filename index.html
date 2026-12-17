@@ -2914,5 +2914,57 @@
     }
   })();
 </script>
+  <script id="hide-lunch-break">
+  (function () {
+    function normalizeText(str) {
+      return String(str || '')
+        .normalize('NFC')
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function hideLunchRows() {
+      var rx = /nghỉ\s*trưa|nghi\s*trua|10:45\s*[-–]\s*13:15|11:25\s*[-–]\s*13:05/;
+
+      // Ẩn nếu bảng dùng <table>
+      document.querySelectorAll('table tr').forEach(function (tr) {
+        var txt = normalizeText(tr.textContent);
+        if (txt.length > 0 && txt.length < 80 && rx.test(txt)) {
+          tr.style.setProperty('display', 'none', 'important');
+        }
+      });
+
+      // Ẩn nếu bảng dùng CSS Grid (<div>)
+      document.querySelectorAll('.tkb-break, .break-row, .lunch-row, .tkb-grid > div').forEach(function (el) {
+        var txt = normalizeText(el.textContent);
+        if (txt.length > 0 && txt.length < 80 && rx.test(txt) && el.children.length <= 2) {
+          el.style.setProperty('display', 'none', 'important');
+        }
+      });
+      document.querySelectorAll('.with-break').forEach(function (g) {
+        g.classList.remove('with-break');
+      });
+    }
+
+    function init() {
+      hideLunchRows();
+      setTimeout(hideLunchRows, 150);
+      if (document.body && window.MutationObserver) {
+        new MutationObserver(hideLunchRows).observe(document.body, {
+          childList: true,
+          subtree: true
+        });
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+    window.addEventListener('load', hideLunchRows);
+  })();
+</script>
 </body>
 </html>
