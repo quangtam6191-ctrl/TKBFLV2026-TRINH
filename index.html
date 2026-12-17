@@ -237,6 +237,357 @@
     }
   }
 </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,500;0,700;0,800;1,500&display=swap" rel="stylesheet" />
+
+<style id="tkb-cam-co-dien">
+  /* 1. ĐỒNG BỘ FONT TOÀN BỘ (XEM TRÊN WEB & KHI IN PDF) */
+  .canvas-wrapper,
+  .canvas-wrapper * {
+    font-family: "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif !important;
+  }
+
+  /* 2. ẨN PHẦN CHIA CẤP, CHỌN THEME, TÔ MÀU MÔN & DẢI NGHỈ TRƯA */
+  #levelFilter,
+  #themeSelect,
+  #autoTheme,
+  #colorSubjects,
+  .level-kicker,
+  .top-ribbon,
+  tr.break-tr,
+  .tkb-break {
+    display: none !important;
+  }
+  .toolbar .ctrl-group:has(#levelFilter),
+  .toolbar .ctrl-group:has(#themeSelect),
+  .toolbar label:has(#autoTheme),
+  .toolbar label:has(#colorSubjects) {
+    display: none !important;
+  }
+
+  /* 3. KHÓA 1 MÀU CAM CỔ ĐIỂN DUY NHẤT CHO MỌI LỚP */
+  .canvas-wrapper {
+    width: 98% !important;
+    max-width: 1122px !important;
+    background: #F79443 !important;
+    background-image: none !important;
+    padding: 8px 10px !important;
+    border-radius: 14px !important;
+    border: none !important;
+    box-sizing: border-box !important;
+  }
+  .card {
+    display: block !important;
+    width: 100% !important;
+    background: #FFF6C6 !important;
+    background-image: none !important;
+    border: 3px solid #FFFDF4 !important;
+    box-shadow: 0 0 0 2px #EB6B1D inset !important;
+    border-radius: 14px !important;
+    padding: 10px 14px 8px 14px !important;
+    box-sizing: border-box !important;
+  }
+  .card-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    margin-bottom: 6px !important;
+    padding: 0 4px !important;
+  }
+  .logo-box img,
+  .logo-box svg {
+    height: 62px !important;
+    width: auto !important;
+    display: block !important;
+  }
+
+  /* Tiêu đề gọn gàng, thanh thoát */
+  .card .card-header .title-box h1 {
+    font-size: 32px !important;
+    font-weight: 800 !important;
+    color: #0F172A !important;
+    letter-spacing: 0.04em !important;
+    line-height: 1.18 !important;
+    text-transform: uppercase !important;
+    margin: 0 !important;
+  }
+  .card .card-header .title-box .subtitle {
+    font-size: 15.5px !important;
+    font-weight: 500 !important;
+    font-style: italic !important;
+    color: #1E293B !important;
+    letter-spacing: 0.01em !important;
+    margin-top: 2px !important;
+  }
+
+  /* Nhãn Lớp / Giáo viên góc phải */
+  .entity-badge {
+    text-align: center !important;
+    min-width: 165px !important;
+  }
+  .entity-badge .label,
+  .entity-badge .label-main,
+  .entity-badge .label-sub {
+    font-size: 30px !important;
+    font-weight: 800 !important;
+    color: #0F172A !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    line-height: 1.12 !important;
+    letter-spacing: 0.01em !important;
+  }
+  .entity-badge.teacher-mode .label,
+  .entity-badge.teacher-mode .label-main {
+    font-size: 16px !important;
+    color: #9A3412 !important;
+  }
+  .entity-badge.teacher-mode .label-sub {
+    font-size: 18px !important;
+    color: #0F172A !important;
+  }
+
+  /* Bảng TKB sắc nét, đồng bộ cỡ chữ */
+  table.tkb-table {
+    display: table !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 6px 5px !important;
+    table-layout: fixed !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .tkb-table th {
+    background: #F07326 !important;
+    background-image: none !important;
+    color: #0F172A !important;
+    border: 1.8px solid #1E293B !important;
+    border-radius: 9px !important;
+    padding: 6px 4px !important;
+    font-size: 19px !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    box-shadow: none !important;
+    text-align: center !important;
+  }
+  .tkb-table th span.en {
+    display: block !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: #1E293B !important;
+    opacity: 1 !important;
+    margin-top: 1px !important;
+  }
+  .tkb-table th.time-col {
+    width: 17% !important;
+    background: #ED6C1C !important;
+  }
+  .tkb-table td {
+    background: #FFFFFF !important;
+    border: 1.6px solid #1E293B !important;
+    border-left: 1.6px solid #1E293B !important;
+    border-radius: 9px !important;
+    height: 54px !important;
+    padding: 3px 6px !important;
+    vertical-align: middle !important;
+    text-align: center !important;
+  }
+  .tkb-table td.time-cell,
+  .tkb-table td.time-cell.afternoon {
+    background: #F06F1E !important;
+    border: 1.6px solid #1E293B !important;
+    color: #0F172A !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+    letter-spacing: -0.01em !important;
+  }
+  .tkb-table td.homeroom-row {
+    background: #FFFFFF !important;
+    border: 1.6px solid #1E293B !important;
+    color: #0F172A !important;
+    font-size: 19px !important;
+    font-weight: 800 !important;
+    height: 38px !important;
+    letter-spacing: 0.01em !important;
+  }
+  .subject-name {
+    font-size: 16.5px !important;
+    font-weight: 700 !important;
+    color: #0F172A !important;
+    line-height: 1.18 !important;
+    word-break: normal !important;
+    text-wrap: balance;
+  }
+  .sub-info {
+    display: block !important;
+    font-size: 10.5px !important;
+    font-weight: 500 !important;
+    color: #334155 !important;
+    margin-top: 2px !important;
+    line-height: 1.12 !important;
+  }
+  .sub-info.class-tag {
+    color: #005AAB !important;
+    font-weight: 700 !important;
+  }
+  .empty-cell {
+    color: transparent !important;
+  }
+  .card-footer-deco {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-end !important;
+    margin-top: 4px !important;
+    height: 36px !important;
+    border: none !important;
+    padding: 0 4px !important;
+  }
+  .card-footer-deco svg {
+    display: block !important;
+    height: 36px !important;
+    width: auto !important;
+  }
+  .footer-note {
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    font-style: italic !important;
+    color: #78350F !important;
+  }
+
+  /* 4. KHI IN / LƯU PDF — VỪA KHÍT ĐÚNG 1 TRANG A4 NGANG (297 × 210 mm) */
+  @page {
+    size: 297mm 210mm;
+    margin: 0mm !important;
+  }
+  @media print {
+    html, body {
+      display: block !important;
+      width: 297mm !important;
+      height: 209mm !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      background: #F79443 !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .toolbar, .print-tip, .modal-backdrop, .toast {
+      display: none !important;
+    }
+    .preview-stage {
+      display: block !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .scale-box {
+      width: 297mm !important;
+      height: 209mm !important;
+      margin: 0 !important;
+    }
+    .canvas-wrapper {
+      display: block !important;
+      width: 297mm !important;
+      max-width: none !important;
+      height: 209mm !important;
+      padding: 4mm 5mm !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      transform: none !important;
+    }
+    .card {
+      display: block !important;
+      width: 100% !important;
+      height: 201mm !important;
+      padding: 3.5mm 4.5mm 2mm 4.5mm !important;
+      box-shadow: none !important;
+    }
+    .card-header {
+      height: 21mm !important;
+      margin-bottom: 1.5mm !important;
+    }
+    .logo-box img,
+    .logo-box svg {
+      height: 17.5mm !important;
+    }
+    .card .card-header .title-box h1 {
+      font-size: 24pt !important;
+      letter-spacing: 0.04em !important;
+      line-height: 1.18 !important;
+    }
+    .card .card-header .title-box .subtitle {
+      font-size: 11.5pt !important;
+      font-weight: 500 !important;
+      margin-top: 0.6mm !important;
+    }
+    .entity-badge {
+      min-width: 44mm !important;
+    }
+    .entity-badge .label,
+    .entity-badge .label-main {
+      font-size: 22pt !important;
+    }
+    .entity-badge .label-sub {
+      font-size: 19pt !important;
+    }
+    .entity-badge.teacher-mode .label,
+    .entity-badge.teacher-mode .label-main {
+      font-size: 12pt !important;
+    }
+    .entity-badge.teacher-mode .label-sub {
+      font-size: 13.5pt !important;
+    }
+    table.tkb-table {
+      width: 100% !important;
+      border-spacing: 2mm 1.5mm !important;
+    }
+    .tkb-table th {
+      font-size: 14.5pt !important;
+      height: 15mm !important;
+      padding: 1mm !important;
+    }
+    .tkb-table th span.en {
+      font-size: 10pt !important;
+    }
+    .tkb-table td {
+      height: 14.4mm !important;
+      padding: 0.8mm 1.6mm !important;
+    }
+    .tkb-table td.time-cell,
+    .tkb-table td.time-cell.afternoon {
+      font-size: 13.5pt !important;
+    }
+    .tkb-table td.homeroom-row {
+      height: 9.8mm !important;
+      font-size: 14.5pt !important;
+    }
+    .subject-name {
+      font-size: 12.6pt !important;
+      font-weight: 700 !important;
+      line-height: 1.16 !important;
+    }
+    .sub-info {
+      font-size: 8pt !important;
+      font-weight: 500 !important;
+      margin-top: 0.5mm !important;
+    }
+    .card-footer-deco {
+      height: 10mm !important;
+      margin-top: 1.5mm !important;
+    }
+    .card-footer-deco svg {
+      height: 10mm !important;
+    }
+    .footer-note {
+      font-size: 8.2pt !important;
+    }
+  }
+</style>
   <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
