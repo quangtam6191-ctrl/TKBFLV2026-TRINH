@@ -2966,5 +2966,32 @@
     window.addEventListener('load', hideLunchRows);
   })();
 </script>
+  <script id="remove-cell-dots-js">
+  (function () {
+    function stripDots() {
+      document.querySelectorAll('table td span, table td div, table td i, table td b').forEach(function (el) {
+        if (el.children.length > 0) return;
+        var txt = (el.textContent || '').trim();
+        if (txt !== '' && txt !== '•' && txt !== '●') return;
+        var r = el.getBoundingClientRect();
+        if (r.width > 0 && r.width <= 14 && r.height > 0 && r.height <= 14) {
+          el.style.setProperty('display', 'none', 'important');
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', stripDots);
+    } else {
+      stripDots();
+    }
+    window.addEventListener('load', function () { setTimeout(stripDots, 150); });
+
+    var tbl = document.querySelector('table') || document.body;
+    if (tbl && window.MutationObserver) {
+      new MutationObserver(stripDots).observe(tbl, { childList: true, subtree: true });
+    }
+  })();
+</script>
 </body>
 </html>
