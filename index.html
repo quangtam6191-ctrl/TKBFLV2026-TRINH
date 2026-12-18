@@ -3866,5 +3866,19 @@ Sau đó bấm Commit changes → chờ 1–2 phút → quay lại trang web nh�
     window.addEventListener('load', scheduleRun);
   })();
 </script>
+  <style id="tkb-hide-quote">
+  /* Ẩn hẳn câu cổ vũ & khung viền cam, giữ 2 hình trang trí ở đúng 2 góc */
+  .card-footer-deco {
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: space-between !important;
+  }
+  .card-footer-deco .footer-note,
+  .footer-note,
+  .quote-wrap,
+  .quote-pill {
+    display: none !important;
+  }
+</style>
 </body>
 </html>
