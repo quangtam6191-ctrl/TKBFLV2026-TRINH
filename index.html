@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600;1,700&display=swap" rel="stylesheet" />
   <style>
     /* ============================================================
-       RESET & DESIGN TOKENS (1 MÀU CAM CỔ ĐIỂN DUY NHẤT)
+       RESET & MÀU CAM CỔ ĐIỂN FPT SCHOOLS
        ============================================================ */
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -35,7 +35,7 @@
     }
 
     /* ============================================================
-       THANH CÔNG CỤ GỌN SẠCH (Ẩn khi In / PDF)
+       THANH CÔNG CỤ (Ẩn khi In / PDF)
        ============================================================ */
     .toolbar {
       width: 100%;
@@ -238,59 +238,66 @@
       justify-content: center;
     }
     .title-box h1 {
-      font-size: 36px;
+      font-size: 33px;
       font-weight: 800;
       color: #0F172A;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       line-height: 1.15;
       text-transform: uppercase;
       white-space: nowrap;
     }
     .title-box .subtitle {
-      font-size: 16.5px;
+      font-size: 15.5px;
       font-weight: 500;
       font-style: italic;
       color: #1E293B;
       letter-spacing: 0.01em;
-      margin-top: 3px;
+      margin-top: 2px;
       white-space: nowrap;
     }
 
     .entity-badge {
       flex: 0 0 auto;
       min-width: 185px;
-      max-width: 235px;
+      max-width: 245px;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       justify-content: center;
       text-align: right;
+      gap: 2px;
+    }
+    .level-pill {
+      display: inline-block;
+      background: #FDEDB2;
+      border: 1.4px solid #D97706;
+      color: #92400E;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 2px 9px;
+      border-radius: 999px;
+      line-height: 1.2;
+      white-space: nowrap;
     }
     .entity-badge .label-main {
-      font-size: 34px;
+      font-size: 31px;
       font-weight: 800;
       color: #0F172A;
-      line-height: 1.08;
+      line-height: 1.06;
       text-transform: uppercase;
       white-space: nowrap;
     }
     .entity-badge.teacher-mode .label-main {
-      font-size: 14.5px;
-      letter-spacing: 0.04em;
-      color: #9A3412;
-    }
-    .entity-badge .label-sub {
       font-size: 19px;
-      font-weight: 700;
-      color: #0F172A;
       line-height: 1.15;
-      margin-top: 2px;
       white-space: normal;
       text-align: right;
     }
 
     /* ============================================================
-       LƯỚI THỜI KHÓA BIỂU (CSS Grid — chuẩn 100% kín chiều cao A4)
+       LƯỚI THỜI KHÓA BIỂU (CSS Grid — chuẩn khít trang A4)
        ============================================================ */
     .tkb-grid {
       flex: 1 1 auto;
@@ -298,7 +305,7 @@
       width: 100%;
       display: grid;
       grid-template-columns: 16.5% repeat(5, minmax(0, 1fr));
-      grid-template-rows: 52px 35px repeat(8, minmax(0, 1fr));
+      grid-template-rows: 50px 35px repeat(8, minmax(0, 1fr));
       column-gap: 7px;
       row-gap: 4px;
     }
@@ -324,12 +331,12 @@
     }
     .tkb-hdr.time-col { background: #ED6C1C; }
     .tkb-hdr .hdr-vi {
-      font-size: 21px;
+      font-size: 20.5px;
       font-weight: 800;
       white-space: nowrap;
     }
     .tkb-hdr .hdr-en {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 500;
       color: #1E293B;
       margin-top: 1px;
@@ -341,7 +348,7 @@
       border: 1.7px solid #1E293B;
       color: #0F172A;
       padding: 2px 4px;
-      font-size: 20px;
+      font-size: 19.5px;
       font-weight: 800;
       white-space: nowrap;
       letter-spacing: -0.02em;
@@ -349,12 +356,20 @@
 
     .tkb-hr {
       grid-column: 2 / 7;
+      flex-direction: row;
+      gap: 8px;
       background: #FFFFFF;
       border: 1.7px solid #1E293B;
       color: #0F172A;
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: 0.01em;
+    }
+    .hr-star-svg {
+      width: 21px;
+      height: 21px;
+      flex-shrink: 0;
+      display: block;
     }
 
     .tkb-cell {
@@ -387,7 +402,7 @@
     }
 
     .subject-name {
-      font-size: 18px;
+      font-size: 17.5px;
       font-weight: 700;
       color: #0F172A;
       line-height: 1.15;
@@ -413,44 +428,29 @@
     .fit-txt { display: inline-block; line-height: 1.08; }
 
     /* ============================================================
-       TRANG TRÍ 2 GÓC DƯỚI (CHỒNG SÁCH + Ê KE & COMPA)
+       TRANG TRÍ 2 GÓC DƯỚI — LỚN GẤP ĐÔI (2×), KHÔNG CHỮ CỔ VŨ
        ============================================================ */
     .card-footer-deco {
       flex: 0 0 auto;
-      height: 58px;
+      height: 96px;
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 12px;
       margin-top: 4px;
-      padding: 0 4px 0 4px;
+      padding: 0 6px 2px 6px;
     }
 
     .deco-svg-left {
       display: block;
-      height: 58px;
+      height: 92px;
       width: auto;
       flex-shrink: 0;
     }
     .deco-svg-right {
       display: block;
-      height: 58px;
+      height: 92px;
       width: auto;
       flex-shrink: 0;
-    }
-    .deco-mid-wrap {
-      flex: 1 1 auto;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100%;
-    }
-    .deco-svg-mid {
-      display: block;
-      width: 100%;
-      max-width: 340px;
-      height: 24px;
     }
 
     /* ============================================================
@@ -577,36 +577,32 @@
         overflow: hidden !important;
       }
       .card-header {
-        flex: 0 0 19mm !important;
-        height: 19mm !important;
+        flex: 0 0 20mm !important;
+        height: 20mm !important;
         padding: 0 1mm 0.8mm 1mm !important;
       }
       .logo-box svg.fpt-logo-svg {
-        height: 15.8mm !important;
+        height: 16mm !important;
         width: auto !important;
       }
       .tkb-grid {
         flex: 1 1 auto !important;
-        height: 165.4mm !important;
-        min-height: 165.4mm !important;
-        grid-template-rows: 13.5mm 9.5mm repeat(8, minmax(0, 1fr)) !important;
-        row-gap: 1.1mm !important;
+        height: 154.5mm !important;
+        min-height: 154.5mm !important;
+        grid-template-rows: 13.2mm 9.3mm repeat(8, minmax(0, 1fr)) !important;
+        row-gap: 1.05mm !important;
         column-gap: 1.8mm !important;
       }
       .card-footer-deco {
-        flex: 0 0 15.4mm !important;
-        height: 15.4mm !important;
-        margin-top: 0.8mm !important;
-        padding: 0 1mm !important;
+        flex: 0 0 24.5mm !important;
+        height: 24.5mm !important;
+        margin-top: 1.2mm !important;
+        padding: 0 1.5mm 0.5mm 1.5mm !important;
       }
       .deco-svg-left,
       .deco-svg-right {
-        height: 15.4mm !important;
+        height: 24mm !important;
         width: auto !important;
-      }
-      .deco-svg-mid {
-        height: 6mm !important;
-        max-width: 90mm !important;
       }
     }
   </style>
@@ -634,7 +630,7 @@
     </select>
 
     <label class="checkbox-wrap" id="toggleTeacherWrap">
-      <input type="checkbox" id="showTeacher" />
+      <input type="checkbox" id="showTeacher" checked />
       <span>Hiện tên GV</span>
     </label>
 
@@ -656,24 +652,21 @@
             </div>
 
             <div class="title-box" id="titleBox">
-              <h1 id="mainTitle">THỜI KHÓA BIỂU</h1>
+              <h1 id="mainTitle">THỜI KHÓA BIỂU TIỂU HỌC</h1>
               <div class="subtitle" id="subTitle">(Áp dụng từ ngày 21/12/2026 đến 25/12/2026)</div>
             </div>
 
             <div class="entity-badge" id="entityBadge">
+              <div class="level-pill" id="levelPill">CẤP 1 • TIỂU HỌC</div>
               <div class="label-main" id="entityTitleMain">LỚP 1A1</div>
-              <div class="label-sub" id="entityTitleSub" style="display:none;"></div>
             </div>
           </div>
 
           <div class="tkb-grid" id="tkbGrid"></div>
 
           <div class="card-footer-deco" id="footerDeco">
-            <svg class="deco-svg-left" id="decoLeft" viewBox="0 0 240 88" width="240" height="88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="118" cy="80" rx="108" ry="6.5" fill="#FDE68A" opacity="0.85"/><path d="M22 14 L24.5 20 L30.5 22.5 L24.5 25 L22 31 L19.5 25 L13.5 22.5 L19.5 20 Z" fill="#F59E0B"/><circle cx="44" cy="11" r="3" fill="#0DB14B"/><circle cx="170" cy="15" r="2.8" fill="#0066B3"/><path d="M206 16 L208 21.5 L213.5 23.5 L208 25.5 L206 31 L204 25.5 L198.5 23.5 L204 21.5 Z" fill="#F36F21"/><g transform="rotate(-14 38 56)"><rect x="26" y="25" width="22" height="54" rx="4" fill="#EF4444" stroke="#7F1D1D" stroke-width="2.1"/><rect x="30" y="33" width="14" height="6" rx="1.5" fill="#FECACA"/><rect x="30" y="61" width="14" height="6" rx="1.5" fill="#FECACA"/></g><rect x="50" y="62" width="114" height="17" rx="4.5" fill="#0066B3" stroke="#0C4A6E" stroke-width="2.2"/><rect x="60" y="66.2" width="96" height="8.5" rx="2.5" fill="#FFFFFF"/><line x1="65" y1="70.5" x2="148" y2="70.5" stroke="#BAE6FD" stroke-width="1.3"/><path d="M138 66.2 L147 66.2 L147 84 L142.5 79.5 L138 84 Z" fill="#EF4444" stroke="#7F1D1D" stroke-width="1.3" stroke-linejoin="round"/><rect x="58" y="45" width="102" height="17" rx="4.5" fill="#F36F21" stroke="#7C2D12" stroke-width="2.2"/><rect x="67" y="49.5" width="84" height="8" rx="2.2" fill="#FFEDD5"/><line x1="72" y1="53.5" x2="143" y2="53.5" stroke="#FDBA74" stroke-width="1.2"/><rect x="66" y="29" width="86" height="16" rx="4.2" fill="#0DB14B" stroke="#14532D" stroke-width="2.2"/><rect x="75" y="33.2" width="68" height="7.5" rx="2" fill="#DCFCE7"/><circle cx="109" cy="18.5" r="11.5" fill="#EF4444" stroke="#7F1D1D" stroke-width="2"/><ellipse cx="104.5" cy="14.5" rx="2.6" ry="4.5" fill="#FCA5A5" opacity="0.75" transform="rotate(-22 104.5 14.5)"/><path d="M109 7.5 Q111 2 115 4" stroke="#78350F" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M110 8 Q118 2 123 8 Q115 12.5 110 8 Z" fill="#22C55E" stroke="#14532D" stroke-width="1.3"/><g transform="rotate(22 186 52)"><rect x="179" y="28" width="13" height="39" rx="2" fill="#FBBF24" stroke="#92400E" stroke-width="2"/><line x1="183.5" y1="32" x2="183.5" y2="66" stroke="#D97706" stroke-width="1.1"/><line x1="187.5" y1="32" x2="187.5" y2="66" stroke="#D97706" stroke-width="1.1"/><rect x="179" y="22" width="13" height="6.5" rx="2" fill="#F472B6" stroke="#9D174D" stroke-width="1.8"/><rect x="179" y="27.5" width="13" height="4.5" fill="#E2E8F0" stroke="#475569" stroke-width="1.3"/><polygon points="179,67 192,67 185.5,81" fill="#FDE68A" stroke="#92400E" stroke-width="2" stroke-linejoin="round"/><polygon points="183.2,75.5 187.8,75.5 185.5,81" fill="#1E293B"/></g></svg>
-            <div class="deco-mid-wrap">
-              <svg class="deco-svg-mid" id="decoMid" viewBox="0 0 360 28" width="360" height="28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><line x1="12" y1="14" x2="128" y2="14" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/><circle cx="144" cy="14" r="3" fill="#0066B3"/><polygon points="164,6 166.4,11.6 172,14 166.4,16.4 164,22 161.6,16.4 156,14 161.6,11.6" fill="#F36F21"/><circle cx="180" cy="14" r="3.6" fill="#0DB14B"/><polygon points="196,6 198.4,11.6 204,14 198.4,16.4 196,22 193.6,16.4 188,14 193.6,11.6" fill="#F36F21"/><circle cx="216" cy="14" r="3" fill="#0066B3"/><line x1="232" y1="14" x2="348" y2="14" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/></svg>
-            </div>
-            <svg class="deco-svg-right" id="decoRight" viewBox="0 0 245 88" width="245" height="88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="122" cy="80" rx="112" ry="6.5" fill="#FDE68A" opacity="0.85"/><path d="M20 18 L22 23 L27 25 L22 27 L20 32 L18 27 L13 25 L18 23 Z" fill="#0066B3"/><circle cx="116" cy="14" r="2.8" fill="#0DB14B"/><path d="M224 12 L226.5 18 L232.5 20.5 L226.5 23 L224 29 L221.5 23 L215.5 20.5 L221.5 18 Z" fill="#F36F21"/><circle cx="204" cy="13" r="2.8" fill="#F59E0B"/><g transform="translate(30, 6)"><path d="M6 72 L6 8 L88 72 Z" fill="#38BDF8" fill-opacity="0.88" stroke="#0C4A6E" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 60 L20 34 L54 60 Z" fill="#FFF6C6" stroke="#0C4A6E" stroke-width="2" stroke-linejoin="round"/><line x1="12" y1="16" x2="12" y2="66" stroke="#E0F2FE" stroke-width="2" stroke-linecap="round" opacity="0.78"/><line x1="18" y1="72" x2="18" y2="67" stroke="#0C4A6E" stroke-width="1.5"/><line x1="28" y1="72" x2="28" y2="68.5" stroke="#0C4A6E" stroke-width="1.3"/><line x1="38" y1="72" x2="38" y2="66.5" stroke="#0C4A6E" stroke-width="1.5"/><line x1="48" y1="72" x2="48" y2="68.5" stroke="#0C4A6E" stroke-width="1.3"/><line x1="58" y1="72" x2="58" y2="66.5" stroke="#0C4A6E" stroke-width="1.5"/><line x1="68" y1="72" x2="68" y2="68.5" stroke="#0C4A6E" stroke-width="1.3"/><line x1="6" y1="22" x2="10.5" y2="22" stroke="#0C4A6E" stroke-width="1.4"/><line x1="6" y1="34" x2="12" y2="34" stroke="#0C4A6E" stroke-width="1.5"/><line x1="6" y1="46" x2="10.5" y2="46" stroke="#0C4A6E" stroke-width="1.4"/><line x1="6" y1="58" x2="12" y2="58" stroke="#0C4A6E" stroke-width="1.5"/></g><path d="M132 81 A38 14 0 0 1 196 81" fill="none" stroke="#F36F21" stroke-width="1.7" stroke-dasharray="4 3" stroke-linecap="round"/><g transform="translate(132, 4)"><rect x="27" y="2" width="8" height="10" rx="3" fill="#F36F21" stroke="#7C2D12" stroke-width="1.8"/><path d="M14 48 Q31 54 48 48" fill="none" stroke="#475569" stroke-width="3.2" stroke-linecap="round"/><circle cx="31" cy="51" r="2.8" fill="#FBBF24" stroke="#78350F" stroke-width="1.2"/><polygon points="27,18 33,20 11,64 6,62" fill="#CBD5E1" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round"/><polygon points="6,62 11,64 3,76" fill="#475569" stroke="#1E293B" stroke-width="1.5" stroke-linejoin="round"/><polygon points="29,20 35,18 56,57 50,59" fill="#CBD5E1" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round"/><rect x="47" y="51" width="12" height="9" rx="2" transform="rotate(-24 53 55)" fill="#0066B3" stroke="#0C4A6E" stroke-width="1.6"/><g transform="rotate(-26 57 65)"><rect x="53.5" y="54" width="7.5" height="13" rx="1" fill="#FBBF24" stroke="#92400E" stroke-width="1.6"/><polygon points="53.5,67 61,67 57.25,75" fill="#FDE68A" stroke="#92400E" stroke-width="1.5" stroke-linejoin="round"/><polygon points="55.8,72 58.7,72 57.25,75" fill="#1E293B"/></g><circle cx="31" cy="18" r="8.2" fill="#F36F21" stroke="#7C2D12" stroke-width="2"/><circle cx="31" cy="18" r="3.4" fill="#FFFFFF" stroke="#7C2D12" stroke-width="1.4"/></g><rect x="206" y="40" width="12" height="39" rx="2.5" fill="#0DB14B" stroke="#14532D" stroke-width="1.8"/><rect x="209" y="46" width="6" height="22" rx="1" fill="#DCFCE7" opacity="0.85"/><rect x="220" y="31" width="13" height="48" rx="2.5" fill="#F36F21" stroke="#7C2D12" stroke-width="1.8"/><rect x="223.5" y="39" width="6" height="28" rx="1" fill="#FFEDD5" opacity="0.85"/></svg>
+            <svg class="deco-svg-left" id="decoLeft" viewBox="0 0 180 84" width="180" height="84" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="88" cy="77" rx="80" ry="5.5" fill="#FDE68A" opacity="0.82"/><path d="M18 16 L20 21 L25 23 L20 25 L18 30 L16 25 L11 23 L16 21 Z" fill="#F59E0B"/><circle cx="38" cy="11" r="2.6" fill="#0DB14B"/><circle cx="152" cy="16" r="2.5" fill="#0066B3"/><path d="M164 25 L165.8 29.5 L170.3 31.3 L165.8 33.1 L164 37.6 L162.2 33.1 L157.7 31.3 L162.2 29.5 Z" fill="#F36F21"/><rect x="18" y="57" width="106" height="19" rx="5" fill="#0066B3" stroke="#0C4A6E" stroke-width="2.2"/><rect x="27" y="61.5" width="88" height="9.5" rx="2.5" fill="#FFFFFF"/><line x1="33" y1="66.2" x2="108" y2="66.2" stroke="#BAE6FD" stroke-width="1.3"/><path d="M88 61.5 L98 61.5 L98 80.5 L93 75.5 L88 80.5 Z" fill="#EF4444" stroke="#7F1D1D" stroke-width="1.4" stroke-linejoin="round"/><rect x="24" y="38" width="96" height="19" rx="5" fill="#F59E0B" stroke="#92400E" stroke-width="2.2"/><rect x="33" y="42.5" width="78" height="9.5" rx="2.5" fill="#FFFBEB"/><line x1="39" y1="47.2" x2="104" y2="47.2" stroke="#FDE68A" stroke-width="1.3"/><rect x="30" y="20" width="86" height="18" rx="4.8" fill="#0DB14B" stroke="#14532D" stroke-width="2.2"/><rect x="39" y="24.5" width="68" height="9" rx="2.2" fill="#DCFCE7"/><line x1="45" y1="29" x2="100" y2="29" stroke="#86EFAC" stroke-width="1.2"/><circle cx="136" cy="54" r="19" fill="#EF4444" stroke="#7F1D1D" stroke-width="2.2"/><ellipse cx="128" cy="47" rx="4.2" ry="7.2" fill="#FCA5A5" opacity="0.72" transform="rotate(-24 128 47)"/><path d="M136 36 Q139 27 146 29.5" stroke="#78350F" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M137.5 36.5 Q148 27 156 36 Q146 43 137.5 36.5 Z" fill="#22C55E" stroke="#14532D" stroke-width="1.5"/></svg>
+            <svg class="deco-svg-right" id="decoRight" viewBox="0 0 188 84" width="188" height="84" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="94" cy="77" rx="84" ry="5.5" fill="#FDE68A" opacity="0.82"/><path d="M22 14 L24 19 L29 21 L24 23 L22 28 L20 23 L15 21 L20 19 Z" fill="#0066B3"/><circle cx="72" cy="13" r="2.6" fill="#F59E0B"/><path d="M168 12 L170 17 L175 19 L170 21 L168 26 L166 21 L161 19 L166 17 Z" fill="#F36F21"/><line x1="48" y1="46" x2="71" y2="73" stroke="#9A3412" stroke-width="12.5" stroke-linecap="round"/><line x1="48" y1="46" x2="71" y2="73" stroke="#F36F21" stroke-width="8.5" stroke-linecap="round"/><circle cx="35" cy="33" r="21" fill="#BAE6FD" stroke="#F36F21" stroke-width="5.6"/><circle cx="35" cy="33" r="21" fill="none" stroke="#9A3412" stroke-width="1.9"/><path d="M24 24 A13.5 13.5 0 0 1 38 18.5" stroke="#FFFFFF" stroke-width="3.8" fill="none" stroke-linecap="round"/><circle cx="25" cy="40" r="2.3" fill="#FFFFFF" opacity="0.85"/><rect x="84" y="21" width="20" height="55" rx="4" fill="#F36F21" stroke="#7C2D12" stroke-width="2.1"/><rect x="88.5" y="30" width="11" height="29" rx="1.6" fill="#FFEDD5" opacity="0.85"/><line x1="88.5" y1="67" x2="99.5" y2="67" stroke="#FFEDD5" stroke-width="2.2" stroke-linecap="round"/><rect x="106.5" y="13" width="21" height="63" rx="4" fill="#FBBF24" stroke="#92400E" stroke-width="2.1"/><rect x="111.5" y="23" width="11" height="35" rx="1.6" fill="#FEF3C7" opacity="0.88"/><line x1="111.5" y1="66.5" x2="122.5" y2="66.5" stroke="#FEF3C7" stroke-width="2.2" stroke-linecap="round"/><rect x="130" y="25" width="19" height="51" rx="4" fill="#0DB14B" stroke="#14532D" stroke-width="2.1"/><rect x="134.5" y="34" width="10" height="26" rx="1.6" fill="#DCFCE7" opacity="0.85"/><line x1="134.5" y1="67" x2="144.5" y2="67" stroke="#DCFCE7" stroke-width="2.2" stroke-linecap="round"/><rect x="151.5" y="17" width="21" height="59" rx="4" fill="#0066B3" stroke="#0C4A6E" stroke-width="2.1"/><rect x="156.5" y="27" width="11" height="31" rx="1.6" fill="#DBEAFE" opacity="0.88"/><line x1="156.5" y1="66.5" x2="167.5" y2="66.5" stroke="#DBEAFE" stroke-width="2.2" stroke-linecap="round"/></svg>
           </div>
         </div>
       </div>
@@ -688,7 +681,7 @@
   <div class="modal-backdrop" id="sheetModal">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <h2 id="modalTitle">Cấu hình nguồn Google Sheet</h2>
-      <p class="desc">Dán link Google Trang tính công khai (<b>Share → Anyone with the link (Viewer)</b>) hoặc link <b>Publish to web (.csv)</b>. Tự động nhận diện ma trận chuẩn, ma trận Excel gốc trường và CSV phẳng.</p>
+      <p class="desc">Dán link Google Trang tính công khai (<b>Share → Anyone with the link (Viewer)</b>) hoặc link <b>Publish to web (.csv)</b>. Tự động nhận diện ma trận chuẩn, tab <code>TKB</code> nhiều dòng cấu hình và CSV phẳng.</p>
 
       <label class="field-label" for="sheetUrlInput">Đường dẫn Google Sheet / CSV</label>
       <input type="text" id="sheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/.../edit hoặc .../pub?output=csv" />
@@ -712,14 +705,13 @@
 
   <script>
     /* ============================================================
-       CẤU HÌNH MẶC ĐỊNH (Đổi link Sheet & ngày mặc định tại đây)
+       CẤU HÌNH MẶC ĐỊNH
        ============================================================ */
     const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1F-3fn1HK8LW-qhItbqj-b2gimjpI4Q7V/edit?gid=606504134#gid=606504134';
     const DEFAULT_APPLY_DATE = '21/12/2026 đến 25/12/2026';
 
-    /* Khung giờ chuẩn theo bảng bạn gửi:
-       - Tiểu học (khối 1–5): Tiết 1 (8:00-8:30), Tiết 2 (8:35-9:15), Tiết 3–8 (35p/tiết)
-       - THCS & THPT (khối 6–12): Tiết 1–4 (45p/tiết), Tiết 5 (13:05-14:00), Tiết 6–8 (45p/tiết) */
+    const HR_STAR_SVG = '<svg class="hr-star-svg" id="hrStarSvg" viewBox="0 0 24 24" width="22" height="22" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2.2l2.9 6.1 6.7.9-4.9 4.7 1.2 6.7L12 17.4 6.1 20.6l1.2-6.7-4.9-4.7 6.7-.9L12 2.2z" fill="#FDE047" stroke="#854D0E" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+
     const SLOTS_MAP = {
       th: [
         { s: 'S', p: 0, label: '7:45 - 8:00', homeroom: true },
@@ -746,10 +738,10 @@
     };
 
     const LS_KEYS = {
-      sheetUrl: 'fpt_tkb_sheet_url_v2', // Giữ cùng key cũ để không mất link Sheet bạn đã lưu
+      sheetUrl: 'fpt_tkb_sheet_url_v2',
       cachedCsv: 'fpt_tkb_cached_csv_final',
       cachedAt: 'fpt_tkb_cached_at_final',
-      showTeacher: 'fpt_tkb_show_teacher_final',
+      showTeacher: 'fpt_tkb_show_teacher_v2',
       schedule: 'fpt_tkb_schedule_final'
     };
 
@@ -762,7 +754,6 @@
       { vi: 'Thứ Sáu', en: 'Friday' }
     ];
 
-    /* Dữ liệu dự phòng chuẩn 25 cột từ file TKB_FPT_21-12-2026_Chuan_Web.csv */
     const FALLBACK_CSV = `Thứ,Buổi,Tiết,1A1,1A2,1A3,2A1,2A2,2A3,3A1,3A2,6A1,6A2,7A1,7A2,7A3,8A1,8A2,10A1_ELE,10A1_PRE,10A1_TN,10A2_XH,11A1,11A1_TN,11A1_XH
 2,S,1,Hoạt động trải nghiệm-Nguyễn T. Ánh Hồng,Hoạt động trải nghiệm-Lê Hải Yến,Hoạt động trải nghiệm-Văn Thị Bích Trâm,Hoạt động trải nghiệm-Hoàng S. Hương Lý,Hoạt động trải nghiệm-Nguyễn Huỳnh Hương G,Hoạt động trải nghiệm-Mai T. Mỹ Lệ,Hoạt động trải nghiệm-Hồ Xuân Ni,Hoạt động trải nghiệm-Hoàng Thị Vân,HĐTN-HN-Nguyễn Thị Hoàn,HĐTN-HN-Nguyễn Anh Thoa,HĐTN-HN-Nguyễn A. Thu Uyên,HĐTN-HN-Nguyễn Trà Mi,HĐTN-HN-Bùi Thanh Tâm,HĐTN-HN-Nguyễn Đ. Lộc Anh,HĐTN-HN-Dương T. Thu Nhung,,,HĐTN-HN-Trần T.Thanh Nhi,HĐTN-HN-Phạm T. Thanh Tâm,HĐTN-HN-Nguyễn Thị Trâm,,
 2,S,2,Mĩ thuật-Đinh Thị Thảo,Oxford English (NN)-Gianluigi Mazzilli,Văn hoá đọc-Văn Thị Bích Trâm,Tiếng Anh-Nguyễn T. Mỹ Duyên,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Việt-Mai T. Mỹ Lệ,TH-CN (Công nghệ)-Ngô Thị Huyền Ngân,Giáo dục thể chất-Hà Nam Ninh,Lịch sử và Địa lí_Lịch sử-Lương Ngọc Duyên,Âm nhạc-Nguyễn Thị Trinh Ngu,Giáo dục thể chất-Nguyễn Văn Bình,Oxford English (NN)-Grechelle Balaba Sol,Oxford English-GVNN(QN),Lịch sử và Địa lý_ Địa lí-Dương T. Thu Nhung,Tiếng Anh-Nguyễn Thị Trâm,,,Vật lí-Bùi Thanh Tâm,Toán-Trần T.Thanh Nhi,,Hóa học-Trần T.Trúc Quỳnh,Lịch Sử-Phan Trùng Ngạn
@@ -839,12 +830,11 @@
       mainTitle: document.getElementById('mainTitle'),
       subTitle: document.getElementById('subTitle'),
       entityBadge: document.getElementById('entityBadge'),
+      levelPill: document.getElementById('levelPill'),
       entityTitleMain: document.getElementById('entityTitleMain'),
-      entityTitleSub: document.getElementById('entityTitleSub'),
       tkbGrid: document.getElementById('tkbGrid'),
       footerDeco: document.getElementById('footerDeco'),
       decoLeft: document.getElementById('decoLeft'),
-      decoMid: document.getElementById('decoMid'),
       decoRight: document.getElementById('decoRight'),
       sheetModal: document.getElementById('sheetModal'),
       sheetUrlInput: document.getElementById('sheetUrlInput'),
@@ -857,7 +847,7 @@
     };
 
     /* ============================================================
-       TIỆN ÍCH CHUNG
+       TIỆN ÍCH
        ============================================================ */
     function escapeHtml(str) {
       return String(str == null ? '' : str)
@@ -880,7 +870,13 @@
       return m ? parseInt(m[1], 10) : 1;
     }
 
-    /* Trên bảng chỉ hiện tên lớp gọn sạch (VD: LỚP 10A1, LỚP 11A1 — bỏ hẳn cấp & hệ TN/XH/ELE/PRE) */
+    function getLevelMeta(cls) {
+      const g = getGradeOfClass(cls);
+      if (g <= 5) return { title: 'THỜI KHÓA BIỂU TIỂU HỌC', pill: 'CẤP 1 • TIỂU HỌC' };
+      if (g <= 9) return { title: 'THỜI KHÓA BIỂU THCS', pill: 'CẤP 2 • THCS' };
+      return { title: 'THỜI KHÓA BIỂU THPT', pill: 'CẤP 3 • THPT' };
+    }
+
     function formatCleanClassTitle(cls) {
       const s = String(cls || '').trim();
       const base = s.split('_')[0].trim();
@@ -898,9 +894,8 @@
       try { localStorage.setItem(k, v); } catch {}
     }
 
-
     /* ============================================================
-       CSV PARSER (Hỗ trợ ma trận chuẩn, Excel gốc & CSV phẳng)
+       CSV PARSER
        ============================================================ */
     function parseCSV(text) {
       const clean = String(text || '').replace(/^\uFEFF/, '');
@@ -959,7 +954,6 @@
         if (mRange) return mRange[1].replace(/\s*[-–]\s*/, ' đến ');
         const mSingle = line.match(/(\d{1,2}\/\d{1,2}\/\d{4})/);
         if (mSingle) {
-          // Nếu sheet chỉ ghi 1 ngày bắt đầu 21/12/2026 thì dùng mặc định đủ khoảng tuần
           return mSingle[1] === '21/12/2026' ? DEFAULT_APPLY_DATE : mSingle[1];
         }
       }
@@ -1110,7 +1104,7 @@
     }
 
     /* ============================================================
-       TỰ ĐỘNG CHỌN KHUNG GIỜ (TIỂU HỌC / THCS–THPT)
+       CHỌN KHUNG GIỜ (TIỂU HỌC / THCS–THPT)
        ============================================================ */
     function getActiveScheduleKey(filteredRecords) {
       const sel = el.scheduleSelect.value;
@@ -1119,16 +1113,13 @@
         const g = getGradeOfClass(el.entitySelect.value);
         return g >= 6 ? 'thcs' : 'th';
       }
-      // Chế độ Giáo viên: nếu toàn bộ lớp dạy đều từ khối 6 trở lên thì dùng giờ THCS/THPT
       const recs = filteredRecords || [];
-      if (recs.length > 0 && recs.every(r => getGradeOfClass(r.c) >= 6)) {
-        return 'thcs';
-      }
+      if (recs.length > 0 && recs.every(r => getGradeOfClass(r.c) >= 6)) return 'thcs';
       return 'th';
     }
 
     /* ============================================================
-       TỰ ĐỘNG CÂN CHỮ TO RÕ ĐỒNG BỘ TRONG TỪNG Ô
+       TỰ ĐỘNG CÂN CHỮ ĐỒNG BỘ TRONG TỪNG Ô
        ============================================================ */
     function fitSingleLine(node, maxW, maxH, minFs, maxFs) {
       if (!node || !node.textContent.trim()) return;
@@ -1168,14 +1159,14 @@
       const infoNodes = items.map(it => it.querySelector('.sub-info')).filter(Boolean);
       const isTeacher = el.viewMode.value === 'teacher';
 
-      const maxFs = hasGV ? (items.length > 1 ? 14 : 21) : (items.length > 1 ? 17 : 26);
+      const maxFs = hasGV ? (items.length > 1 ? 13.5 : 20) : (items.length > 1 ? 16.5 : 24.5);
       const minFs = 10.5;
 
       const applyFs = fs => {
         subNodes.forEach(n => { n.style.fontSize = fs.toFixed(2) + 'px'; });
         infoNodes.forEach(n => {
           const ratio = isTeacher ? 0.68 : 0.56;
-          const ifs = Math.max(9.5, Math.min(isTeacher ? 13.5 : 12, fs * ratio));
+          const ifs = Math.max(9.5, Math.min(isTeacher ? 13 : 11.5, fs * ratio));
           n.style.fontSize = ifs.toFixed(2) + 'px';
         });
       };
@@ -1204,32 +1195,29 @@
     }
 
     function autoFitAll() {
-      // Đảm bảo đo trên kích thước chuẩn 1122×793 không bị sai bởi scale
-      fitSingleLine(el.mainTitle, Math.max(160, el.titleBox.clientWidth - 10), 48, 22, 38);
+      fitSingleLine(el.mainTitle, Math.max(160, el.titleBox.clientWidth - 10), 46, 20, 34);
       if (el.viewMode.value === 'class') {
-        fitSingleLine(el.entityTitleMain, Math.max(100, el.entityBadge.clientWidth - 6), 50, 22, 36);
+        fitSingleLine(el.entityTitleMain, Math.max(100, el.entityBadge.clientWidth - 4), 44, 20, 33);
       } else {
-        el.entityTitleMain.style.fontSize = '14.5px';
+        el.entityTitleMain.style.fontSize = '18.5px';
       }
 
-      // Cột giờ đồng bộ 1 cỡ chữ lớn rõ
       const timeEls = Array.from(el.tkbGrid.querySelectorAll('.tkb-time'));
       let minT = 99;
       timeEls.forEach(t => {
         const sp = t.querySelector('.fit-txt') || t;
-        fitSingleLine(sp, Math.max(60, t.clientWidth - 10), Math.max(20, t.clientHeight - 4), 13, 21.5);
+        fitSingleLine(sp, Math.max(60, t.clientWidth - 10), Math.max(20, t.clientHeight - 4), 13, 21);
         minT = Math.min(minT, parseFloat(sp.style.fontSize) || 19);
       });
       if (minT < 99) timeEls.forEach(t => { (t.querySelector('.fit-txt') || t).style.fontSize = minT.toFixed(2) + 'px'; });
 
-      // Các ô môn học (tự cân đẹp từng ô để chữ to rõ, không tràn)
       const hasGV = el.viewMode.value === 'teacher' || el.showTeacher.checked;
       const cells = Array.from(el.tkbGrid.querySelectorAll('.tkb-cell:not(.is-empty)'));
       cells.forEach(c => fitCell(c, hasGV));
     }
 
     /* ============================================================
-       HIỂN THỊ BẢNG THỜI KHÓA BIỂU (KHÔNG CHẤM, KHÔNG NGHỈ TRƯA, KHÔNG CẤP/HỆ)
+       HIỂN THỊ BẢNG
        ============================================================ */
     function populateEntities(preferred) {
       const mode = el.viewMode.value;
@@ -1253,19 +1241,18 @@
       const showTeacher = el.showTeacher.checked;
       const isTeacher = mode === 'teacher';
 
-      el.mainTitle.textContent = 'THỜI KHÓA BIỂU';
-      el.subTitle.textContent = `(Áp dụng từ ngày ${STATE.applyDate || DEFAULT_APPLY_DATE})`;
-
       el.entityBadge.classList.toggle('teacher-mode', isTeacher);
       if (isTeacher) {
-        el.entityTitleMain.textContent = 'GIÁO VIÊN';
-        el.entityTitleSub.textContent = selected || '';
-        el.entityTitleSub.style.display = 'block';
+        el.mainTitle.textContent = 'THỜI KHÓA BIỂU GIÁO VIÊN';
+        el.levelPill.textContent = 'GIÁO VIÊN';
+        el.entityTitleMain.textContent = selected || '';
       } else {
+        const meta = getLevelMeta(selected);
+        el.mainTitle.textContent = meta.title;
+        el.levelPill.textContent = meta.pill;
         el.entityTitleMain.textContent = formatCleanClassTitle(selected);
-        el.entityTitleSub.textContent = '';
-        el.entityTitleSub.style.display = 'none';
       }
+      el.subTitle.textContent = `(Áp dụng từ ngày ${STATE.applyDate || DEFAULT_APPLY_DATE})`;
 
       const filtered = STATE.records.filter(r => mode === 'class' ? r.c === selected : r.t === selected);
       const slots = SLOTS_MAP[getActiveScheduleKey(filtered)] || SLOTS_MAP.th;
@@ -1278,7 +1265,7 @@
       slots.forEach(slot => {
         if (slot.homeroom) {
           html += `<div class="tkb-time"><span class="fit-txt">${escapeHtml(slot.label)}</span></div>`;
-          html += `<div class="tkb-hr">Sinh hoạt đầu giờ</div>`;
+          html += `<div class="tkb-hr">${HR_STAR_SVG}<span class="hr-text">Sinh hoạt đầu giờ</span></div>`;
           return;
         }
         html += `<div class="tkb-time"><span class="fit-txt">${escapeHtml(slot.label)}</span></div>`;
@@ -1325,7 +1312,7 @@
     }
 
     /* ============================================================
-       XUẤT ẢNH PNG NÉT CAO 2970 × 2100 px (KHÔNG CO LỀ, GỬI ZALO ĐẸP)
+       XUẤT ẢNH PNG NÉT CAO 2970 × 2100 px
        ============================================================ */
     function drawRoundRect(ctx, x, y, w, h, r) {
       const rad = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -1472,19 +1459,22 @@
           }
         }
 
-        // Title & Class
+        // Title & subtitle
         const tbR = el.titleBox.getBoundingClientRect();
         const tbCx = ((tbR.left + tbR.right) / 2 - wrapRect.left) * invS * S;
         drawText(ctx, el.mainTitle, wrapRect, invS, S, tbCx);
         drawText(ctx, el.subTitle, wrapRect, invS, S, tbCx);
 
+        // Level pill & class label
+        const lpInfo = drawBox(ctx, el.levelPill, wrapRect, invS, S);
+        drawText(ctx, el.levelPill, wrapRect, invS, S, lpInfo.x + lpInfo.w / 2);
         const bdR = el.entityBadge.getBoundingClientRect();
         const bdRx = (bdR.right - wrapRect.left) * invS * S;
         drawText(ctx, el.entityTitleMain, wrapRect, invS, S, bdRx, 'right');
-        if (el.entityTitleSub.style.display !== 'none') drawText(ctx, el.entityTitleSub, wrapRect, invS, S, bdRx, 'right');
 
-        // Grid
-        el.tkbGrid.querySelectorAll('.tkb-hdr, .tkb-time, .tkb-hr, .tkb-cell').forEach(box => {
+        // Grid cells
+        const boxes = Array.from(el.tkbGrid.querySelectorAll('.tkb-hdr, .tkb-time, .tkb-hr, .tkb-cell'));
+        for (const box of boxes) {
           const bi = drawBox(ctx, box, wrapRect, invS, S);
           const cx = bi.x + bi.w / 2;
           if (box.classList.contains('tkb-hdr')) {
@@ -1493,7 +1483,14 @@
           } else if (box.classList.contains('tkb-time')) {
             drawText(ctx, box.querySelector('.fit-txt') || box, wrapRect, invS, S, cx);
           } else if (box.classList.contains('tkb-hr')) {
-            drawText(ctx, box, wrapRect, invS, S, cx);
+            const starEl = box.querySelector('svg');
+            if (starEl) {
+              const sr = starEl.getBoundingClientRect();
+              const simg = await svgElToImage(starEl, sr.width * invS * S, sr.height * invS * S);
+              if (simg) ctx.drawImage(simg, (sr.left - wrapRect.left) * invS * S, (sr.top - wrapRect.top) * invS * S, sr.width * invS * S, sr.height * invS * S);
+            }
+            const hrTxt = box.querySelector('.hr-text');
+            if (hrTxt) drawText(ctx, hrTxt, wrapRect, invS, S, null);
           } else {
             box.querySelectorAll('.cell-item').forEach((it, idx) => {
               if (idx > 0) {
@@ -1505,10 +1502,10 @@
               drawText(ctx, it.querySelector('.sub-info'), wrapRect, invS, S, cx);
             });
           }
-        });
+        }
 
-        // Footer decorations (chồng sách + họa tiết giữa + ê ke & compa)
-        for (const dn of [el.decoLeft, el.decoMid, el.decoRight]) {
+        // 2x corner SVG decorations
+        for (const dn of [el.decoLeft, el.decoRight]) {
           const dr = dn.getBoundingClientRect();
           const dimg = await svgElToImage(dn, dr.width * invS * S, dr.height * invS * S);
           if (dimg) ctx.drawImage(dimg, (dr.left - wrapRect.left) * invS * S, (dr.top - wrapRect.top) * invS * S, dr.width * invS * S, dr.height * invS * S);
@@ -1567,12 +1564,8 @@
     /* ============================================================
        SỰ KIỆN
        ============================================================ */
-    el.viewMode.addEventListener('change', () => {
-      populateEntities();
-    });
-    el.entitySelect.addEventListener('change', () => {
-      renderTable();
-    });
+    el.viewMode.addEventListener('change', populateEntities);
+    el.entitySelect.addEventListener('change', renderTable);
     el.scheduleSelect.addEventListener('change', () => {
       safeSetLS(LS_KEYS.schedule, el.scheduleSelect.value);
       renderTable();
@@ -1649,7 +1642,6 @@
     (async function init() {
       const params = new URLSearchParams(window.location.search);
 
-      // 1. Nạp ngay dữ liệu dự phòng hoặc cache
       const fallbackParsed = parseAnyTKB(parseCSV(FALLBACK_CSV));
       const cachedCsv = safeGetLS(LS_KEYS.cachedCsv);
       if (cachedCsv) {
@@ -1659,10 +1651,11 @@
         applyParsedData(fallbackParsed, 'fallback');
       }
 
-      // 2. Tùy chọn người dùng
-      el.showTeacher.checked = safeGetLS(LS_KEYS.showTeacher) === '1';
+      const savedShowGV = safeGetLS(LS_KEYS.showTeacher);
+      el.showTeacher.checked = savedShowGV === null ? true : (savedShowGV === '1');
       el.scheduleSelect.value = safeGetLS(LS_KEYS.schedule) || 'auto';
       if (params.get('gvshow') === '1') el.showTeacher.checked = true;
+      if (params.get('gvshow') === '0') el.showTeacher.checked = false;
 
       const pLop = params.get('lop'), pGv = params.get('gv');
       if (pGv) { el.viewMode.value = 'teacher'; populateEntities(pGv); }
@@ -1674,7 +1667,6 @@
         setTimeout(autoFitAll, 150);
       }
 
-      // 4. Đồng bộ Google Sheet trực tiếp ở chế độ nền
       const sheetUrl = params.get('sheet') || safeGetLS(LS_KEYS.sheetUrl) || DEFAULT_SHEET_URL;
       if (sheetUrl) {
         try {
