@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FPT Schools • Xếp Thời Khóa Biểu &amp; Ràng Buộc</title>
+  <title>FPT School Long Vân - Xếp Thời Khóa Biểu &amp; Ràng Buộc</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet" />
@@ -68,7 +68,18 @@
       font-weight: 800; font-size: 13px; padding: 5px 11px; border-radius: 7px;
       letter-spacing: 0.01em;
     }
-    .brand-sub { font-size: 11px; font-weight: 700; color: var(--fpt-blue); background: var(--fpt-blue-soft); border: 1px solid #BFDBFE; padding: 3px 8px; border-radius: 999px; }
+    .history-box { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .history-box select { max-width: 245px; font-size: 11.5px; padding: 4px 7px; font-weight: 600; }
+    .history-banner {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px;
+      background: #FEF3C7; border-bottom: 2px solid #D97706; color: #78350F;
+      padding: 8px 16px; font-size: 12.5px; font-weight: 600;
+    }
+    .history-banner.open { display: flex; }
+    .exp-meta-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px;
+      background: #F8FAFC; border: 1px solid var(--border-light); border-radius: 6px; padding: 8px;
+    }
     .week-box { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
     .week-box input[type="date"] {
       padding: 4px 7px; border: 1px solid var(--border); border-radius: 6px;
@@ -569,12 +580,16 @@
   <!-- ================= TOP BAR ================= -->
   <header class="topbar">
     <div class="brand-group">
-      <div class="brand-badge">FPT Schools • Xếp TKB</div>
-      <span class="brand-sub">Bố cục VietSchool</span>
+      <div class="brand-badge">FPT School Long Vân - Xếp TKB</div>
       <div class="week-box">
         <span>Thứ Hai đầu tuần:</span>
         <input type="date" id="mondayDateInput" />
         <span id="applyDatePreview" style="color:#0F172A;"></span>
+      </div>
+      <div class="history-box">
+        <span>Xem lại tuần cũ:</span>
+        <select id="historyWeekSelect" title="Chọn tuần đã lưu để xem lại thời khóa biểu cũ"></select>
+        <button type="button" class="btn btn-vs btn-sm" id="btnQuickSaveSnap" title="Lưu bản chụp TKB tuần hiện tại vào lịch sử">+ Lưu tuần</button>
       </div>
     </div>
     <div class="top-actions">
@@ -591,10 +606,20 @@
   <nav class="main-tabs" id="mainTabs">
     <button type="button" class="main-tab" data-tab="catalog">1. Danh mục <span class="tab-count" id="cntCatalog">22/48/56</span></button>
     <button type="button" class="main-tab" data-tab="pccm">2. Phân công chuyên môn <span class="tab-count" id="cntPccm">0</span></button>
-    <button type="button" class="main-tab active" data-tab="constraints">3. Ràng buộc (VietSchool) <span class="tab-count" id="cntConstraints">0</span></button>
+    <button type="button" class="main-tab active" data-tab="constraints">3. Ràng buộc <span class="tab-count" id="cntConstraints">0</span></button>
     <button type="button" class="main-tab" data-tab="schedule">4. Xếp TKB &amp; Chỉnh tay <span class="tab-count" id="cntConflict">0</span></button>
     <button type="button" class="main-tab" data-tab="export">5. Sao lưu &amp; Xuất dữ liệu</button>
   </nav>
+
+  <!-- Banner khi đang xem lại TKB tuần cũ -->
+  <div class="history-banner" id="historyBanner">
+    <div id="historyBannerText">Đang xem lại TKB cũ</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="btn btn-green btn-sm" id="btnHistBannerExcel">Xuất Excel (.xlsx) tuần này</button>
+      <button type="button" class="btn btn-primary btn-sm" id="btnHistBannerRestore">Khôi phục làm bản hiện tại</button>
+      <button type="button" class="btn btn-sm" id="btnHistBannerExit">Quay lại tuần hiện tại</button>
+    </div>
+  </div>
 
   <main class="workspace">
     <!-- ============================================================
@@ -1087,19 +1112,61 @@
         </div>
 
         <div class="exp-card">
-          <h3>2. Xuất 3 file Import hệ thống trường (<code>add_TKB</code>)</h3>
-          <p>Sinh đúng 15 cột <code>schedules-by-excel</code> (tự tính ngày/tháng vắt qua cuối tháng từ <b>Thứ Hai đầu tuần</b>, tự điền phòng, username FPT và mã <code>OXFORD</code>/<code>PDP</code>). Có mã hóa UTF-8 BOM để mở Excel không lỗi tiếng Việt.</p>
+          <h3>2. Xuất file Excel (<code>.xlsx</code>) đưa lên hệ thống FSB</h3>
+          <p>Xuất trực tiếp file <b>Excel <code>.xlsx</code> thật</b> đúng mẫu <b>15 cột</b> (sheet <code>schedules-by-excel</code>) — chạy ngoại tuyến không cần mạng, tự tính ngày/tháng vắt qua cuối tháng từ <b>Thứ Hai đầu tuần</b>, tự điền phòng (số), username FPT và mã <code>OXFORD</code>/<code>PDP</code>.</p>
+          <div class="exp-meta-grid">
+            <div class="field"><label>Học kỳ TH / THPT</label><input type="number" id="fsbTermNum" min="1" max="3" value="1" /></div>
+            <div class="field" style="grid-column: span 2"><label>Học kỳ THCS (chuỗi)</label><input type="text" id="fsbTermThcs" value="Học kỳ 1 - Niên khóa 2026-2027" /></div>
+            <div class="field"><label>Năm bắt đầu</label><input type="number" id="fsbYearStart" value="2026" /></div>
+            <div class="field"><label>Năm kết thúc</label><input type="number" id="fsbYearEnd" value="2027" /></div>
+            <div class="field"><label>Có trả phí</label><input type="text" id="fsbPaidFlag" value="x" maxlength="5" style="text-align:center" /></div>
+          </div>
           <div id="addTkbAudit" style="font-size:11.5px"></div>
           <div class="exp-actions">
-            <button type="button" class="btn btn-green" id="btnExpTH">TH_add_TKB.csv</button>
-            <button type="button" class="btn btn-green" id="btnExpTHCS">THCS_add_TKB.csv</button>
-            <button type="button" class="btn btn-green" id="btnExpTHPT">THPT_add_TKB.csv</button>
+            <button type="button" class="btn btn-green" id="btnExpTHXlsx">⬇ TH_add_TKB.xlsx</button>
+            <button type="button" class="btn btn-green" id="btnExpTHCSXlsx">⬇ THCS_add_TKB.xlsx</button>
+            <button type="button" class="btn btn-green" id="btnExpTHPTXlsx">⬇ THPT_add_TKB.xlsx</button>
+            <button type="button" class="btn btn-primary" id="btnExpMasterXlsx">⬇ TKB Tổng hợp 3 cấp (.xlsx)</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-top:1px dashed #CBD5E1;padding-top:6px;margin-top:2px">
+            <span style="font-size:11px;color:#64748B;font-weight:700">Bản CSV dự phòng:</span>
+            <button type="button" class="btn btn-sm" id="btnExpTH">TH.csv</button>
+            <button type="button" class="btn btn-sm" id="btnExpTHCS">THCS.csv</button>
+            <button type="button" class="btn btn-sm" id="btnExpTHPT">THPT.csv</button>
+          </div>
+        </div>
+
+        <div class="exp-card" style="grid-column: 1 / -1">
+          <h3>3. Lịch sử các tuần TKB đã lưu (Chọn ngày để xem lại thời khóa biểu cũ)</h3>
+          <p>Chọn bất kỳ ngày nào (kể cả giữa tuần) để hệ thống tự tìm đúng tuần Thứ Hai tương ứng. Khi xem lại tuần cũ, dữ liệu hiện tại vẫn được bảo vệ an toàn (chỉ xem / xuất Excel / in A4; bấm <b>Khôi phục</b> nếu muốn sửa lại).</p>
+          <div class="form-row" style="margin:0;padding:8px 10px">
+            <div class="field"><label>Chọn ngày bất kỳ để xem lại</label><input type="date" id="historyDatePicker" /></div>
+            <button type="button" class="btn btn-blue" id="btnFindHistoryDate">🔍 Tìm tuần theo ngày</button>
+            <button type="button" class="btn btn-sm" id="btnResetHistoryFilter">Hiện tất cả</button>
+            <div class="field" style="flex:1;min-width:200px;margin-left:auto"><label>Ghi chú khi lưu tuần hiện tại</label><input type="text" id="snapNoteInput" placeholder="VD: Bản chính thức tuần 16 / Điều chỉnh GV..." style="width:100%" /></div>
+            <button type="button" class="btn btn-primary" id="btnSaveSnapTab5">+ Lưu tuần hiện tại vào lịch sử</button>
+          </div>
+          <div id="historySearchMsg" style="font-size:11.5px;color:#92400E;display:none"></div>
+          <div class="table-wrap scroll-table-sm">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="td-c" style="width:45px">STT</th>
+                  <th>Tuần áp dụng (Thứ Hai → Thứ Sáu/Bảy)</th>
+                  <th>Ghi chú</th>
+                  <th class="td-c">Thời điểm lưu</th>
+                  <th class="td-c">Lớp / Tiết</th>
+                  <th class="td-c" style="width:270px">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="tblHistoryBody"></tbody>
+            </table>
           </div>
         </div>
 
         <div class="exp-card">
-          <h3>3. Sao lưu &amp; Khôi phục (JSON / CSV)</h3>
-          <p>Vì <code>localStorage</code> lưu theo từng trình duyệt/máy tính, hãy tải file <b>.json</b> sao lưu sau mỗi lần hoàn thiện danh mục, PCCM và ràng buộc.</p>
+          <h3>4. Sao lưu &amp; Khôi phục (JSON / CSV)</h3>
+          <p>Vì <code>localStorage</code> lưu theo từng trình duyệt/máy tính, hãy tải file <b>.json</b> sao lưu sau mỗi lần hoàn thiện danh mục, PCCM, ràng buộc và lịch sử các tuần.</p>
           <div class="exp-actions">
             <button type="button" class="btn btn-blue" id="btnBackupJson">Tải sao lưu (.json)</button>
             <label class="btn" style="cursor:pointer">Khôi phục (.json)<input type="file" id="inpRestoreJson" accept=".json" style="display:none" /></label>
@@ -1108,7 +1175,7 @@
         </div>
 
         <div class="exp-card">
-          <h3>4. Cấu hình <code>DATA_STORE</code> Adapter (Nâng cấp Server trả phí)</h3>
+          <h3>5. Cấu hình <code>DATA_STORE</code> Adapter (Nâng cấp Server trả phí)</h3>
           <p>Toàn bộ ứng dụng chỉ đọc/ghi qua một tầng <code>DATA_STORE</code> duy nhất. Khi chuyển sang máy chủ <b>Python FastAPI + OR-Tools CP-SAT</b>, chỉ cần đổi sang chế độ <b>API</b> và nhập địa chỉ máy chủ.</p>
           <div class="form-row" style="margin:0;padding:8px">
             <div class="field"><label>Chế độ</label>
@@ -1234,7 +1301,11 @@
           if (!res.ok) throw new Error(`API HTTP ${res.status}`);
           return res.json();
         }
-        localStorage.setItem(this.STATE_KEY, JSON.stringify(stateObj));
+        try {
+          localStorage.setItem(this.STATE_KEY, JSON.stringify(stateObj));
+        } catch (err) {
+          throw new Error('Bộ nhớ trình duyệt đầy — hãy xóa bớt tuần cũ hoặc tải sao lưu .json!');
+        }
         return { ok: true };
       }
     };
@@ -1252,7 +1323,9 @@
       editingSlot: null,       // { d, s, p, c }
       draggingCell: null,
       vsDragging: false,
-      vsDragAdd: true
+      vsDragAdd: true,
+      viewingHistoryId: null,
+      historyFilterMonday: ''
     };
 
     /* ============================================================
@@ -1267,27 +1340,108 @@
       const n = new Date();
       return `${String(n.getDate()).padStart(2,'0')}/${String(n.getMonth()+1).padStart(2,'0')} ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
     }
+    function parseIsoLocal(iso) {
+      const parts = String(iso || '').split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return new Date(2026, 11, 21);
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+    function formatIsoLocal(dt) {
+      return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+    }
+    function getMondayOfIso(iso) {
+      const dt = parseIsoLocal(iso);
+      const dow = dt.getDay(); // 0=CN, 1=T2, ...
+      const diff = dow === 0 ? -6 : (1 - dow);
+      dt.setDate(dt.getDate() + diff);
+      return formatIsoLocal(dt);
+    }
     function fmtDateDMY(iso) {
       if (!iso || !iso.includes('-')) return '21/12/2026';
       const [y, m, d] = iso.split('-');
       return `${d}/${m}/${y}`;
     }
-    function computeApplyRange(mondayIso) {
-      const dt = new Date((mondayIso || '2026-12-21') + 'T00:00:00');
+    function fmtDateDash(iso) {
+      return fmtDateDMY(iso).replace(/\//g, '-');
+    }
+    function computeApplyRange(mondayIso, includeSatOverride) {
+      const dt = parseIsoLocal(mondayIso || '2026-12-21');
       if (isNaN(dt.getTime())) return '21/12/2026 đến 25/12/2026';
-      const endDays = STATE.meta.includeSaturday ? 5 : 4;
-      const end = new Date(dt.getTime() + endDays * 86400000);
+      const incSat = includeSatOverride !== undefined ? includeSatOverride : getViewState().meta.includeSaturday;
+      const end = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + (incSat ? 5 : 4));
       const f = x => `${String(x.getDate()).padStart(2,'0')}/${String(x.getMonth()+1).padStart(2,'0')}/${x.getFullYear()}`;
       return `${f(dt)} đến ${f(end)}`;
     }
+    function ensureMetaDefaults(obj) {
+      if (!obj.meta) obj.meta = {};
+      if (!obj.meta.mondayDate) obj.meta.mondayDate = '2026-12-21';
+      if (obj.meta.termTHCS == null || obj.meta.termTHCS === '') obj.meta.termTHCS = 'Học kỳ 1 - Niên khóa 2026-2027';
+      if (obj.meta.termNum == null) obj.meta.termNum = 1;
+      if (obj.meta.yearStart == null) obj.meta.yearStart = 2026;
+      if (obj.meta.yearEnd == null) obj.meta.yearEnd = 2027;
+      if (obj.meta.paidFlag == null) obj.meta.paidFlag = 'x';
+      if (!obj.meta.applyDate) obj.meta.applyDate = computeApplyRange(obj.meta.mondayDate, !!obj.meta.includeSaturday);
+      if (!Array.isArray(obj.history)) obj.history = [];
+    }
+    function getViewState() {
+      if (UI.viewingHistoryId) {
+        const snap = (STATE.history || []).find(x => x.id === UI.viewingHistoryId);
+        if (snap) return snap;
+        UI.viewingHistoryId = null;
+      }
+      return STATE;
+    }
+    function isViewingHistory() {
+      return !!(UI.viewingHistoryId && (STATE.history || []).some(x => x.id === UI.viewingHistoryId));
+    }
+    function ensureEditable() {
+      if (isViewingHistory()) {
+        showToast('Đang xem lại TKB cũ — bấm "Khôi phục làm bản hiện tại" hoặc "Quay lại tuần hiện tại" để sửa!');
+        return false;
+      }
+      return true;
+    }
+    function makeSnapshotObject(noteText) {
+      const clone = o => JSON.parse(JSON.stringify(o));
+      const mDate = STATE.meta.mondayDate || '2026-12-21';
+      return {
+        id: 'SNAP_' + mDate + '_' + Date.now(),
+        mondayDate: mDate,
+        applyDate: STATE.meta.applyDate || computeApplyRange(mDate, !!STATE.meta.includeSaturday),
+        savedAt: nowTimeStr(),
+        note: String(noteText || '').trim(),
+        meta: clone(STATE.meta),
+        classes: clone(STATE.classes),
+        teachers: clone(STATE.teachers),
+        subjects: clone(STATE.subjects),
+        assignments: clone(STATE.assignments),
+        constraints: clone(STATE.constraints),
+        timetable: clone(STATE.timetable)
+      };
+    }
+    function saveCurrentSnapshot(noteText, replaceSameMonday = false) {
+      if (!Array.isArray(STATE.history)) STATE.history = [];
+      const snap = makeSnapshotObject(noteText);
+      if (replaceSameMonday) {
+        STATE.history = STATE.history.filter(x => x.mondayDate !== snap.mondayDate);
+      }
+      STATE.history.unshift(snap);
+      STATE.history.sort((a, b) => (b.mondayDate || '').localeCompare(a.mondayDate || '') || (b.id || '').localeCompare(a.id || ''));
+      persist();
+      renderHistoryControls();
+      return snap;
+    }
+    function setActiveTab(tabName) {
+      const btn = document.querySelector(`.main-tab[data-tab="${tabName}"]`);
+      if (btn) btn.click();
+    }
     function getDays() {
-      return STATE.meta.includeSaturday ? [2, 3, 4, 5, 6, 7] : [2, 3, 4, 5, 6];
+      return getViewState().meta.includeSaturday ? [2, 3, 4, 5, 6, 7] : [2, 3, 4, 5, 6];
     }
     function getMaxP() {
-      return Number(STATE.meta.periodsPerSession) === 5 ? 5 : 4;
+      return Number(getViewState().meta.periodsPerSession) === 5 ? 5 : 4;
     }
-    function getClassObj(cid) { return STATE.classes.find(c => c.id === cid) || null; }
-    function getTeacherObj(tName) { return STATE.teachers.find(t => t.name === tName) || null; }
+    function getClassObj(cid) { return getViewState().classes.find(c => c.id === cid) || null; }
+    function getTeacherObj(tName) { return getViewState().teachers.find(t => t.name === tName) || null; }
     function getLevelOf(cid) {
       const c = getClassObj(cid);
       if (c && c.level) return c.level;
@@ -1326,10 +1480,11 @@
        5. ĐỒNG BỘ DROPDOWNS & BỘ ĐẾM
        ============================================================ */
     function refreshAllSelects() {
-      const clsOpts = STATE.classes.map(c => `<option value="${esc(c.id)}">${esc(c.id)} (${c.level})</option>`).join('');
-      const clsIdsOnly = STATE.classes.map(c => `<option value="${esc(c.id)}">${esc(c.id)}</option>`).join('');
-      const tOpts = STATE.teachers.map(t => `<option value="${esc(t.name)}">${esc(t.name)}${t.username ? '' : ' (thiếu mã)'}</option>`).join('');
-      const sOpts = STATE.subjects.map(s => `<option value="${esc(s.name)}"></option>`).join('');
+      const S = getViewState();
+      const clsOpts = S.classes.map(c => `<option value="${esc(c.id)}">${esc(c.id)} (${c.level})</option>`).join('');
+      const clsIdsOnly = S.classes.map(c => `<option value="${esc(c.id)}">${esc(c.id)}</option>`).join('');
+      const tOpts = S.teachers.map(t => `<option value="${esc(t.name)}">${esc(t.name)}${t.username ? '' : ' (thiếu mã)'}</option>`).join('');
+      const sOpts = S.subjects.map(s => `<option value="${esc(s.name)}"></option>`).join('');
 
       const keep = (id, html, prefix = '') => {
         const el = $(id); if (!el) return;
@@ -1355,30 +1510,32 @@
     }
 
     function refreshScheduleEntitySelect() {
+      const S = getViewState();
       const vm = $('scViewMode').value;
       const sel = $('scEntity');
       const prev = sel.value;
       if (vm === 'class') {
         sel.style.display = '';
-        sel.innerHTML = STATE.classes.map(c => `<option value="${esc(c.id)}">Lớp ${esc(c.id)} (${c.level})</option>`).join('');
-        if (STATE.classes.some(c => c.id === prev)) sel.value = prev;
+        sel.innerHTML = S.classes.map(c => `<option value="${esc(c.id)}">Lớp ${esc(c.id)} (${c.level})</option>`).join('');
+        if (S.classes.some(c => c.id === prev)) sel.value = prev;
       } else if (vm === 'teacher') {
         sel.style.display = '';
-        sel.innerHTML = STATE.teachers.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join('');
-        if (STATE.teachers.some(t => t.name === prev)) sel.value = prev;
+        sel.innerHTML = S.teachers.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join('');
+        if (S.teachers.some(t => t.name === prev)) sel.value = prev;
       } else {
         sel.style.display = 'none';
       }
     }
 
     function getTeacherLevelsMap() {
+      const S = getViewState();
       const m = {};
-      STATE.assignments.forEach(a => {
+      S.assignments.forEach(a => {
         if (!a.teacher) return;
         const lv = getLevelOf(a.classId);
         (m[a.teacher] = m[a.teacher] || new Set()).add(lv);
       });
-      STATE.timetable.forEach(r => {
+      S.timetable.forEach(r => {
         if (!r.t || r.ph) return;
         const lv = getLevelOf(r.c);
         (m[r.t] = m[r.t] || new Set()).add(lv);
@@ -1387,10 +1544,11 @@
     }
 
     function refreshTopCounters() {
-      $('cntCatalog').textContent = `${STATE.classes.length}/${STATE.teachers.length}/${STATE.subjects.length}`;
-      $('cntPccm').textContent = String(STATE.assignments.length);
-      const rc = STATE.constraints;
-      const limitCnt = STATE.teachers.filter(t => t.minPerDay > 0 || t.maxPerDay < 8 || t.maxSessions < 10).length;
+      const S = getViewState();
+      $('cntCatalog').textContent = `${S.classes.length}/${S.teachers.length}/${S.subjects.length}`;
+      $('cntPccm').textContent = String(S.assignments.length);
+      const rc = S.constraints;
+      const limitCnt = S.teachers.filter(t => t.minPerDay > 0 || t.maxPerDay < 8 || t.maxSessions < 10).length;
       $('cntConstraints').textContent = String(rc.fixedSlots.length + rc.classOffSlots.length + rc.teacherBusySlots.length + rc.subjectRules.length + limitCnt);
 
       const issues = auditTimetable();
@@ -1399,7 +1557,7 @@
       badge.textContent = hardCnt ? `${hardCnt} lỗi` : `${issues.length}`;
       badge.style.background = hardCnt ? '#FEE2E2' : (issues.length ? '#FEF3C7' : '#DCFCE7');
       badge.style.color = hardCnt ? '#991B1B' : (issues.length ? '#92400E' : '#166534');
-      $('applyDatePreview').textContent = `(${STATE.meta.applyDate})`;
+      $('applyDatePreview').textContent = `(${S.meta.applyDate})`;
     }
 
     /* ============================================================
@@ -1415,18 +1573,19 @@
     }
 
     function auditTimetable() {
+      const S = getViewState();
       const issues = [];
       const roomMap = {};
       const byDayTeacher = {};
       const byDayClassSub = {};
       const byDayTeacherCount = {};
       const byTeacherSessions = {};
-      const classOffSet = new Set(STATE.constraints.classOffSlots.map(x => `${x.classId}|${x.day}|${x.session}|${x.period}`));
-      const gvBusySet = new Set(STATE.constraints.teacherBusySlots.map(x => `${x.teacher}|${x.day}|${x.session}|${x.period}`));
+      const classOffSet = new Set(S.constraints.classOffSlots.map(x => `${x.classId}|${x.day}|${x.session}|${x.period}`));
+      const gvBusySet = new Set(S.constraints.teacherBusySlots.map(x => `${x.teacher}|${x.day}|${x.session}|${x.period}`));
 
       // Group records
-      const active = STATE.timetable.filter(r => !r.ph);
-      for (const r of STATE.timetable) {
+      const active = S.timetable.filter(r => !r.ph);
+      for (const r of S.timetable) {
         const co = getClassObj(r.c);
         const lvl = getLevelOf(r.c);
         const itv = getInterval(lvl, r.s, r.p);
@@ -1501,8 +1660,8 @@
       }
 
       // Fixed slots check
-      for (const fx of STATE.constraints.fixedSlots) {
-        const hit = STATE.timetable.find(r => r.c === fx.classId && r.d === fx.day && r.s === fx.session && r.p === fx.period);
+      for (const fx of S.constraints.fixedSlots) {
+        const hit = S.timetable.find(r => r.c === fx.classId && r.d === fx.day && r.s === fx.session && r.p === fx.period);
         if (!hit || hit.sub.toLowerCase() !== fx.subject.toLowerCase() || (fx.teacher && hit.t !== fx.teacher)) {
           issues.push({
             severity: 'error', type: 'fixed', d: fx.day, s: fx.session, p: fx.period, c: fx.classId, t: fx.teacher,
@@ -1513,7 +1672,7 @@
 
       // Teacher limits (min/max per day, max sessions/week)
       const daysList = getDays();
-      for (const gv of STATE.teachers) {
+      for (const gv of S.teachers) {
         const sess = byTeacherSessions[gv.name] ? byTeacherSessions[gv.name].size : 0;
         if (sess > gv.maxSessions) {
           issues.push({
@@ -1538,7 +1697,7 @@
       }
 
       // Subject rules (allowed days, session, max/day, avoid split)
-      for (const sr of STATE.constraints.subjectRules) {
+      for (const sr of S.constraints.subjectRules) {
         const matches = active.filter(r =>
           (sr.classId === '*' || r.c === sr.classId) &&
           r.sub.toLowerCase() === sr.subject.toLowerCase()
@@ -1587,12 +1746,14 @@
     }
 
     function getPlacedCount(cid, sub, t) {
-      return STATE.timetable.filter(r => !r.ph && r.c === cid && r.sub === sub && r.t === t).length;
+      const S = getViewState();
+      return S.timetable.filter(r => !r.ph && r.c === cid && r.sub === sub && r.t === t).length;
     }
 
     function getUnplacedForClass(cid) {
+      const S = getViewState();
       const list = [];
-      for (const a of STATE.assignments) {
+      for (const a of S.assignments) {
         if (cid && a.classId !== cid) continue;
         const placed = getPlacedCount(a.classId, a.subject, a.teacher);
         const rem = a.periods - placed;
@@ -1607,11 +1768,12 @@
        7. RENDER TAB 1: DANH MỤC
        ============================================================ */
     function renderCatalog() {
+      const S = getViewState();
       const lvlMap = getTeacherLevelsMap();
       // Classes
-      $('tblClassesBody').innerHTML = STATE.classes.map((c, idx) => {
-        const pccmSum = STATE.assignments.filter(a => a.classId === c.id).reduce((s, a) => s + a.periods, 0);
-        const placedSum = STATE.timetable.filter(r => !r.ph && r.c === c.id).length;
+      $('tblClassesBody').innerHTML = S.classes.map((c, idx) => {
+        const pccmSum = S.assignments.filter(a => a.classId === c.id).reduce((s, a) => s + a.periods, 0);
+        const placedSum = S.timetable.filter(r => !r.ph && r.c === c.id).length;
         const tgt = c.targetPeriods || (c.parent ? 'tách hệ' : '40');
         return `<tr>
           <td class="td-c">${idx + 1}</td>
@@ -1632,13 +1794,13 @@
 
       // Teachers
       const qGv = ($('searchTeacherCat').value || '').trim().toLowerCase();
-      const gvList = STATE.teachers.filter(t =>
+      const gvList = S.teachers.filter(t =>
         !qGv || t.name.toLowerCase().includes(qGv) || t.fullName.toLowerCase().includes(qGv) || (t.username || '').toLowerCase().includes(qGv)
       );
       $('tblTeachersBody').innerHTML = gvList.map((t, idx) => {
         const lvs = lvlMap[t.name] ? Array.from(lvlMap[t.name]).sort() : [];
         const isMix = lvs.includes('TH') && (lvs.includes('THCS') || lvs.includes('THPT'));
-        const pccmSum = STATE.assignments.filter(a => a.teacher === t.name).reduce((s, a) => s + a.periods, 0);
+        const pccmSum = S.assignments.filter(a => a.teacher === t.name).reduce((s, a) => s + a.periods, 0);
         return `<tr class="${t.username ? '' : 'row-warn'}">
           <td class="td-c">${idx + 1}</td>
           <td><b>${esc(t.name)}</b></td>
@@ -1657,7 +1819,7 @@
 
       // Subjects
       const qSub = ($('searchSubjectCat').value || '').trim().toLowerCase();
-      const sList = STATE.subjects.filter(s =>
+      const sList = S.subjects.filter(s =>
         !qSub || s.name.toLowerCase().includes(qSub) || (s.codeTH + s.codeTHCS + s.codeTHPT).toLowerCase().includes(qSub)
       );
       $('tblSubjectsBody').innerHTML = sList.map((s, idx) => `<tr>
@@ -1675,6 +1837,7 @@
     }
 
     window.editClass = function(id) {
+      if (!ensureEditable()) return;
       const c = getClassObj(id); if (!c) return;
       $('clsId').value = c.id; $('clsId').dataset.orig = c.id;
       $('clsLevel').value = c.level; $('clsRoom').value = c.room;
@@ -1683,6 +1846,7 @@
       $('btnCancelClass').style.display = '';
     };
     window.deleteClass = function(id) {
+      if (!ensureEditable()) return;
       if (!confirm(`Xóa lớp ${id} cùng các tiết TKB/PCCM của lớp này?`)) return;
       STATE.classes = STATE.classes.filter(c => c.id !== id);
       STATE.assignments = STATE.assignments.filter(a => a.classId !== id);
@@ -1694,6 +1858,7 @@
       showToast(`Đã xóa lớp ${id}`);
     };
     window.editTeacher = function(id) {
+      if (!ensureEditable()) return;
       const t = STATE.teachers.find(x => x.id === id); if (!t) return;
       $('gvEditId').value = t.id; $('gvName').value = t.name;
       $('gvFull').value = t.fullName; $('gvUser').value = t.username || '';
@@ -1701,6 +1866,7 @@
       $('btnCancelTeacher').style.display = '';
     };
     window.deleteTeacher = function(id) {
+      if (!ensureEditable()) return;
       const t = STATE.teachers.find(x => x.id === id); if (!t) return;
       if (!confirm(`Xóa GV ${t.name}? Các tiết của GV này sẽ chuyển thành trống tên GV.`)) return;
       STATE.teachers = STATE.teachers.filter(x => x.id !== id);
@@ -1711,12 +1877,14 @@
       showToast(`Đã xóa GV ${t.name}`);
     };
     window.editSubject = function(name) {
+      if (!ensureEditable()) return;
       const s = STATE.subjects.find(x => x.name === name); if (!s) return;
       $('subEditOrig').value = s.name; $('subName').value = s.name;
       $('subTH').value = s.codeTH; $('subTHCS').value = s.codeTHCS; $('subTHPT').value = s.codeTHPT;
       $('subNote').value = s.note || ''; $('btnCancelSubject').style.display = '';
     };
     window.deleteSubject = function(name) {
+      if (!ensureEditable()) return;
       if (!confirm(`Xóa môn "${name}" khỏi danh mục?`)) return;
       STATE.subjects = STATE.subjects.filter(x => x.name !== name);
       persist(); refreshAllSelects(); renderAll();
@@ -1727,15 +1895,16 @@
        8. RENDER TAB 2: PHÂN CÔNG CHUYÊN MÔN
        ============================================================ */
     function renderPccm() {
-      const totalP = STATE.assignments.reduce((s, a) => s + Number(a.periods || 0), 0);
-      const placedP = STATE.timetable.filter(r => !r.ph).length;
-      const missingU = STATE.teachers.filter(t => !t.username).length;
+      const S = getViewState();
+      const totalP = S.assignments.reduce((s, a) => s + Number(a.periods || 0), 0);
+      const placedP = S.timetable.filter(r => !r.ph).length;
+      const missingU = S.teachers.filter(t => !t.username).length;
       const lvlMap = getTeacherLevelsMap();
       const mixCnt = Object.values(lvlMap).filter(st => st.has('TH') && (st.has('THCS') || st.has('THPT'))).length;
 
       $('pccmKpis').innerHTML = `
-        <div class="kpi-card"><div class="kpi-val">${STATE.classes.length}</div><div class="kpi-lbl">Lớp / Nhóm tách hệ</div></div>
-        <div class="kpi-card blue"><div class="kpi-val">${STATE.teachers.length}</div><div class="kpi-lbl">Giáo viên (${mixCnt} liên cấp)</div></div>
+        <div class="kpi-card"><div class="kpi-val">${S.classes.length}</div><div class="kpi-lbl">Lớp / Nhóm tách hệ</div></div>
+        <div class="kpi-card blue"><div class="kpi-val">${S.teachers.length}</div><div class="kpi-lbl">Giáo viên (${mixCnt} liên cấp)</div></div>
         <div class="kpi-card green"><div class="kpi-val">${totalP}</div><div class="kpi-lbl">Tổng tiết PCCM / tuần</div></div>
         <div class="kpi-card ${placedP===totalP?'green':'red'}"><div class="kpi-val">${placedP} / ${totalP}</div><div class="kpi-lbl">Đã xếp trên TKB</div></div>
         <div class="kpi-card ${missingU?'':'green'}"><div class="kpi-val">${missingU}</div><div class="kpi-lbl">GV thiếu username FPT</div></div>
@@ -1744,7 +1913,7 @@
       const fL = $('pcFilterLevel').value;
       const fC = $('pcFilterClass').value;
       const fT = $('pcFilterTeacher').value;
-      const rows = STATE.assignments.filter(a =>
+      const rows = S.assignments.filter(a =>
         (!fL || getLevelOf(a.classId) === fL) &&
         (!fC || a.classId === fC) &&
         (!fT || a.teacher === fT)
@@ -1776,9 +1945,9 @@
       // Right summary table
       if (UI.sumMode === 'gv') {
         $('tblSumHead').innerHTML = '<tr><th>Giáo viên</th><th class="td-c">Cấp</th><th class="td-c">PCCM</th><th class="td-c">Đã xếp</th><th class="td-c">Lệch</th></tr>';
-        $('tblSumBody').innerHTML = STATE.teachers.map(t => {
-          const pccm = STATE.assignments.filter(a => a.teacher === t.name).reduce((s, a) => s + a.periods, 0);
-          const pl = STATE.timetable.filter(r => !r.ph && r.t === t.name).length;
+        $('tblSumBody').innerHTML = S.teachers.map(t => {
+          const pccm = S.assignments.filter(a => a.teacher === t.name).reduce((s, a) => s + a.periods, 0);
+          const pl = S.timetable.filter(r => !r.ph && r.t === t.name).length;
           const diff = pl - pccm;
           const lvs = lvlMap[t.name] ? Array.from(lvlMap[t.name]).sort().join('/') : '—';
           return `<tr style="cursor:pointer" class="${fT===t.name?'row-active':''}" onclick="filterPccmTeacher('${esc(t.name).replace(/'/g,"\\'")}')">
@@ -1791,9 +1960,9 @@
         }).join('');
       } else {
         $('tblSumHead').innerHTML = '<tr><th>Lớp</th><th class="td-c">PCCM</th><th class="td-c">Đã xếp</th><th class="td-c">Mục tiêu</th><th class="td-c">Lệch</th></tr>';
-        $('tblSumBody').innerHTML = STATE.classes.map(c => {
-          const pccm = STATE.assignments.filter(a => a.classId === c.id).reduce((s, a) => s + a.periods, 0);
-          const pl = STATE.timetable.filter(r => !r.ph && r.c === c.id).length;
+        $('tblSumBody').innerHTML = S.classes.map(c => {
+          const pccm = S.assignments.filter(a => a.classId === c.id).reduce((s, a) => s + a.periods, 0);
+          const pl = S.timetable.filter(r => !r.ph && r.c === c.id).length;
           const diff = pl - pccm;
           return `<tr style="cursor:pointer" class="${fC===c.id?'row-active':''}" onclick="filterPccmClass('${esc(c.id)}')">
             <td><b>${esc(c.id)}</b></td>
@@ -1817,12 +1986,14 @@
       renderPccm();
     };
     window.updatePccmField = (id, key, val) => {
+      if (!ensureEditable()) { renderPccm(); return; }
       const a = STATE.assignments.find(x => x.id === id);
       if (!a) return;
       a[key] = Math.max(1, val || 1);
       persist(); renderPccm();
     };
     window.editPccm = id => {
+      if (!ensureEditable()) return;
       const a = STATE.assignments.find(x => x.id === id); if (!a) return;
       $('pcEditId').value = a.id; $('pcClass').value = a.classId;
       $('pcSubject').value = a.subject; $('pcTeacher').value = a.teacher || '';
@@ -1830,6 +2001,7 @@
       $('btnCancelPccm').style.display = '';
     };
     window.deletePccm = id => {
+      if (!ensureEditable()) return;
       STATE.assignments = STATE.assignments.filter(x => x.id !== id);
       persist(); renderPccm();
       showToast('Đã xóa dòng PCCM');
@@ -1928,21 +2100,23 @@
     }
 
     function loadTeacherBusyDraft() {
+      const S = getViewState();
       const t = $('gbTeacher').value;
       UI.gbDraft = new Set(
-        STATE.constraints.teacherBusySlots.filter(x => x.teacher === t).map(x => `${x.day}|${x.session}|${x.period}`)
+        S.constraints.teacherBusySlots.filter(x => x.teacher === t).map(x => `${x.day}|${x.session}|${x.period}`)
       );
       const lvlMap = getTeacherLevelsMap();
       const lvs = lvlMap[t] ? Array.from(lvlMap[t]).sort().join('/') : '—';
-      const cnt = STATE.assignments.filter(a => a.teacher === t).reduce((s, a) => s + a.periods, 0);
+      const cnt = S.assignments.filter(a => a.teacher === t).reduce((s, a) => s + a.periods, 0);
       $('gbTeacherInfo').innerHTML = `<span class="badge b-gray">${cnt} tiết/tuần • ${lvs}</span>`;
       buildVsMatrix('gbMatrixWrap', UI.gbDraft, 'marked-x', 'X');
     }
 
     function loadClassOffDraft() {
+      const S = getViewState();
       const c = $('coClass').value;
       UI.coDraft = new Set(
-        STATE.constraints.classOffSlots.filter(x => x.classId === c).map(x => `${x.day}|${x.session}|${x.period}`)
+        S.constraints.classOffSlots.filter(x => x.classId === c).map(x => `${x.day}|${x.session}|${x.period}`)
       );
       buildVsMatrix('coMatrixWrap', UI.coDraft, 'marked-off', 'X');
     }
@@ -1957,8 +2131,9 @@
     }
 
     function renderConstraintTables() {
+      const S = getViewState();
       // a. Fixed
-      $('tblFxBody').innerHTML = STATE.constraints.fixedSlots.map((x, idx) => `<tr>
+      $('tblFxBody').innerHTML = S.constraints.fixedSlots.map((x, idx) => `<tr>
         <td class="td-c">${idx + 1}</td>
         <td><b>${esc(x.classId)}</b></td>
         <td>${esc(x.subject)}${x.teacher ? ' – ' + esc(x.teacher) : ''}</td>
@@ -1968,7 +2143,7 @@
       </tr>`).join('') || '<tr><td colspan="6" class="td-c" style="color:#64748B;padding:12px">Chưa có tiết cố định nào.</td></tr>';
 
       // b. Class Off (grouped by class for compact reading or per slot)
-      $('tblCoBody').innerHTML = STATE.constraints.classOffSlots.map((x, idx) => `<tr>
+      $('tblCoBody').innerHTML = S.constraints.classOffSlots.map((x, idx) => `<tr>
         <td class="td-c">${idx + 1}</td>
         <td><b>${esc(x.classId)}</b></td>
         <td>${DAY_NAME[x.day]} • ${x.session === 'S' ? 'Sáng' : 'Chiều'} Tiết ${x.period}</td>
@@ -1977,7 +2152,7 @@
       </tr>`).join('') || '<tr><td colspan="5" class="td-c" style="color:#64748B;padding:12px">Chưa có tiết nghỉ lớp nào.</td></tr>';
 
       // c. Teacher Busy
-      $('tblGbBody').innerHTML = STATE.constraints.teacherBusySlots.map((x, idx) => `<tr>
+      $('tblGbBody').innerHTML = S.constraints.teacherBusySlots.map((x, idx) => `<tr>
         <td class="td-c">${idx + 1}</td>
         <td><b>${esc(x.teacher)}</b></td>
         <td>${DAY_NAME[x.day]} • ${x.session === 'S' ? 'Sáng' : 'Chiều'} Tiết ${x.period}</td>
@@ -1988,13 +2163,13 @@
       // d. Teacher Limits
       const qLim = ($('searchLimitGv').value || '').trim().toLowerCase();
       const lvlMap = getTeacherLevelsMap();
-      const gvRows = STATE.teachers.filter(t => !qLim || t.name.toLowerCase().includes(qLim));
+      const gvRows = S.teachers.filter(t => !qLim || t.name.toLowerCase().includes(qLim));
       $('tblLimitBody').innerHTML = gvRows.map((t, idx) => {
-        const pccm = STATE.assignments.filter(a => a.teacher === t.name).reduce((s, a) => s + a.periods, 0);
+        const pccm = S.assignments.filter(a => a.teacher === t.name).reduce((s, a) => s + a.periods, 0);
         const lvs = lvlMap[t.name] ? Array.from(lvlMap[t.name]).sort().join('/') : '—';
         let maxActual = 0;
         getDays().forEach(d => {
-          const cnt = STATE.timetable.filter(r => !r.ph && r.t === t.name && r.d === d).length;
+          const cnt = S.timetable.filter(r => !r.ph && r.t === t.name && r.d === d).length;
           if (cnt > maxActual) maxActual = cnt;
         });
         return `<tr class="${maxActual > t.maxPerDay ? 'row-err' : ''}">
@@ -2010,7 +2185,7 @@
       }).join('');
 
       // e. Subject rules
-      $('tblSrBody').innerHTML = STATE.constraints.subjectRules.map((sr, idx) => {
+      $('tblSrBody').innerHTML = S.constraints.subjectRules.map((sr, idx) => {
         const dayStr = sr.allowedDays && sr.allowedDays.length ? sr.allowedDays.map(d => DAY_NAME[d]).join(', ') : 'Mọi thứ';
         const sesStr = sr.session === 'S' ? 'Chỉ Sáng' : (sr.session === 'C' ? 'Chỉ Chiều' : 'Cả ngày');
         const opts = [sr.requireDouble ? 'Tiết đôi' : '', sr.noSplit ? 'Không tách rời' : ''].filter(Boolean).join(', ') || '—';
@@ -2028,15 +2203,15 @@
       // All rules unified table
       const f = $('allRuleFilter').value;
       const unified = [];
-      STATE.constraints.fixedSlots.forEach((x, i) => unified.push({ kind: 'fixed', label: 'a. Tiết cố định', obj: x.classId, detail: `${x.subject}${x.teacher?' - '+x.teacher:''} • ${DAY_NAME[x.day]} ${x.session}${x.period}`, at: x.createdAt || '', idx: i }));
-      STATE.constraints.classOffSlots.forEach((x, i) => unified.push({ kind: 'classoff', label: 'b. Nghỉ lớp', obj: x.classId, detail: `${DAY_NAME[x.day]} ${x.session}${x.period}`, at: x.createdAt || '', idx: i }));
-      STATE.constraints.teacherBusySlots.forEach((x, i) => unified.push({ kind: 'gvbusy', label: 'c. GV bận', obj: x.teacher, detail: `${DAY_NAME[x.day]} ${x.session}${x.period}`, at: x.createdAt || '', idx: i }));
-      STATE.teachers.forEach(t => {
+      S.constraints.fixedSlots.forEach((x, i) => unified.push({ kind: 'fixed', label: 'a. Tiết cố định', obj: x.classId, detail: `${x.subject}${x.teacher?' - '+x.teacher:''} • ${DAY_NAME[x.day]} ${x.session}${x.period}`, at: x.createdAt || '', idx: i }));
+      S.constraints.classOffSlots.forEach((x, i) => unified.push({ kind: 'classoff', label: 'b. Nghỉ lớp', obj: x.classId, detail: `${DAY_NAME[x.day]} ${x.session}${x.period}`, at: x.createdAt || '', idx: i }));
+      S.constraints.teacherBusySlots.forEach((x, i) => unified.push({ kind: 'gvbusy', label: 'c. GV bận', obj: x.teacher, detail: `${DAY_NAME[x.day]} ${x.session}${x.period}`, at: x.createdAt || '', idx: i }));
+      S.teachers.forEach(t => {
         if (t.minPerDay > 0 || t.maxPerDay < 8 || t.maxSessions < 10) {
           unified.push({ kind: 'gvlimit', label: 'd. Định mức GV', obj: t.name, detail: `Min ${t.minPerDay}, Max ${t.maxPerDay}/ngày, Max ${t.maxSessions} buổi`, at: '—', idx: t.id });
         }
       });
-      STATE.constraints.subjectRules.forEach((x, i) => unified.push({ kind: 'subrule', label: 'e. Môn học', obj: x.classId==='*'?'Tất cả':x.classId, detail: `${x.subject} • ${x.allowedDays.length?x.allowedDays.map(d=>'T'+d).join(','):'T2–T6'} • Max ${x.maxPerDay||'∞'}/ngày`, at: x.createdAt || '', idx: i }));
+      S.constraints.subjectRules.forEach((x, i) => unified.push({ kind: 'subrule', label: 'e. Môn học', obj: x.classId==='*'?'Tất cả':x.classId, detail: `${x.subject} • ${x.allowedDays.length?x.allowedDays.map(d=>'T'+d).join(','):'T2–T6'} • Max ${x.maxPerDay||'∞'}/ngày`, at: x.createdAt || '', idx: i }));
 
       const filteredU = f ? unified.filter(u => u.kind === f) : unified;
       $('tblAllRulesBody').innerHTML = filteredU.map((u, i) => `<tr>
@@ -2073,6 +2248,7 @@
     }
 
     window.updateGvLimit = (id, field, val) => {
+      if (!ensureEditable()) { renderConstraintTables(); return; }
       const t = STATE.teachers.find(x => x.id === id);
       if (!t) return;
       t[field] = Math.max(0, isNaN(val) ? 0 : val);
@@ -2080,6 +2256,7 @@
       renderConflicts();
     };
     window.deleteUnifiedRule = (kind, idx) => {
+      if (!ensureEditable()) return;
       if (kind === 'fixed') STATE.constraints.fixedSlots.splice(Number(idx), 1);
       else if (kind === 'classoff') STATE.constraints.classOffSlots.splice(Number(idx), 1);
       else if (kind === 'gvbusy') STATE.constraints.teacherBusySlots.splice(Number(idx), 1);
@@ -2109,6 +2286,7 @@
     }
 
     function runAutoSchedule(rebuildAll) {
+      if (!ensureEditable()) return;
       const days = getDays();
       const maxP = getMaxP();
       const classOffSet = new Set(STATE.constraints.classOffSlots.map(x => `${x.classId}|${x.day}|${x.session}|${x.period}`));
@@ -2301,11 +2479,12 @@
     }
 
     function renderScheduleTab() {
+      const S = getViewState();
       refreshScheduleEntitySelect();
       const issues = auditTimetable();
       const hardErrs = issues.filter(x => x.severity === 'error');
-      const totalP = STATE.assignments.reduce((s, a) => s + a.periods, 0);
-      const placedP = STATE.timetable.filter(r => !r.ph).length;
+      const totalP = S.assignments.reduce((s, a) => s + a.periods, 0);
+      const placedP = S.timetable.filter(r => !r.ph).length;
       const missingP = Math.max(0, totalP - placedP);
 
       $('schedKpis').innerHTML = `
@@ -2337,7 +2516,7 @@
       if (vm === 'all') {
         $('unplacedSection').style.display = 'none';
         let html = '<table class="matrix-all"><thead><tr><th class="meta-h">Thứ</th><th class="meta-h" style="left:36px">Buổi</th><th class="meta-h" style="left:72px">Tiết</th>';
-        STATE.classes.forEach(c => {
+        S.classes.forEach(c => {
           const cls = c.level === 'TH' ? 'lvl-th' : (c.level === 'THCS' ? 'lvl-thcs' : 'lvl-thpt');
           html += `<th class="${cls}">${esc(c.id)}</th>`;
         });
@@ -2346,8 +2525,8 @@
           ['S','C'].forEach(s => {
             for (let p = 1; p <= maxP; p++) {
               html += `<tr><td class="meta-c">${d}</td><td class="meta-c" style="left:36px">${s}</td><td class="meta-c" style="left:72px">${p}</td>`;
-              STATE.classes.forEach(c => {
-                const rec = STATE.timetable.find(r => r.c === c.id && r.d === d && r.s === s && r.p === p);
+              S.classes.forEach(c => {
+                const rec = S.timetable.find(r => r.c === c.id && r.d === d && r.s === s && r.p === p);
                 const isC = confSetC.has(`${c.id}|${d}|${s}|${p}`);
                 html += `<td class="mc ${isC?'is-conflict':''} ${rec&&rec.ph?'is-ph':''}" onclick="openSlotModal('${esc(c.id)}',${d},'${s}',${p})">` +
                   (rec ? `<b>${esc(rec.sub)}</b>${rec.t ? `<br><span style="color:#475569">${esc(rec.t)}</span>` : ''}` : '') + `</td>`;
@@ -2361,7 +2540,7 @@
       } else if (vm === 'class') {
         $('unplacedSection').style.display = '';
         const lvl = getLevelOf(ent);
-        const offSet = new Set(STATE.constraints.classOffSlots.filter(x => x.classId === ent).map(x => `${x.day}|${x.session}|${x.period}`));
+        const offSet = new Set(S.constraints.classOffSlots.filter(x => x.classId === ent).map(x => `${x.day}|${x.session}|${x.period}`));
         let html = '<table class="sched-grid"><thead><tr><th class="time-h">Thời gian</th>';
         days.forEach(d => { html += `<th>${DAY_NAME[d]}</th>`; });
         html += '</tr></thead><tbody>';
@@ -2371,7 +2550,7 @@
             const itv = getInterval(lvl, s, p);
             html += `<tr><td class="time-c">${itv[2]}<small>${s==='S'?'Sáng':'Chiều'} • Tiết ${p}</small></td>`;
             days.forEach(d => {
-              const rec = STATE.timetable.find(r => r.c === ent && r.d === d && r.s === s && r.p === p);
+              const rec = S.timetable.find(r => r.c === ent && r.d === d && r.s === s && r.p === p);
               const isOff = offSet.has(`${d}|${s}|${p}`);
               const isConf = confSetC.has(`${ent}|${d}|${s}|${p}`);
               const isWarn = !isConf && warnSetC.has(`${ent}|${d}|${s}|${p}`);
@@ -2411,7 +2590,7 @@
       } else {
         // Teacher view
         $('unplacedSection').style.display = 'none';
-        const busySet = new Set(STATE.constraints.teacherBusySlots.filter(x => x.teacher === ent).map(x => `${x.day}|${x.session}|${x.period}`));
+        const busySet = new Set(S.constraints.teacherBusySlots.filter(x => x.teacher === ent).map(x => `${x.day}|${x.session}|${x.period}`));
         let html = '<table class="sched-grid"><thead><tr><th class="time-h">Tiết (giờ C1 / C2–3)</th>';
         days.forEach(d => { html += `<th>${DAY_NAME[d]}</th>`; });
         html += '</tr></thead><tbody>';
@@ -2420,7 +2599,7 @@
             const i1 = getInterval('TH', s, p)[2], i2 = getInterval('THCS', s, p)[2];
             html += `<tr><td class="time-c">${s==='S'?'Sáng':'Chiều'} T${p}<small>C1: ${i1}<br>C2/3: ${i2}</small></td>`;
             days.forEach(d => {
-              const recs = STATE.timetable.filter(r => !r.ph && r.t === ent && r.d === d && r.s === s && r.p === p);
+              const recs = S.timetable.filter(r => !r.ph && r.t === ent && r.d === d && r.s === s && r.p === p);
               const isBusy = busySet.has(`${d}|${s}|${p}`);
               const isConf = confSetT.has(`${ent}|${d}|${s}|${p}`) || recs.length > 1;
               html += `<td class="slot-c ${isBusy?'is-off':''} ${isConf?'is-conflict':''}">`;
@@ -2463,6 +2642,7 @@
     }
 
     function swapSlots(A, B) {
+      if (!ensureEditable()) return;
       if (A.c === B.c && A.d === B.d && A.s === B.s && A.p === B.p) return;
       const iA = STATE.timetable.findIndex(r => r.c === A.c && r.d === A.d && r.s === A.s && r.p === A.p);
       const iB = STATE.timetable.findIndex(r => r.c === B.c && r.d === B.d && r.s === B.s && r.p === B.p);
@@ -2496,12 +2676,14 @@
       renderScheduleTab();
     };
     window.toggleLock = (c, d, s, p) => {
+      if (!ensureEditable()) return;
       const r = STATE.timetable.find(x => x.c === c && x.d === d && x.s === s && x.p === p);
       if (!r) return;
       r.locked = !r.locked;
       persist(); renderScheduleTab();
     };
     window.openSlotModal = (c, d, s, p) => {
+      if (!ensureEditable()) return;
       UI.editingSlot = { c, d, s, p };
       $('slotModalTitle').textContent = `Sửa tiết: Lớp ${c} • ${DAY_NAME[d]} ${s==='S'?'Sáng':'Chiều'} Tiết ${p}`;
       const pccmCls = STATE.assignments.filter(a => a.classId === c);
@@ -2530,12 +2712,265 @@
     }
 
     /* ============================================================
-       11. XUẤT CSV WEB & 3 FILE IMPORT ADD_TKB
+       11. XUẤT EXCEL (.XLSX THẬT, CHẠY NGOẠI TUYẾN), CSV WEB & LỊCH SỬ TUẦN
        ============================================================ */
+    const CRC32_TABLE = (() => {
+      const tbl = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        tbl[i] = c >>> 0;
+      }
+      return tbl;
+    })();
+    function crc32Bytes(bytes) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) c = CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+    function buildZipBlob(entries, mime) {
+      const enc = new TextEncoder();
+      const locals = [];
+      const centrals = [];
+      let offset = 0;
+      const now = new Date();
+      const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+      const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+
+      for (const e of entries) {
+        const nameB = enc.encode(e.name);
+        const dataB = typeof e.data === 'string' ? enc.encode(e.data) : e.data;
+        const crc = crc32Bytes(dataB);
+        const size = dataB.length;
+
+        const lh = new Uint8Array(30 + nameB.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, dosTime, true);
+        lv.setUint16(12, dosDate, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameB.length, true);
+        lv.setUint16(28, 0, true);
+        lh.set(nameB, 30);
+        locals.push(lh, dataB);
+
+        const ch = new Uint8Array(46 + nameB.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, dosTime, true);
+        cv.setUint16(14, dosDate, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameB.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nameB, 46);
+        centrals.push(ch);
+
+        offset += lh.length + dataB.length;
+      }
+
+      const cdSize = centrals.reduce((s, a) => s + a.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...locals, ...centrals, eocd], { type: mime });
+    }
+
+    function xmlEsc(v) {
+      return String(v == null ? '' : v)
+        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+    }
+    function colLetter(idx0) {
+      let n = idx0 + 1, s = '';
+      while (n > 0) {
+        const r = (n - 1) % 26;
+        s = String.fromCharCode(65 + r) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
+    function safeSheetName(name) {
+      return String(name || 'Sheet1').replace(/[:\\/?*\[\]]/g, '_').slice(0, 31) || 'Sheet1';
+    }
+    function makeXlsxBlob(sheets) {
+      const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="4">
+    <font><sz val="10"/><color rgb="FF0F172A"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF0F172A"/><name val="Calibri"/></font>
+    <font><b/><sz val="12"/><color rgb="FF0F172A"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="8">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF243B53"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFDBA74"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFBFDBFE"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFBBF7D0"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/><bgColor indexed="64"/></patternFill></fill>
+  </fills>
+  <borders count="3">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFCBD5E1"/></left>
+      <right style="thin"><color rgb="FFCBD5E1"/></right>
+      <top style="thin"><color rgb="FFCBD5E1"/></top>
+      <bottom style="thin"><color rgb="FFCBD5E1"/></bottom>
+      <diagonal/>
+    </border>
+    <border>
+      <left style="thin"><color rgb="FF1E293B"/></left>
+      <right style="thin"><color rgb="FF1E293B"/></right>
+      <top style="thin"><color rgb="FF1E293B"/></top>
+      <bottom style="thin"><color rgb="FF1E293B"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="10">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="4" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="5" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="6" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+  </cellXfs>
+  <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+
+      const wsEntries = [];
+      const wbSheetsXml = [];
+      const wbRelsXml = [];
+      const ctOverrides = [];
+
+      sheets.forEach((sh, idx) => {
+        const sNum = idx + 1;
+        const sName = safeSheetName(sh.name);
+        wbSheetsXml.push(`<sheet name="${xmlEsc(sName)}" sheetId="${sNum}" r:id="rId${sNum}"/>`);
+        wbRelsXml.push(`<Relationship Id="rId${sNum}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${sNum}.xml"/>`);
+        ctOverrides.push(`<Override PartName="/xl/worksheets/sheet${sNum}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+
+        let colsXml = '';
+        if (sh.cols && sh.cols.length) {
+          colsXml = '<cols>' + sh.cols.map((w, ci) => `<col min="${ci+1}" max="${ci+1}" width="${w}" customWidth="1"/>`).join('') + '</cols>';
+        }
+        const freezeXml = sh.freezeRow
+          ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${sh.freezeRow}" topLeftCell="A${sh.freezeRow+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
+          : '<sheetViews><sheetView workbookViewId="0"/></sheetViews>';
+
+        const rowParts = [];
+        sh.rows.forEach((row, rIdx) => {
+          const rNum = rIdx + 1;
+          const ht = sh.rowHeights && sh.rowHeights[rIdx] ? ` ht="${sh.rowHeights[rIdx]}" customHeight="1"` : '';
+          const cellParts = [];
+          row.forEach((rawCell, cIdx) => {
+            const ref = `${colLetter(cIdx)}${rNum}`;
+            let v = rawCell, st = 0;
+            if (rawCell && typeof rawCell === 'object' && !Array.isArray(rawCell)) {
+              v = rawCell.v; st = rawCell.s || 0;
+            }
+            if (v === null || v === undefined || v === '') {
+              if (st > 0) cellParts.push(`<c r="${ref}" s="${st}"/>`);
+              return;
+            }
+            if (typeof v === 'number' && isFinite(v)) {
+              cellParts.push(`<c r="${ref}" s="${st}" t="n"><v>${v}</v></c>`);
+            } else {
+              cellParts.push(`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`);
+            }
+          });
+          rowParts.push(`<row r="${rNum}"${ht}>${cellParts.join('')}</row>`);
+        });
+
+        const afXml = sh.autoFilter ? `<autoFilter ref="${sh.autoFilter}"/>` : '';
+        const wsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  ${freezeXml}
+  ${colsXml}
+  <sheetData>${rowParts.join('')}</sheetData>
+  ${afXml}
+  <pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>
+</worksheet>`;
+        wsEntries.push({ name: `xl/worksheets/sheet${sNum}.xml`, data: wsXml });
+      });
+
+      const styleRid = sheets.length + 1;
+      wbRelsXml.push(`<Relationship Id="rId${styleRid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`);
+
+      const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  ${ctOverrides.join('')}
+</Types>`;
+      const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+      const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>${wbSheetsXml.join('')}</sheets>
+</workbook>`;
+      const wbRelsDocXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${wbRelsXml.join('')}
+</Relationships>`;
+
+      return buildZipBlob([
+        { name: '[Content_Types].xml', data: contentTypesXml },
+        { name: '_rels/.rels', data: rootRelsXml },
+        { name: 'xl/workbook.xml', data: workbookXml },
+        { name: 'xl/_rels/workbook.xml.rels', data: wbRelsDocXml },
+        { name: 'xl/styles.xml', data: stylesXml },
+        ...wsEntries
+      ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    }
+
+    function downloadBlob(filename, blob) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+
     function buildWebCsv() {
+      const S = getViewState();
       const days = getDays();
       const maxP = getMaxP();
-      const classIds = STATE.classes.map(c => c.id);
+      const classIds = S.classes.map(c => c.id);
       const escCsv = v => { const s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
       const lines = [['Thứ', 'Buổi', 'Tiết', ...classIds].join(',')];
       days.forEach(d => {
@@ -2543,10 +2978,10 @@
           for (let p = 1; p <= maxP; p++) {
             const row = [d, s, p];
             classIds.forEach(cid => {
-              const r = STATE.timetable.find(x => x.c === cid && x.d === d && x.s === s && x.p === p);
+              const r = S.timetable.find(x => x.c === cid && x.d === d && x.s === s && x.p === p);
               if (!r) row.push('');
-              else if (r.ph || !r.t) row.push(esc(r.sub));
-              else row.push(esc(`${r.sub}-${r.t}`));
+              else if (r.ph || !r.t) row.push(escCsv(r.sub));
+              else row.push(escCsv(`${r.sub}-${r.t}`));
             });
             lines.push(row.join(','));
           }
@@ -2555,9 +2990,10 @@
       return lines.join('\r\n');
     }
 
-    function lookupSubjectCode(subName, classObj) {
+    function lookupSubjectCode(subName, classObj, stateObj) {
+      const S = stateObj || getViewState();
       const sn = String(subName || '').trim().toLowerCase();
-      const obj = STATE.subjects.find(x => x.name.toLowerCase() === sn);
+      const obj = S.subjects.find(x => x.name.toLowerCase() === sn);
       if (!obj) return '';
       let code = classObj.level === 'TH' ? obj.codeTH : (classObj.level === 'THCS' ? obj.codeTHCS : obj.codeTHPT);
       if (code === 'OXFORD') return classObj.oxfordCode || '';
@@ -2565,63 +3001,317 @@
       return code || '';
     }
 
-    function buildLevelAddTkbCsv(level) {
-      const headers = ['Multi-campus', 'term', 'Academic Start Year', 'Academic End Year', 'Day', 'Month', 'Year', 'Slot', 'Room', '', 'Teacher', 'subjectcode', 'classname', 'style', 'Có trả phí'];
-      const escCsv = v => { const s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-      const termVal = level === 'THCS' ? STATE.meta.termTHCS : STATE.meta.termNum;
-      const monday = new Date((STATE.meta.mondayDate || '2026-12-21') + 'T00:00:00');
-      const levelClasses = STATE.classes.filter(c => c.level === level);
-      const lines = [headers.join(',')];
+    const FSB_HEADERS = ['Multi-campus', 'term', 'Academic Start Year', 'Academic End Year', 'Day', 'Month', 'Year', 'Slot', 'Room', '', 'Teacher', 'subjectcode', 'classname', 'style', 'Có trả phí'];
+    const FSB_WIDTHS = [14.5, 30, 20, 19, 7.5, 8.5, 8.5, 7.5, 8.5, 29, 23.5, 14, 13, 9.5, 13];
+
+    function buildLevelAddTkbData(level, stateObj) {
+      const S = stateObj || getViewState();
+      const termVal = level === 'THCS' ? String(S.meta.termTHCS || 'Học kỳ 1 - Niên khóa 2026-2027') : Number(S.meta.termNum || 1);
+      const yrStart = Number(S.meta.yearStart || 2026);
+      const yrEnd = Number(S.meta.yearEnd || 2027);
+      const paid = String(S.meta.paidFlag != null ? S.meta.paidFlag : 'x');
+      const maxP = Number(S.meta.periodsPerSession) === 5 ? 5 : 4;
+      const baseMonday = parseIsoLocal(S.meta.mondayDate || '2026-12-21');
+      const levelClasses = S.classes.filter(c => c.level === level);
+      const rawRows = [];
       let missUser = 0, missSub = 0, count = 0;
 
       levelClasses.forEach(co => {
-        const recs = STATE.timetable
+        const recs = S.timetable
           .filter(r => r.c === co.id && !r.ph)
           .sort((a, b) => (a.d - b.d) || ((a.s === 'C' ? 1 : 0) - (b.s === 'C' ? 1 : 0)) || (a.p - b.p));
         recs.forEach(r => {
-          const dt = new Date(monday.getTime() + (r.d - 2) * 86400000);
-          const slot = r.s === 'C' ? r.p + 4 : r.p;
-          const tObj = getTeacherObj(r.t);
-          const fullName = tObj ? tObj.fullName : r.t;
-          const user = tObj && tObj.username ? tObj.username : fullName;
+          const dt = new Date(baseMonday.getFullYear(), baseMonday.getMonth(), baseMonday.getDate() + (r.d - 2));
+          const slot = r.s === 'C' ? (r.p + maxP) : r.p;
+          const tObj = S.teachers.find(t => t.name === r.t) || null;
+          const fullName = tObj ? tObj.fullName : (r.t || '');
+          const user = (tObj && tObj.username) ? tObj.username : fullName;
           if (r.t && (!tObj || !tObj.username)) missUser++;
-          const code = lookupSubjectCode(r.sub, co);
+          const code = lookupSubjectCode(r.sub, co, S);
           if (!code) missSub++;
+          const roomVal = /^\d+$/.test(String(co.room || '').trim()) ? Number(String(co.room).trim()) : String(co.room || '');
           count++;
-          lines.push([
-            '', escCsv(termVal), STATE.meta.yearStart, STATE.meta.yearEnd,
-            dt.getDate(), dt.getMonth() + 1, dt.getFullYear(), slot,
-            co.room, escCsv(fullName), escCsv(user), escCsv(code), escCsv(co.id), '', STATE.meta.paidFlag
-          ].join(','));
+          rawRows.push(['', termVal, yrStart, yrEnd, dt.getDate(), dt.getMonth() + 1, dt.getFullYear(), slot, roomVal, fullName, user, code, co.id, '', paid]);
         });
       });
-      return { csv: lines.join('\r\n'), count, missUser, missSub };
+      return { rawRows, count, missUser, missSub };
+    }
+
+    function buildFsbSheetSpec(sheetName, data) {
+      const rows = [FSB_HEADERS.map(h => ({ v: h, s: 1 }))];
+      data.rawRows.forEach(r => {
+        rows.push(r.map((val, ci) => ({ v: val, s: (ci === 9 || ci === 10) ? 0 : 2 })));
+      });
+      const rh = { 0: 26 };
+      return {
+        name: sheetName,
+        cols: FSB_WIDTHS,
+        freezeRow: 1,
+        autoFilter: `A1:O${rows.length}`,
+        rowHeights: rh,
+        rows
+      };
+    }
+
+    function exportLevelXlsx(level, stateObj) {
+      const S = stateObj || getViewState();
+      const data = buildLevelAddTkbData(level, S);
+      const blob = makeXlsxBlob([buildFsbSheetSpec('schedules-by-excel', data)]);
+      const dStr = fmtDateDash(S.meta.mondayDate || '2026-12-21');
+      const fname = `${level}_add_TKB_${dStr}.xlsx`;
+      downloadBlob(fname, blob);
+      showToast(`Đã tải ${fname} (${data.count} tiết)`);
+    }
+
+    function exportMasterXlsx(stateObj) {
+      const S = stateObj || getViewState();
+      const dStr = fmtDateDash(S.meta.mondayDate || '2026-12-21');
+      const days = S.meta.includeSaturday ? [2, 3, 4, 5, 6, 7] : [2, 3, 4, 5, 6];
+      const maxP = Number(S.meta.periodsPerSession) === 5 ? 5 : 4;
+
+      const tkbRows = [
+        [
+          { v: 'TKB GỐC (3 CẤP) - FPT SCHOOL LONG VÂN', s: 9 }, '', '',
+          { v: 'Ngày Thứ Hai:', s: 3 }, { v: fmtDateDMY(S.meta.mondayDate), s: 7 },
+          { v: 'Học kỳ THCS:', s: 3 }, { v: String(S.meta.termTHCS || ''), s: 7 },
+          { v: 'Học kỳ TH/THPT:', s: 3 }, { v: Number(S.meta.termNum || 1), s: 7 }
+        ],
+        [
+          { v: 'Áp dụng:', s: 3 }, { v: S.meta.applyDate || computeApplyRange(S.meta.mondayDate, !!S.meta.includeSaturday), s: 8 }, '',
+          { v: 'Năm bắt đầu:', s: 3 }, { v: Number(S.meta.yearStart || 2026), s: 7 },
+          { v: 'Năm kết thúc:', s: 3 }, { v: Number(S.meta.yearEnd || 2027), s: 7 },
+          { v: 'Có trả phí:', s: 3 }, { v: String(S.meta.paidFlag != null ? S.meta.paidFlag : 'x'), s: 7 }
+        ],
+        [
+          { v: 'Thứ', s: 1 }, { v: 'Buổi', s: 1 }, { v: 'Tiết', s: 1 },
+          ...S.classes.map(c => ({ v: c.id, s: c.level === 'TH' ? 4 : (c.level === 'THCS' ? 5 : 6) }))
+        ]
+      ];
+      days.forEach(d => {
+        ['S', 'C'].forEach(sess => {
+          for (let p = 1; p <= maxP; p++) {
+            const rArr = [{ v: d, s: 2 }, { v: sess, s: 2 }, { v: p, s: 2 }];
+            S.classes.forEach(co => {
+              const rec = S.timetable.find(x => x.c === co.id && x.d === d && x.s === sess && x.p === p);
+              if (!rec) rArr.push({ v: '', s: 2 });
+              else if (rec.ph || !rec.t) rArr.push({ v: rec.sub, s: 8 });
+              else rArr.push({ v: `${rec.sub}-${rec.t}`, s: 8 });
+            });
+            tkbRows.push(rArr);
+          }
+        });
+      });
+
+      const shTkb = {
+        name: 'TKB',
+        cols: [7, 7, 7, ...S.classes.map(() => 26)],
+        freezeRow: 3,
+        rowHeights: { 0: 24, 1: 22, 2: 24 },
+        rows: tkbRows
+      };
+
+      const dTH = buildLevelAddTkbData('TH', S);
+      const dTHCS = buildLevelAddTkbData('THCS', S);
+      const dTHPT = buildLevelAddTkbData('THPT', S);
+
+      const gvRows = [
+        [{ v: 'DANH MỤC GIÁO VIÊN CẢ 3 CẤP', s: 9 }],
+        [{ v: 'Tên trên TKB', s: 1 }, { v: 'Họ và tên đầy đủ (Cột J)', s: 1 }, { v: 'Username FPT (Cột K)', s: 1 }, { v: 'Ghi chú', s: 1 }]
+      ];
+      S.teachers.forEach(t => {
+        gvRows.push([{ v: t.name, s: 0 }, { v: t.fullName, s: 0 }, { v: t.username || '', s: 2 }, { v: t.note || '', s: 8 }]);
+      });
+      const shGv = { name: 'DM_GIAO_VIEN', cols: [24, 30, 22, 30], freezeRow: 2, rowHeights: { 0: 24, 1: 24 }, rows: gvRows };
+
+      const dmMax = Math.max(S.classes.length, S.subjects.length);
+      const dmRows = [
+        [{ v: 'DANH MỤC LỚP – PHÒNG – OXFORD/PDP', s: 9 }, '', '', '', '', '', { v: 'ÁNH XẠ MÔN HỌC → subjectcode', s: 9 }],
+        [
+          { v: 'Lớp', s: 1 }, { v: 'Cấp', s: 1 }, { v: 'Phòng', s: 1 }, { v: 'Mã Oxford', s: 1 }, { v: 'Mã PDP', s: 1 }, '',
+          { v: 'Tên môn trên TKB', s: 1 }, { v: 'Mã TH', s: 1 }, { v: 'Mã THCS', s: 1 }, { v: 'Mã THPT', s: 1 }, { v: 'Ghi chú', s: 1 }
+        ]
+      ];
+      for (let i = 0; i < dmMax; i++) {
+        const co = S.classes[i];
+        const so = S.subjects[i];
+        const roomVal = co && /^\d+$/.test(String(co.room || '').trim()) ? Number(String(co.room).trim()) : (co ? co.room : '');
+        dmRows.push([
+          co ? { v: co.id, s: 2 } : '', co ? { v: co.level, s: 2 } : '', co ? { v: roomVal, s: 2 } : '',
+          co ? { v: co.oxfordCode || '', s: 2 } : '', co ? { v: co.pdpCode || '', s: 2 } : '', '',
+          so ? { v: so.name, s: 0 } : '', so ? { v: so.codeTH || '', s: 2 } : '', so ? { v: so.codeTHCS || '', s: 2 } : '',
+          so ? { v: so.codeTHPT || '', s: 2 } : '', so ? { v: so.note || '', s: 8 } : ''
+        ]);
+      }
+      const shDm = {
+        name: 'DANH_MUC',
+        cols: [12, 8, 8, 12, 10, 3, 28, 10, 10, 10, 28],
+        freezeRow: 2,
+        rowHeights: { 0: 24, 1: 24 },
+        rows: dmRows
+      };
+
+      const blob = makeXlsxBlob([
+        shTkb,
+        buildFsbSheetSpec('TH_add_TKB', dTH),
+        buildFsbSheetSpec('THCS_add_TKB', dTHCS),
+        buildFsbSheetSpec('THPT_add_TKB', dTHPT),
+        shGv,
+        shDm
+      ]);
+      const fname = `TKB_TongHop_3Cap_${dStr}.xlsx`;
+      downloadBlob(fname, blob);
+      showToast(`Đã tải ${fname} (6 sheet)`);
+    }
+
+    function buildLevelAddTkbCsv(level) {
+      const data = buildLevelAddTkbData(level, getViewState());
+      const escCsv = v => { const s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+      const lines = [FSB_HEADERS.join(',')];
+      data.rawRows.forEach(r => lines.push(r.map(escCsv).join(',')));
+      return { csv: lines.join('\r\n'), count: data.count, missUser: data.missUser, missSub: data.missSub };
     }
 
     function downloadText(filename, content, mime = 'text/csv;charset=utf-8;', addBom = true) {
       const blob = new Blob([(addBom ? '\uFEFF' : '') + content], { type: mime });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = filename;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      downloadBlob(filename, blob);
     }
 
+    function renderHistoryControls() {
+      if (!Array.isArray(STATE.history)) STATE.history = [];
+      const curLabel = `● Hiện tại: ${STATE.meta.applyDate || computeApplyRange(STATE.meta.mondayDate, !!STATE.meta.includeSaturday)}`;
+      const opts = [`<option value="">${esc(curLabel)}</option>`];
+      STATE.history.forEach(sn => {
+        const activeCnt = (sn.timetable || []).filter(r => !r.ph).length;
+        const noteShort = sn.note ? ` • ${sn.note.slice(0, 24)}` : '';
+        opts.push(`<option value="${esc(sn.id)}">${esc(sn.applyDate)} (${activeCnt} tiết${esc(noteShort)})</option>`);
+      });
+      const sel = $('historyWeekSelect');
+      sel.innerHTML = opts.join('');
+      sel.value = UI.viewingHistoryId || '';
+
+      const banner = $('historyBanner');
+      if (isViewingHistory()) {
+        const sn = getViewState();
+        banner.classList.add('open');
+        $('historyBannerText').innerHTML = `Bạn đang xem lại TKB cũ: <b>Tuần ${esc(sn.applyDate)}</b>` +
+          (sn.savedAt ? ` • Lưu lúc <b>${esc(sn.savedAt)}</b>` : '') +
+          (sn.note ? ` • Ghi chú: <i>${esc(sn.note)}</i>` : '') +
+          ` (chế độ chỉ xem để không ghi đè tuần hiện tại)`;
+      } else {
+        banner.classList.remove('open');
+      }
+
+      let list = STATE.history;
+      const msgEl = $('historySearchMsg');
+      if (UI.historyFilterMonday) {
+        list = STATE.history.filter(sn => sn.mondayDate === UI.historyFilterMonday);
+        const rangeTxt = computeApplyRange(UI.historyFilterMonday, !!STATE.meta.includeSaturday);
+        msgEl.style.display = 'block';
+        msgEl.textContent = list.length
+          ? `Tìm thấy ${list.length} bản lưu thuộc tuần ${rangeTxt}.`
+          : `Chưa có bản lưu nào cho tuần ${rangeTxt}. Bấm "Hiện tất cả" để xem các tuần đã lưu.`;
+      } else {
+        msgEl.style.display = 'none';
+      }
+
+      $('tblHistoryBody').innerHTML = list.map((sn, idx) => {
+        const activeCnt = (sn.timetable || []).filter(r => !r.ph).length;
+        const clsCnt = (sn.classes || []).length;
+        const isViewing = UI.viewingHistoryId === sn.id;
+        return `<tr class="${isViewing ? 'row-active' : ''}">
+          <td class="td-c">${idx + 1}</td>
+          <td><b>${esc(sn.applyDate)}</b>${isViewing ? ' <span class="badge b-mix">Đang xem</span>' : ''}</td>
+          <td>${esc(sn.note || '—')}</td>
+          <td class="td-c" style="color:#475569">${esc(sn.savedAt || '—')}</td>
+          <td class="td-c">${clsCnt} lớp / <b>${activeCnt}</b> tiết</td>
+          <td class="td-c" style="white-space:nowrap">
+            <button type="button" class="btn btn-blue btn-sm" onclick="viewHistorySnap('${esc(sn.id)}')">Xem lại</button>
+            <button type="button" class="btn btn-green btn-sm" onclick="exportHistoryXlsx('${esc(sn.id)}')">Excel 3 cấp</button>
+            <button type="button" class="btn btn-vs btn-sm" onclick="restoreHistorySnap('${esc(sn.id)}')">Khôi phục</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteHistorySnap('${esc(sn.id)}')">Xóa</button>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" class="td-c" style="color:#64748B;padding:14px">Chưa có bản lưu lịch sử nào phù hợp.</td></tr>';
+    }
+
+    window.viewHistorySnap = id => {
+      const sn = (STATE.history || []).find(x => x.id === id);
+      if (!sn) return;
+      UI.viewingHistoryId = id;
+      UI.swapSrc = null; UI.selectedChip = null;
+      renderAll();
+      setActiveTab('schedule');
+      showToast(`Đang xem lại TKB tuần ${sn.applyDate}`);
+    };
+    window.exitHistoryView = () => {
+      UI.viewingHistoryId = null;
+      UI.swapSrc = null; UI.selectedChip = null;
+      renderAll();
+      showToast('Đã quay lại tuần hiện tại!');
+    };
+    window.restoreHistorySnap = id => {
+      const sn = (STATE.history || []).find(x => x.id === id);
+      if (!sn) return;
+      if (!confirm(`Khôi phục bản "${sn.applyDate}" (${sn.note || 'không ghi chú'}) thành TKB hiện tại? (Bản hiện tại sẽ được tự sao lưu vào lịch sử trước khi thay.)`)) return;
+      const backup = makeSnapshotObject('Tự lưu trước khi khôi phục');
+      const curHistory = (STATE.history || []).slice();
+      curHistory.unshift(backup);
+      STATE = {
+        meta: JSON.parse(JSON.stringify(sn.meta || {})),
+        classes: JSON.parse(JSON.stringify(sn.classes || [])),
+        teachers: JSON.parse(JSON.stringify(sn.teachers || [])),
+        subjects: JSON.parse(JSON.stringify(sn.subjects || [])),
+        assignments: JSON.parse(JSON.stringify(sn.assignments || [])),
+        constraints: JSON.parse(JSON.stringify(sn.constraints || { fixedSlots: [], classOffSlots: [], teacherBusySlots: [], subjectRules: [] })),
+        timetable: JSON.parse(JSON.stringify(sn.timetable || [])),
+        history: curHistory
+      };
+      ensureMetaDefaults(STATE);
+      UI.viewingHistoryId = null;
+      persist(); renderAll();
+      showToast(`Đã khôi phục tuần ${sn.applyDate} làm bản hiện tại!`);
+    };
+    window.exportHistoryXlsx = id => {
+      const sn = (STATE.history || []).find(x => x.id === id);
+      if (sn) exportMasterXlsx(sn);
+    };
+    window.deleteHistorySnap = id => {
+      const sn = (STATE.history || []).find(x => x.id === id);
+      if (!sn) return;
+      if (!confirm(`Xóa bản lưu tuần ${sn.applyDate} (${sn.note || 'không ghi chú'})?`)) return;
+      STATE.history = (STATE.history || []).filter(x => x.id !== id);
+      if (UI.viewingHistoryId === id) UI.viewingHistoryId = null;
+      persist(); renderAll();
+      showToast('Đã xóa bản lưu khỏi lịch sử');
+    };
+
     function renderExportTab() {
-      const sTH = buildLevelAddTkbCsv('TH');
-      const sTHCS = buildLevelAddTkbCsv('THCS');
-      const sTHPT = buildLevelAddTkbCsv('THPT');
+      const S = getViewState();
+      $('fsbTermNum').value = S.meta.termNum ?? 1;
+      $('fsbTermThcs').value = S.meta.termTHCS ?? 'Học kỳ 1 - Niên khóa 2026-2027';
+      $('fsbYearStart').value = S.meta.yearStart ?? 2026;
+      $('fsbYearEnd').value = S.meta.yearEnd ?? 2027;
+      $('fsbPaidFlag').value = S.meta.paidFlag ?? 'x';
+
+      const sTH = buildLevelAddTkbData('TH', S);
+      const sTHCS = buildLevelAddTkbData('THCS', S);
+      const sTHPT = buildLevelAddTkbData('THPT', S);
       $('addTkbAudit').innerHTML = [
         ['TH', sTH], ['THCS', sTHCS], ['THPT', sTHPT]
       ].map(([lv, st]) => `<div style="margin:2px 0"><b>${lv}:</b> ${st.count} tiết • ` +
         `<span class="badge ${st.missUser?'b-mix':'b-ok'}">Thiếu username: ${st.missUser}</span> ` +
         `<span class="badge ${st.missSub?'b-err':'b-ok'}">Thiếu mã môn: ${st.missSub}</span></div>`
       ).join('');
+      renderHistoryControls();
     }
-
     /* ============================================================
        12. GẮN SỰ KIỆN & KHỞI TẠO
        ============================================================ */
     function renderAll() {
+      const S = getViewState();
+      $('mondayDateInput').value = S.meta.mondayDate || '2026-12-21';
+      $('optIncludeSat').checked = !!S.meta.includeSaturday;
+      $('optPeriodsPerSess').value = String(S.meta.periodsPerSession || 4);
       refreshAllSelects();
       refreshTopCounters();
       renderCatalog();
@@ -2674,10 +3364,44 @@
 
     // Top bar
     $('mondayDateInput').addEventListener('change', e => {
-      STATE.meta.mondayDate = e.target.value;
-      STATE.meta.applyDate = computeApplyRange(e.target.value);
-      persist(); renderExportTab();
+      const picked = e.target.value;
+      if (!picked) return;
+      if (isViewingHistory()) {
+        const mon = getMondayOfIso(picked);
+        const match = (STATE.history || []).find(x => x.mondayDate === mon);
+        if (match) { viewHistorySnap(match.id); }
+        else { showToast(`Chưa có bản lưu cho tuần bắt đầu ${fmtDateDMY(mon)}`); renderHistoryControls(); $('mondayDateInput').value = getViewState().meta.mondayDate; }
+        return;
+      }
+      const newMon = getMondayOfIso(picked);
+      const oldMon = STATE.meta.mondayDate;
+      if (oldMon && newMon !== oldMon) {
+        const oldRange = STATE.meta.applyDate || computeApplyRange(oldMon);
+        if (confirm(`Bạn có muốn lưu bản chụp TKB tuần ${oldRange} vào lịch sử trước khi chuyển sang tuần ${fmtDateDMY(newMon)} không?`)) {
+          saveCurrentSnapshot(`Lưu trước khi sang tuần ${fmtDateDMY(newMon)}`, false);
+        }
+      }
+      STATE.meta.mondayDate = newMon;
+      STATE.meta.applyDate = computeApplyRange(newMon, !!STATE.meta.includeSaturday);
+      $('mondayDateInput').value = newMon;
+      persist(); renderExportTab(); renderHistoryControls();
+      showToast(`Đã chuyển tuần áp dụng: ${STATE.meta.applyDate}`);
     });
+    $('historyWeekSelect').addEventListener('change', e => {
+      const val = e.target.value;
+      if (!val) { exitHistoryView(); }
+      else { viewHistorySnap(val); }
+    });
+    $('btnQuickSaveSnap').addEventListener('click', () => {
+      if (!ensureEditable()) return;
+      const note = prompt('Nhập ghi chú cho bản lưu tuần ' + STATE.meta.applyDate + ' (có thể bỏ trống):', 'Bản chốt tuần ' + fmtDateDMY(STATE.meta.mondayDate));
+      if (note === null) return;
+      saveCurrentSnapshot(note, false);
+      showToast('Đã lưu tuần ' + STATE.meta.applyDate + ' vào lịch sử!');
+    });
+    $('btnHistBannerExcel').addEventListener('click', () => exportMasterXlsx(getViewState()));
+    $('btnHistBannerRestore').addEventListener('click', () => { if (UI.viewingHistoryId) restoreHistorySnap(UI.viewingHistoryId); });
+    $('btnHistBannerExit').addEventListener('click', exitHistoryView);
     $('storePill').addEventListener('click', () => {
       document.querySelector('.main-tab[data-tab="export"]').click();
     });
@@ -2689,12 +3413,13 @@
       const csv = buildWebCsv();
       localStorage.setItem('fpt_tkb_cached_csv_final', csv);
       localStorage.setItem('fpt_tkb_cached_at_final', nowTimeStr().split(' ')[1] || '');
-      const cls = $('scViewMode').value === 'class' ? $('scEntity').value : (STATE.classes[0] ? STATE.classes[0].id : '1A1');
+      const S = getViewState(); const cls = $('scViewMode').value === 'class' ? $('scEntity').value : (S.classes[0] ? S.classes[0].id : '1A1');
       window.open(`./?lop=${encodeURIComponent(cls)}&gvshow=1&src=local`, '_blank');
     });
 
     // Catalog CRUD
     $('btnSaveClass').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       const id = $('clsId').value.trim(); if (!id) { showToast('Nhập mã lớp!'); return; }
       const orig = $('clsId').dataset.orig || '';
       const obj = {
@@ -2720,6 +3445,7 @@
     $('btnCancelClass').addEventListener('click', () => { $('clsId').value = ''; $('clsId').dataset.orig = ''; $('btnCancelClass').style.display = 'none'; });
 
     $('btnSaveTeacher').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       const name = $('gvName').value.trim(); if (!name) { showToast('Nhập tên hiển thị GV!'); return; }
       const eid = $('gvEditId').value;
       const obj = {
@@ -2751,6 +3477,7 @@
     $('searchTeacherCat').addEventListener('input', renderCatalog);
 
     $('btnSaveSubject').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       const name = $('subName').value.trim(); if (!name) { showToast('Nhập tên môn học!'); return; }
       const orig = $('subEditOrig').value;
       const obj = {
@@ -2772,6 +3499,7 @@
 
     // PCCM
     $('btnSavePccm').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       const classId = $('pcClass').value, subject = $('pcSubject').value.trim(), teacher = $('pcTeacher').value;
       const periods = Math.max(1, Number($('pcPeriods').value) || 1), blockSize = Number($('pcBlock').value) || 1;
       if (!classId || !subject) { showToast('Chọn lớp và nhập môn học!'); return; }
@@ -2792,6 +3520,7 @@
     $('sumModeGv').addEventListener('click', () => { UI.sumMode = 'gv'; $('sumModeGv').classList.add('active'); $('sumModeCls').classList.remove('active'); renderPccm(); });
     $('sumModeCls').addEventListener('click', () => { UI.sumMode = 'cls'; $('sumModeCls').classList.add('active'); $('sumModeGv').classList.remove('active'); renderPccm(); });
     $('btnSyncPccmFromTkb').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       if (!confirm('Trích lại toàn bộ bảng PCCM từ các tiết đang có trên TKB hiện tại?')) return;
       const map = new Map();
       STATE.timetable.forEach(r => {
@@ -2811,6 +3540,7 @@
     $('gbTeacher').addEventListener('change', loadTeacherBusyDraft);
     $('btnGbClear').addEventListener('click', () => { UI.gbDraft.clear(); buildVsMatrix('gbMatrixWrap', UI.gbDraft, 'marked-x', 'X'); });
     $('btnGbSave').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       const t = $('gbTeacher').value; if (!t) return;
       const stamp = nowTimeStr();
       STATE.constraints.teacherBusySlots = STATE.constraints.teacherBusySlots.filter(x => x.teacher !== t);
@@ -2822,6 +3552,7 @@
       showToast(`Đã lưu ${UI.gbDraft.size} tiết bận của GV ${t}`);
     });
     $('btnGbDelete').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       const idxs = Array.from(document.querySelectorAll('.chk-gb:checked')).map(c => Number(c.value)).sort((a, b) => b - a);
       idxs.forEach(i => STATE.constraints.teacherBusySlots.splice(i, 1));
       persist(); loadTeacherBusyDraft(); renderConstraintTables(); renderConflicts();
@@ -2832,6 +3563,7 @@
     $('coClass').addEventListener('change', loadClassOffDraft);
     $('btnCoClear').addEventListener('click', () => { UI.coDraft.clear(); buildVsMatrix('coMatrixWrap', UI.coDraft, 'marked-off', 'X'); });
     $('btnCoSave').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       const c = $('coClass').value; if (!c) return;
       const stamp = nowTimeStr();
       STATE.constraints.classOffSlots = STATE.constraints.classOffSlots.filter(x => x.classId !== c);
@@ -2843,6 +3575,7 @@
       showToast(`Đã lưu ${UI.coDraft.size} tiết nghỉ của lớp ${c}`);
     });
     $('btnCoDelete').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       const idxs = Array.from(document.querySelectorAll('.chk-co:checked')).map(c => Number(c.value)).sort((a, b) => b - a);
       idxs.forEach(i => STATE.constraints.classOffSlots.splice(i, 1));
       persist(); loadClassOffDraft(); renderConstraintTables(); renderConflicts();
@@ -2858,6 +3591,7 @@
     });
     $('btnFxClear').addEventListener('click', () => { UI.fxDraft.clear(); loadFixedDraft(); });
     $('btnFxSave').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       const classId = $('fxClass').value, subject = $('fxSubject').value.trim(), teacher = $('fxTeacher').value;
       if (!subject || !UI.fxDraft.size) { showToast('Nhập tên môn và chọn ít nhất 1 ô trên lưới!'); return; }
       const stamp = nowTimeStr();
@@ -2875,6 +3609,7 @@
       showToast('Đã lưu tiết cố định!');
     });
     $('btnFxDelete').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       const idxs = Array.from(document.querySelectorAll('.chk-fx:checked')).map(c => Number(c.value)).sort((a, b) => b - a);
       idxs.forEach(i => STATE.constraints.fixedSlots.splice(i, 1));
       persist(); renderConstraintTables(); renderConflicts();
@@ -2883,6 +3618,7 @@
     $('chkAllFx').addEventListener('change', e => document.querySelectorAll('.chk-fx').forEach(c => c.checked = e.target.checked));
 
     $('btnApplyBulkLimit').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       const mn = Number($('bulkMinDay').value) || 0, mx = Number($('bulkMaxDay').value) || 8, ms = Number($('bulkMaxSess').value) || 10;
       STATE.teachers.forEach(t => { t.minPerDay = mn; t.maxPerDay = mx; t.maxSessions = ms; });
       persist(); renderConstraintTables(); renderConflicts();
@@ -2891,6 +3627,7 @@
     $('searchLimitGv').addEventListener('input', renderConstraintTables);
 
     $('btnSrSave').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       const classId = $('srClass').value, subject = $('srSubject').value.trim();
       if (!subject) { showToast('Nhập tên môn học!'); return; }
       const allowedDays = Array.from(document.querySelectorAll('.sr-day-cb:checked')).map(c => Number(c.value));
@@ -2903,6 +3640,7 @@
       showToast('Đã lưu ràng buộc môn ' + subject);
     });
     $('btnSrDelete').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       const idxs = Array.from(document.querySelectorAll('.chk-sr:checked')).map(c => Number(c.value)).sort((a, b) => b - a);
       idxs.forEach(i => STATE.constraints.subjectRules.splice(i, 1));
       persist(); renderConstraintTables(); renderConflicts();
@@ -2917,15 +3655,18 @@
 
     // Utils
     $('optIncludeSat').addEventListener('change', e => {
+      if (!ensureEditable()) { e.target.checked = !!getViewState().meta.includeSaturday; return; }
       STATE.meta.includeSaturday = e.target.checked;
       STATE.meta.applyDate = computeApplyRange(STATE.meta.mondayDate);
       persist(); renderAll();
     });
     $('optPeriodsPerSess').addEventListener('change', e => {
+      if (!ensureEditable()) { e.target.value = String(getViewState().meta.periodsPerSession || 4); return; }
       STATE.meta.periodsPerSession = Number(e.target.value);
       persist(); renderAll();
     });
     $('btnUtilLockHdtn').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       const stamp = nowTimeStr();
       let added = 0;
       STATE.timetable.forEach(r => {
@@ -2940,14 +3681,17 @@
       persist(); renderConstraintTables(); showToast(`Đã cố định ${added} tiết HĐTN`);
     });
     $('btnUtilLockAll').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       STATE.timetable.forEach(r => r.locked = true);
       persist(); renderScheduleTab(); showToast('Đã khóa toàn bộ tiết hiện tại!');
     });
     $('btnUtilUnlockAll').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       STATE.timetable.forEach(r => { if (!r.ph) r.locked = false; });
       persist(); renderScheduleTab(); showToast('Đã mở khóa các tiết thường!');
     });
     $('btnUtilClearRules').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       if (!confirm('Xóa toàn bộ ràng buộc (tiết cố định, lớp nghỉ, GV bận, môn học)?')) return;
       STATE.constraints = { fixedSlots: [], classOffSlots: [], teacherBusySlots: [], subjectRules: [] };
       persist(); loadTeacherBusyDraft(); loadClassOffDraft(); loadFixedDraft(); renderConstraintTables(); renderConflicts();
@@ -2955,8 +3699,13 @@
     });
     $('btnUtilResetSeed').addEventListener('click', () => {
       if (!confirm('Đặt lại TOÀN BỘ về dữ liệu gốc FPT 21/12/2026? Mọi sửa đổi chưa sao lưu sẽ mất!')) return;
+      const oldHist = (STATE.history || []).slice();
       STATE = JSON.parse(JSON.stringify(SEED_DATA));
-      persist(); renderAll(); showToast('Đã đặt lại dữ liệu gốc!');
+      ensureMetaDefaults(STATE);
+      STATE.history = oldHist;
+      UI.viewingHistoryId = null;
+      saveCurrentSnapshot('Bản gốc FPT 21/12/2026', false);
+      renderAll(); showToast('Đã đặt lại dữ liệu gốc!');
     });
 
     // Scheduler tab handlers
@@ -2973,11 +3722,13 @@
       showToast(iss.length ? `Phát hiện ${iss.length} mục cần xem lại` : 'Không có xung đột!');
     });
     $('btnLockEntity').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       const vm = $('scViewMode').value, ent = $('scEntity').value;
       STATE.timetable.forEach(r => { if ((vm==='class'&&r.c===ent)||(vm==='teacher'&&r.t===ent)) r.locked = true; });
       persist(); renderScheduleTab(); showToast('Đã khóa các tiết đang xem');
     });
     $('btnUnlockEntity').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       const vm = $('scViewMode').value, ent = $('scEntity').value;
       STATE.timetable.forEach(r => { if (!r.ph && ((vm==='class'&&r.c===ent)||(vm==='teacher'&&r.t===ent))) r.locked = false; });
       persist(); renderScheduleTab(); showToast('Đã mở khóa các tiết đang xem');
@@ -3000,12 +3751,14 @@
     $('btnSmCancel').addEventListener('click', () => $('slotModal').classList.remove('open'));
     $('slotModal').addEventListener('click', e => { if (e.target === $('slotModal')) $('slotModal').classList.remove('open'); });
     $('btnSmClear').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       const es = UI.editingSlot; if (!es) return;
       STATE.timetable = STATE.timetable.filter(r => !(r.c === es.c && r.d === es.d && r.s === es.s && r.p === es.p));
       $('slotModal').classList.remove('open');
       persist(); renderScheduleTab(); showToast('Đã xóa tiết học');
     });
     $('btnSmSave').addEventListener('click', () => {
+      if (!ensureEditable()) return;
       const es = UI.editingSlot; if (!es) return;
       const sub = $('smSubject').value.trim(); if (!sub) { showToast('Nhập tên môn!'); return; }
       const t = $('smTeacher').value, ph = $('smPlaceholder').checked, locked = $('smLocked').checked;
@@ -3022,6 +3775,39 @@
       catch { showToast('Trình duyệt chặn copy — hãy dùng nút Tải CSV'); }
     });
     $('btnPreviewInIndex').addEventListener('click', () => $('btnJumpPrint').click());
+    $('btnExpTHXlsx').addEventListener('click', () => exportLevelXlsx('TH', getViewState()));
+    $('btnExpTHCSXlsx').addEventListener('click', () => exportLevelXlsx('THCS', getViewState()));
+    $('btnExpTHPTXlsx').addEventListener('click', () => exportLevelXlsx('THPT', getViewState()));
+    $('btnExpMasterXlsx').addEventListener('click', () => exportMasterXlsx(getViewState()));
+    ['fsbTermNum', 'fsbTermThcs', 'fsbYearStart', 'fsbYearEnd', 'fsbPaidFlag'].forEach(id => {
+      $(id).addEventListener('change', () => {
+        if (!ensureEditable()) { renderExportTab(); return; }
+        STATE.meta.termNum = Number($('fsbTermNum').value) || 1;
+        STATE.meta.termTHCS = $('fsbTermThcs').value.trim();
+        STATE.meta.yearStart = Number($('fsbYearStart').value) || 2026;
+        STATE.meta.yearEnd = Number($('fsbYearEnd').value) || 2027;
+        STATE.meta.paidFlag = $('fsbPaidFlag').value.trim();
+        persist(); renderExportTab();
+      });
+    });
+    $('btnFindHistoryDate').addEventListener('click', () => {
+      const picked = $('historyDatePicker').value;
+      if (!picked) { showToast('Hãy chọn 1 ngày trên lịch!'); return; }
+      UI.historyFilterMonday = getMondayOfIso(picked);
+      renderHistoryControls();
+    });
+    $('btnResetHistoryFilter').addEventListener('click', () => {
+      UI.historyFilterMonday = '';
+      $('historyDatePicker').value = '';
+      renderHistoryControls();
+    });
+    $('btnSaveSnapTab5').addEventListener('click', () => {
+      if (!ensureEditable()) return;
+      const note = $('snapNoteInput').value.trim() || ('Bản lưu tuần ' + fmtDateDMY(STATE.meta.mondayDate));
+      saveCurrentSnapshot(note, false);
+      $('snapNoteInput').value = '';
+      showToast('Đã lưu tuần hiện tại vào lịch sử!');
+    });
     $('btnExpTH').addEventListener('click', () => { const r = buildLevelAddTkbCsv('TH'); downloadText('TH_add_TKB.csv', r.csv); showToast(`Xuất TH_add_TKB.csv (${r.count} tiết)`); });
     $('btnExpTHCS').addEventListener('click', () => { const r = buildLevelAddTkbCsv('THCS'); downloadText('THCS_add_TKB.csv', r.csv); showToast(`Xuất THCS_add_TKB.csv (${r.count} tiết)`); });
     $('btnExpTHPT').addEventListener('click', () => { const r = buildLevelAddTkbCsv('THPT'); downloadText('THPT_add_TKB.csv', r.csv); showToast(`Xuất THPT_add_TKB.csv (${r.count} tiết)`); });
@@ -3036,12 +3822,13 @@
         try {
           const parsed = JSON.parse(fr.result);
           if (!parsed.classes || !parsed.timetable) throw new Error('File không đúng định dạng sao lưu.');
-          STATE = parsed; persist(); renderAll(); showToast('Đã khôi phục dữ liệu từ file JSON!');
+          ensureMetaDefaults(parsed); STATE = parsed; UI.viewingHistoryId = null; persist(); renderAll(); showToast('Đã khôi phục dữ liệu từ file JSON!');
         } catch (err) { showToast('Lỗi khôi phục: ' + err.message); }
       };
       fr.readAsText(f); e.target.value = '';
     });
     $('inpImportCsv').addEventListener('change', e => {
+      if (!ensureEditable()) { e.target.value = ''; return; }
       const f = e.target.files[0]; if (!f) return;
       const fr = new FileReader();
       fr.onload = () => {
@@ -3110,7 +3897,13 @@
       } catch (err) {
         showToast('Không kết nối được API — tạm dùng dữ liệu gốc.');
       }
+      ensureMetaDefaults(STATE);
+      if (STATE.history.length === 0) {
+        STATE.history.push(makeSnapshotObject('Bản gốc FPT ' + fmtDateDMY(STATE.meta.mondayDate)));
+        DATA_STORE.save(STATE).catch(() => {});
+      }
       $('mondayDateInput').value = STATE.meta.mondayDate || '2026-12-21';
+      $('historyDatePicker').value = STATE.meta.mondayDate || '2026-12-21';
       $('optIncludeSat').checked = !!STATE.meta.includeSaturday;
       $('optPeriodsPerSess').value = String(STATE.meta.periodsPerSession || 4);
       renderAll();
