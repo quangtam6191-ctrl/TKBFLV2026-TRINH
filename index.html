@@ -6,7 +6,7 @@
   <title>Thời Khóa Biểu FPT Schools</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600;1,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
   <style>
     /* ============================================================
        RESET & MÀU CAM CỔ ĐIỂN FPT SCHOOLS
@@ -375,7 +375,7 @@
     .tkb-cell {
       background: #FFFFFF;
       border: 1.7px solid #1E293B;
-      padding: 3px 6px;
+      padding: 3px 5px;
     }
 
     .cell-stack {
@@ -402,10 +402,10 @@
     }
 
     .subject-name {
-      font-size: 17.5px;
-      font-weight: 700;
+      font-size: 14.5px;
+      font-weight: 600;
       color: #0F172A;
-      line-height: 1.15;
+      line-height: 1.18;
       text-wrap: balance;
       word-break: normal;
       overflow-wrap: normal;
@@ -413,16 +413,16 @@
     }
     .sub-info {
       display: block;
-      font-size: 11px;
-      font-weight: 500;
+      font-size: 10px;
+      font-weight: 400;
       color: #334155;
-      margin-top: 1px;
-      line-height: 1.1;
+      margin-top: 1.5px;
+      line-height: 1.15;
       white-space: nowrap;
     }
     .sub-info.class-tag {
       color: #005AAB;
-      font-weight: 700;
+      font-weight: 600;
     }
 
     .fit-txt { display: inline-block; line-height: 1.08; }
@@ -1142,55 +1142,72 @@
       node.style.maxWidth = '100%';
     }
 
-    function fitCell(cell, hasGV) {
+    function getCellMetrics(cell) {
+      const cs = getComputedStyle(cell);
+      const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+      const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      return {
+        availW: Math.max(20, Math.floor((cell.clientWidth - padX) * 0.94)),
+        availH: Math.max(16, Math.floor((cell.clientHeight - padY) * 0.92))
+      };
+    }
+
+    function applyCellFontSizes(cell, subFs, infoFs) {
+      const stack = cell.querySelector('.cell-stack');
+      if (!stack) return;
+      stack.querySelectorAll('.subject-name').forEach(n => {
+        n.style.fontSize = subFs.toFixed(2) + 'px';
+      });
+      stack.querySelectorAll('.sub-info').forEach(n => {
+        n.style.fontSize = infoFs.toFixed(2) + 'px';
+      });
+    }
+
+    function computeInfoFs(subFs, isTeacher) {
+      const ratio = isTeacher ? 0.72 : 0.68;
+      const cap = isTeacher ? 12.0 : 10.8;
+      return Math.max(9.2, Math.min(cap, subFs * ratio));
+    }
+
+    function cellFits(cell, availW, availH) {
+      const stack = cell.querySelector('.cell-stack');
+      if (!stack) return true;
+      if (stack.scrollHeight > availH + 0.5 || stack.offsetHeight > availH + 0.5) return false;
+      if (stack.scrollWidth > availW + 0.8) return false;
+      const subNodes = stack.querySelectorAll('.subject-name');
+      const infoNodes = stack.querySelectorAll('.sub-info');
+      for (const n of subNodes) if (n.scrollWidth > availW + 0.8) return false;
+      for (const n of infoNodes) if (n.scrollWidth > availW + 0.8) return false;
+      return true;
+    }
+
+    function fitCell(cell, hasGV, maxOverride) {
       const stack = cell.querySelector('.cell-stack');
       if (!stack) return 0;
       const items = Array.from(stack.querySelectorAll('.cell-item'));
       if (!items.length) return 0;
 
-      const cs = getComputedStyle(cell);
-      const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-      const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-      const availW = Math.max(20, Math.floor((cell.clientWidth - padX) * 0.94));
-      const availH = Math.max(16, Math.floor((cell.clientHeight - padY) * 0.90));
-
+      const { availW, availH } = getCellMetrics(cell);
       stack.style.maxWidth = availW + 'px';
-      const subNodes = items.map(it => it.querySelector('.subject-name')).filter(Boolean);
-      const infoNodes = items.map(it => it.querySelector('.sub-info')).filter(Boolean);
       const isTeacher = el.viewMode.value === 'teacher';
 
-      const maxFs = hasGV ? (items.length > 1 ? 13.5 : 20) : (items.length > 1 ? 16.5 : 24.5);
-      const minFs = 10.5;
-
-      const applyFs = fs => {
-        subNodes.forEach(n => { n.style.fontSize = fs.toFixed(2) + 'px'; });
-        infoNodes.forEach(n => {
-          const ratio = isTeacher ? 0.68 : 0.56;
-          const ifs = Math.max(9.5, Math.min(isTeacher ? 13 : 11.5, fs * ratio));
-          n.style.fontSize = ifs.toFixed(2) + 'px';
-        });
-      };
-
-      const fits = () => {
-        if (stack.scrollHeight > availH + 0.5 || stack.offsetHeight > availH + 0.5) return false;
-        if (stack.scrollWidth > availW + 0.8) return false;
-        for (const n of subNodes) if (n.scrollWidth > availW + 0.8) return false;
-        for (const n of infoNodes) if (n.scrollWidth > availW + 0.8) return false;
-        return true;
-      };
+      const defaultMax = hasGV ? (items.length > 1 ? 12.5 : 15.5) : (items.length > 1 ? 14.5 : 18.0);
+      const maxFs = maxOverride != null ? Math.min(defaultMax, maxOverride) : defaultMax;
+      const minFs = items.length > 1 ? 9.5 : 10.5;
 
       let lo = minFs, hi = maxFs, best = minFs;
-      applyFs(hi);
-      if (fits()) { best = hi; }
-      else {
+      applyCellFontSizes(cell, hi, computeInfoFs(hi, isTeacher));
+      if (cellFits(cell, availW, availH)) {
+        best = hi;
+      } else {
         for (let i = 0; i < 12; i++) {
           const mid = (lo + hi) / 2;
-          applyFs(mid);
-          if (fits()) { best = mid; lo = mid; } else { hi = mid; }
+          applyCellFontSizes(cell, mid, computeInfoFs(mid, isTeacher));
+          if (cellFits(cell, availW, availH)) { best = mid; lo = mid; } else { hi = mid; }
           if (hi - lo < 0.25) break;
         }
       }
-      applyFs(best);
+      applyCellFontSizes(cell, best, computeInfoFs(best, isTeacher));
       return best;
     }
 
@@ -1212,10 +1229,39 @@
       if (minT < 99) timeEls.forEach(t => { (t.querySelector('.fit-txt') || t).style.fontSize = minT.toFixed(2) + 'px'; });
 
       const hasGV = el.viewMode.value === 'teacher' || el.showTeacher.checked;
+      const isTeacher = el.viewMode.value === 'teacher';
       const cells = Array.from(el.tkbGrid.querySelectorAll('.tkb-cell:not(.is-empty)'));
-      cells.forEach(c => fitCell(c, hasGV));
-    }
+      const singleCells = cells.filter(c => c.querySelectorAll('.cell-item').length === 1);
+      const multiCells = cells.filter(c => c.querySelectorAll('.cell-item').length > 1);
 
+      // Bước 1: Đo từng ô đơn để tìm cỡ chữ lớn nhất mà TẤT CẢ tên môn đều vừa đẹp
+      let uniformFs = hasGV ? 15.5 : 18.0;
+      if (singleCells.length > 0) {
+        singleCells.forEach(c => {
+          const fs = fitCell(c, hasGV);
+          if (fs > 0 && fs < uniformFs) uniformFs = fs;
+        });
+
+        // Bước 2: Đồng bộ 1 cỡ chữ DUY NHẤT cho toàn bộ các tên môn & tên GV/lớp
+        let uniformInfoFs = computeInfoFs(uniformFs, isTeacher);
+        singleCells.forEach(c => applyCellFontSizes(c, uniformFs, uniformInfoFs));
+
+        // Bước 3: Kiểm tra an toàn sau khi đồng bộ — nếu ô nào còn sát mép thì hạ đều 0.25px
+        for (let step = 0; step < 12 && uniformFs > 10.5; step++) {
+          const allOk = singleCells.every(c => {
+            const m = getCellMetrics(c);
+            return cellFits(c, m.availW, m.availH);
+          });
+          if (allOk) break;
+          uniformFs = Math.max(10.5, uniformFs - 0.25);
+          uniformInfoFs = computeInfoFs(uniformFs, isTeacher);
+          singleCells.forEach(c => applyCellFontSizes(c, uniformFs, uniformInfoFs));
+        }
+      }
+
+      // Ô ghép 2 môn (nếu có): tự thu vừa gọn, không bao giờ lớn hơn cỡ chữ đồng bộ
+      multiCells.forEach(c => fitCell(c, hasGV, uniformFs));
+    }
     /* ============================================================
        HIỂN THỊ BẢNG
        ============================================================ */
@@ -1410,7 +1456,7 @@
       const cs = getComputedStyle(node);
       if (cs.display === 'none' || cs.visibility === 'hidden') return;
       const fs = (parseFloat(cs.fontSize) || 14) * S;
-      ctx.font = `${cs.fontStyle === 'italic' ? 'italic ' : ''}${cs.fontWeight || '700'} ${fs.toFixed(2)}px ${cs.fontFamily || '"Be Vietnam Pro", Arial, sans-serif'}`;
+      ctx.font = `${cs.fontStyle === 'italic' ? 'italic ' : ''}${cs.fontWeight || '600'} ${fs.toFixed(2)}px ${cs.fontFamily || '"Be Vietnam Pro", Arial, sans-serif'}`;
       ctx.fillStyle = cs.color || '#0F172A';
       ctx.textAlign = align;
       ctx.textBaseline = 'middle';
