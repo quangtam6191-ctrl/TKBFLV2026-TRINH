@@ -626,7 +626,7 @@
     <select id="scheduleSelect" title="Khung giờ học">
       <option value="auto">Giờ: Tự động (TH / THCS–THPT)</option>
       <option value="th">Giờ Tiểu học (8:00–16:00)</option>
-      <option value="thcs">Giờ THCS &amp; THPT (8:00–16:35)</option>
+      <option value="thcs">Giờ THCS &amp; THPT (8:00–16:30)</option>
     </select>
 
     <label class="checkbox-wrap" id="toggleTeacherWrap">
@@ -715,8 +715,8 @@
     const SLOTS_MAP = {
       th: [
         { s: 'S', p: 0, label: '7:45 - 8:00', homeroom: true },
-        { s: 'S', p: 1, label: '8:00 - 8:30' },
-        { s: 'S', p: 2, label: '8:35 - 9:15' },
+        { s: 'S', p: 1, label: '8:00 - 8:35' },
+        { s: 'S', p: 2, label: '8:40 - 9:15' },
         { s: 'S', p: 3, label: '9:30 - 10:05' },
         { s: 'S', p: 4, label: '10:10 - 10:45' },
         { s: 'C', p: 1, label: '13:15 - 13:50' },
@@ -730,10 +730,10 @@
         { s: 'S', p: 2, label: '8:50 - 9:35' },
         { s: 'S', p: 3, label: '9:50 - 10:35' },
         { s: 'S', p: 4, label: '10:40 - 11:25' },
-        { s: 'C', p: 1, label: '13:05 - 14:00' },
-        { s: 'C', p: 2, label: '14:05 - 14:50' },
-        { s: 'C', p: 3, label: '15:00 - 15:45' },
-        { s: 'C', p: 4, label: '15:50 - 16:35' }
+        { s: 'C', p: 1, label: '13:05 - 13:50' },
+        { s: 'C', p: 2, label: '13:55 - 14:40' },
+        { s: 'C', p: 3, label: '14:55 - 15:40' },
+        { s: 'C', p: 4, label: '15:45 - 16:30' }
       ]
     };
 
@@ -742,7 +742,7 @@
       cachedCsv: 'fpt_tkb_cached_csv_final',
       cachedAt: 'fpt_tkb_cached_at_final',
       showTeacher: 'fpt_tkb_show_teacher_v2',
-      schedule: 'fpt_tkb_schedule_final'
+      schedule: 'fpt_tkb_schedule_v3'
     };
 
     const DAYS = [2, 3, 4, 5, 6];
