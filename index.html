@@ -3865,209 +3865,8 @@ Sau đó bấm Commit changes → chờ 1–2 phút → quay lại trang web nh�
     else init();
     window.addEventListener('load', scheduleRun);
   })();
-<style id="tkb-deco-and-full-print">
-  /* 1. Ẩn câu cổ vũ & thanh chân trang cũ để tránh chồng lặp */
-  .footer-note,
-  .quote-wrap,
-  .quote-pill,
-  .tkb-quote-wrap,
-  .tkb-quote-pill,
-  .card-footer-deco {
-    display: none !important;
-  }
+  </script>
 
-  /* 2. Dải trang trí 2 góc dưới: Chồng sách (trái) & Ê ke + Compa (phải) */
-  .tkb-deco-bar {
-    display: table !important;
-    table-layout: fixed !important;
-    width: 100% !important;
-    height: 68px !important;
-    margin-top: 6px !important;
-    padding: 0 6px 2px 6px !important;
-    box-sizing: border-box !important;
-    background: transparent !important;
-    border: none !important;
-  }
-  .tkb-deco-l {
-    display: table-cell !important;
-    width: 205px !important;
-    vertical-align: bottom !important;
-    text-align: left !important;
-  }
-  .tkb-deco-m {
-    display: table-cell !important;
-    vertical-align: middle !important;
-    text-align: center !important;
-    padding: 0 8px !important;
-  }
-  .tkb-deco-r {
-    display: table-cell !important;
-    width: 210px !important;
-    vertical-align: bottom !important;
-    text-align: right !important;
-  }
-  .tkb-deco-bar svg.tkb-corner-left {
-    display: inline-block !important;
-    width: 185px !important;
-    height: 68px !important;
-    vertical-align: bottom !important;
-  }
-  .tkb-deco-bar svg.tkb-corner-right {
-    display: inline-block !important;
-    width: 189px !important;
-    height: 68px !important;
-    vertical-align: bottom !important;
-  }
-  .tkb-deco-bar svg.tkb-mid-acc {
-    display: inline-block !important;
-    width: 100% !important;
-    max-width: 340px !important;
-    height: 24px !important;
-  }
-
-  /* Kéo cao ô tiết học trên web cho bảng đầy đặn, cân đối */
-  table.tkb-table td {
-    height: 54px !important;
-  }
-
-  /* 3. KHI IN / LƯU PDF: ĐẦY KÍN 1 TRANG A4 NGANG (297 × 210 mm), KHÔNG DƯ ĐÁY */
-  @page {
-    size: 297mm 210mm;
-    margin: 0mm !important;
-  }
-  @media print {
-    * { box-sizing: border-box !important; }
-    html, body {
-      display: block !important;
-      width: 297mm !important;
-      height: 209mm !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      overflow: hidden !important;
-      background: #F79443 !important;
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-    }
-    .toolbar, .print-tip, .modal-backdrop, .toast {
-      display: none !important;
-    }
-    .preview-stage, .scale-box {
-      display: block !important;
-      width: 297mm !important;
-      height: 209mm !important;
-      padding: 0 !important;
-      margin: 0 !important;
-    }
-    .canvas-wrapper {
-      display: block !important;
-      width: 297mm !important;
-      max-width: none !important;
-      height: 209mm !important;
-      padding: 3.5mm 4.5mm !important;
-      margin: 0 !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-      transform: none !important;
-      background: #F79443 !important;
-    }
-    .card {
-      display: block !important;
-      position: relative !important;
-      width: 100% !important;
-      height: 202mm !important;
-      padding: 3mm 4mm 2mm 4mm !important;
-      box-shadow: none !important;
-      overflow: hidden !important;
-    }
-    .card-header {
-      height: 19.5mm !important;
-      margin-bottom: 1.2mm !important;
-    }
-    .logo-box img,
-    .logo-box svg {
-      height: 16mm !important;
-    }
-    .card .card-header .title-box h1 {
-      font-size: 23.5pt !important;
-      line-height: 1.15 !important;
-    }
-    .card .card-header .title-box .subtitle {
-      font-size: 11pt !important;
-      margin-top: 0.5mm !important;
-    }
-    .entity-badge .label,
-    .entity-badge .label-main {
-      font-size: 22pt !important;
-    }
-    table.tkb-table {
-      display: table !important;
-      width: 100% !important;
-      border-collapse: separate !important;
-      border-spacing: 1.8mm 1.3mm !important;
-      table-layout: fixed !important;
-      margin: 0 !important;
-    }
-    .tkb-table th {
-      height: 14mm !important;
-      padding: 0.6mm !important;
-      font-size: 14pt !important;
-    }
-    .tkb-table th span.en {
-      font-size: 9.5pt !important;
-    }
-    .tkb-table td {
-      height: 14.2mm !important;
-      padding: 0.5mm 1.2mm !important;
-      vertical-align: middle !important;
-    }
-    .tkb-table td.time-cell,
-    .tkb-table td.time-cell.afternoon {
-      font-size: 13pt !important;
-      white-space: nowrap !important;
-    }
-    .tkb-table td.homeroom-row {
-      height: 10mm !important;
-      font-size: 14pt !important;
-    }
-    .subject-name {
-      font-size: 11.3pt !important;
-      line-height: 1.12 !important;
-    }
-    .sub-info {
-      font-size: 7.6pt !important;
-      line-height: 1.08 !important;
-      margin-top: 0.25mm !important;
-    }
-    /* Ghim dải trang trí sát đáy trang A4, luôn chừa khoảng thở với hàng cuối */
-    .tkb-deco-bar {
-      display: table !important;
-      position: absolute !important;
-      left: 4mm !important;
-      right: 4mm !important;
-      bottom: 1.6mm !important;
-      width: calc(100% - 8mm) !important;
-      height: 16.5mm !important;
-      margin: 0 !important;
-      padding: 0 1mm !important;
-    }
-    .tkb-deco-l { width: 48mm !important; }
-    .tkb-deco-r { width: 49mm !important; }
-    .tkb-deco-bar svg.tkb-corner-left {
-      width: 45.0mm !important;
-      height: 16.5mm !important;
-    }
-    .tkb-deco-bar svg.tkb-corner-right {
-      width: 45.9mm !important;
-      height: 16.5mm !important;
-    }
-    .tkb-deco-bar svg.tkb-mid-acc {
-      max-width: 92mm !important;
-      height: 6.6mm !important;
-    }
-  }
-</style>
-
-<script id="tkb-deco-mount">
   (function () {
     var LEFT_SVG = '<svg class="tkb-corner-svg tkb-corner-left" viewBox="0 0 240 88" width="240" height="88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="118" cy="80" rx="108" ry="6.5" fill="#FDE68A" opacity="0.85"/><path d="M22 14 L24.5 20 L30.5 22.5 L24.5 25 L22 31 L19.5 25 L13.5 22.5 L19.5 20 Z" fill="#F59E0B"/><circle cx="44" cy="11" r="3" fill="#0DB14B"/><circle cx="170" cy="15" r="2.8" fill="#0066B3"/><path d="M206 16 L208 21.5 L213.5 23.5 L208 25.5 L206 31 L204 25.5 L198.5 23.5 L204 21.5 Z" fill="#F36F21"/><g transform="rotate(-14 38 56)"><rect x="26" y="25" width="22" height="54" rx="4" fill="#EF4444" stroke="#7F1D1D" stroke-width="2.1"/><rect x="30" y="33" width="14" height="6" rx="1.5" fill="#FECACA"/><rect x="30" y="61" width="14" height="6" rx="1.5" fill="#FECACA"/></g><rect x="50" y="62" width="114" height="17" rx="4.5" fill="#0066B3" stroke="#0C4A6E" stroke-width="2.2"/><rect x="60" y="66.2" width="96" height="8.5" rx="2.5" fill="#FFFFFF"/><line x1="65" y1="70.5" x2="148" y2="70.5" stroke="#BAE6FD" stroke-width="1.3"/><path d="M138 66.2 L147 66.2 L147 84 L142.5 79.5 L138 84 Z" fill="#EF4444" stroke="#7F1D1D" stroke-width="1.3" stroke-linejoin="round"/><rect x="58" y="45" width="102" height="17" rx="4.5" fill="#F36F21" stroke="#7C2D12" stroke-width="2.2"/><rect x="67" y="49.5" width="84" height="8" rx="2.2" fill="#FFEDD5"/><line x1="72" y1="53.5" x2="143" y2="53.5" stroke="#FDBA74" stroke-width="1.2"/><rect x="66" y="29" width="86" height="16" rx="4.2" fill="#0DB14B" stroke="#14532D" stroke-width="2.2"/><rect x="75" y="33.2" width="68" height="7.5" rx="2" fill="#DCFCE7"/><circle cx="109" cy="18.5" r="11.5" fill="#EF4444" stroke="#7F1D1D" stroke-width="2"/><ellipse cx="104.5" cy="14.5" rx="2.6" ry="4.5" fill="#FCA5A5" opacity="0.75" transform="rotate(-22 104.5 14.5)"/><path d="M109 7.5 Q111 2 115 4" stroke="#78350F" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M110 8 Q118 2 123 8 Q115 12.5 110 8 Z" fill="#22C55E" stroke="#14532D" stroke-width="1.3"/><g transform="rotate(22 186 52)"><rect x="179" y="28" width="13" height="39" rx="2" fill="#FBBF24" stroke="#92400E" stroke-width="2"/><line x1="183.5" y1="32" x2="183.5" y2="66" stroke="#D97706" stroke-width="1.1"/><line x1="187.5" y1="32" x2="187.5" y2="66" stroke="#D97706" stroke-width="1.1"/><rect x="179" y="22" width="13" height="6.5" rx="2" fill="#F472B6" stroke="#9D174D" stroke-width="1.8"/><rect x="179" y="27.5" width="13" height="4.5" fill="#E2E8F0" stroke="#475569" stroke-width="1.3"/><polygon points="179,67 192,67 185.5,81" fill="#FDE68A" stroke="#92400E" stroke-width="2" stroke-linejoin="round"/><polygon points="183.2,75.5 187.8,75.5 185.5,81" fill="#1E293B"/></g></svg>';
     var RIGHT_SVG = '<svg class="tkb-corner-svg tkb-corner-right" viewBox="0 0 245 88" width="245" height="88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="122" cy="80" rx="112" ry="6.5" fill="#FDE68A" opacity="0.85"/><path d="M20 18 L22 23 L27 25 L22 27 L20 32 L18 27 L13 25 L18 23 Z" fill="#0066B3"/><circle cx="116" cy="14" r="2.8" fill="#0DB14B"/><path d="M224 12 L226.5 18 L232.5 20.5 L226.5 23 L224 29 L221.5 23 L215.5 20.5 L221.5 18 Z" fill="#F36F21"/><circle cx="204" cy="13" r="2.8" fill="#F59E0B"/><g transform="translate(30, 6)"><path d="M6 72 L6 8 L88 72 Z" fill="#38BDF8" fill-opacity="0.88" stroke="#0C4A6E" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 60 L20 34 L54 60 Z" fill="#FFF6C6" stroke="#0C4A6E" stroke-width="2" stroke-linejoin="round"/><line x1="12" y1="16" x2="12" y2="66" stroke="#E0F2FE" stroke-width="2" stroke-linecap="round" opacity="0.78"/><line x1="18" y1="72" x2="18" y2="67" stroke="#0C4A6E" stroke-width="1.5"/><line x1="28" y1="72" x2="28" y2="68.5" stroke="#0C4A6E" stroke-width="1.3"/><line x1="38" y1="72" x2="38" y2="66.5" stroke="#0C4A6E" stroke-width="1.5"/><line x1="48" y1="72" x2="48" y2="68.5" stroke="#0C4A6E" stroke-width="1.3"/><line x1="58" y1="72" x2="58" y2="66.5" stroke="#0C4A6E" stroke-width="1.5"/><line x1="68" y1="72" x2="68" y2="68.5" stroke="#0C4A6E" stroke-width="1.3"/><line x1="6" y1="22" x2="10.5" y2="22" stroke="#0C4A6E" stroke-width="1.4"/><line x1="6" y1="34" x2="12" y2="34" stroke="#0C4A6E" stroke-width="1.5"/><line x1="6" y1="46" x2="10.5" y2="46" stroke="#0C4A6E" stroke-width="1.4"/><line x1="6" y1="58" x2="12" y2="58" stroke="#0C4A6E" stroke-width="1.5"/></g><path d="M132 81 A38 14 0 0 1 196 81" fill="none" stroke="#F36F21" stroke-width="1.7" stroke-dasharray="4 3" stroke-linecap="round"/><g transform="translate(132, 4)"><rect x="27" y="2" width="8" height="10" rx="3" fill="#F36F21" stroke="#7C2D12" stroke-width="1.8"/><path d="M14 48 Q31 54 48 48" fill="none" stroke="#475569" stroke-width="3.2" stroke-linecap="round"/><circle cx="31" cy="51" r="2.8" fill="#FBBF24" stroke="#78350F" stroke-width="1.2"/><polygon points="27,18 33,20 11,64 6,62" fill="#CBD5E1" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round"/><polygon points="6,62 11,64 3,76" fill="#475569" stroke="#1E293B" stroke-width="1.5" stroke-linejoin="round"/><polygon points="29,20 35,18 56,57 50,59" fill="#CBD5E1" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round"/><rect x="47" y="51" width="12" height="9" rx="2" transform="rotate(-24 53 55)" fill="#0066B3" stroke="#0C4A6E" stroke-width="1.6"/><g transform="rotate(-26 57 65)"><rect x="53.5" y="54" width="7.5" height="13" rx="1" fill="#FBBF24" stroke="#92400E" stroke-width="1.6"/><polygon points="53.5,67 61,67 57.25,75" fill="#FDE68A" stroke="#92400E" stroke-width="1.5" stroke-linejoin="round"/><polygon points="55.8,72 58.7,72 57.25,75" fill="#1E293B"/></g><circle cx="31" cy="18" r="8.2" fill="#F36F21" stroke="#7C2D12" stroke-width="2"/><circle cx="31" cy="18" r="3.4" fill="#FFFFFF" stroke="#7C2D12" stroke-width="1.4"/></g><rect x="206" y="40" width="12" height="39" rx="2.5" fill="#0DB14B" stroke="#14532D" stroke-width="1.8"/><rect x="209" y="46" width="6" height="22" rx="1" fill="#DCFCE7" opacity="0.85"/><rect x="220" y="31" width="13" height="48" rx="2.5" fill="#F36F21" stroke="#7C2D12" stroke-width="1.8"/><rect x="223.5" y="39" width="6" height="28" rx="1" fill="#FFEDD5" opacity="0.85"/></svg>';
@@ -4089,6 +3888,273 @@ Sau đó bấm Commit changes → chờ 1–2 phút → quay lại trang web nh�
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountDeco);
     else mountDeco();
+    window.addEventListener('load', function () { setTimeout(mountDeco, 150); });
+  })();
+</script>
+  <style id="tkb-full-edge-print">
+  /* Ẩn chân trang & câu cổ vũ cũ */
+  html body .footer-note,
+  html body .quote-wrap,
+  html body .quote-pill,
+  html body .card-footer-deco {
+    display: none !important;
+  }
+
+  /* Thanh trang trí 2 góc dưới: Chồng sách (trái) & Ê ke + Compa (phải) */
+  html body .tkb-deco-bar {
+    display: table !important;
+    table-layout: fixed !important;
+    width: 100% !important;
+    height: 64px !important;
+    margin-top: 6px !important;
+    padding: 0 6px 2px 6px !important;
+    box-sizing: border-box !important;
+    background: transparent !important;
+    border: none !important;
+  }
+  html body .tkb-deco-l {
+    display: table-cell !important;
+    width: 195px !important;
+    vertical-align: bottom !important;
+    text-align: left !important;
+  }
+  html body .tkb-deco-m {
+    display: table-cell !important;
+    vertical-align: middle !important;
+    text-align: center !important;
+    padding: 0 8px !important;
+  }
+  html body .tkb-deco-r {
+    display: table-cell !important;
+    width: 200px !important;
+    vertical-align: bottom !important;
+    text-align: right !important;
+  }
+  html body .tkb-deco-bar svg.tkb-corner-left {
+    display: inline-block !important;
+    width: 175px !important;
+    height: 64px !important;
+    vertical-align: bottom !important;
+  }
+  html body .tkb-deco-bar svg.tkb-corner-right {
+    display: inline-block !important;
+    width: 178px !important;
+    height: 64px !important;
+    vertical-align: bottom !important;
+  }
+  html body .tkb-deco-bar svg.tkb-mid-acc {
+    display: inline-block !important;
+    width: 100% !important;
+    max-width: 320px !important;
+    height: 22px !important;
+  }
+
+  /* ÉP KÉO ĐẦY SÁT MÉP DƯỚI KHI IN / LƯU PDF (ghi đè mọi theme-cap1/2/3/canva) */
+  @page {
+    size: 297mm 210mm;
+    margin: 0mm !important;
+  }
+  @media print {
+    * { box-sizing: border-box !important; }
+    html, body {
+      display: block !important;
+      width: 297mm !important;
+      height: 209.5mm !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      background: #F79443 !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    html body .toolbar,
+    html body .print-tip,
+    html body .modal-backdrop,
+    html body .toast {
+      display: none !important;
+    }
+    html body .preview-stage,
+    html body .scale-box {
+      display: block !important;
+      width: 297mm !important;
+      height: 209.5mm !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    html body #canvasWrapper,
+    html body .canvas-wrapper,
+    html body .canvas-wrapper[class*="theme-"] {
+      display: block !important;
+      width: 297mm !important;
+      max-width: none !important;
+      height: 209.5mm !important;
+      padding: 2.5mm 3.5mm !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      transform: none !important;
+      zoom: 1 !important;
+      background: #F79443 !important;
+    }
+    html body #canvasWrapper .card,
+    html body .canvas-wrapper[class*="theme-"] .card {
+      display: block !important;
+      position: relative !important;
+      width: 100% !important;
+      height: 204.5mm !important;
+      padding: 2.5mm 3.5mm 1.5mm 3.5mm !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+      overflow: hidden !important;
+    }
+    html body #canvasWrapper .card .card-header {
+      height: 18.5mm !important;
+      margin: 0 0 1mm 0 !important;
+      padding: 0 2mm !important;
+    }
+    html body #canvasWrapper .card .logo-box img,
+    html body #canvasWrapper .card .logo-box svg {
+      height: 15.5mm !important;
+      width: auto !important;
+    }
+    html body #canvasWrapper .card .title-box h1 {
+      font-size: 23.5pt !important;
+      line-height: 1.12 !important;
+      margin: 0 !important;
+    }
+    html body #canvasWrapper .card .title-box .subtitle {
+      font-size: 10.5pt !important;
+      margin-top: 0.4mm !important;
+    }
+    html body #canvasWrapper .card .entity-badge .label,
+    html body #canvasWrapper .card .entity-badge .label-main {
+      font-size: 21.5pt !important;
+      line-height: 1.1 !important;
+    }
+    html body #canvasWrapper .card table.tkb-table,
+    html body .canvas-wrapper[class*="theme-"] .card table.tkb-table {
+      display: table !important;
+      width: 100% !important;
+      border-collapse: separate !important;
+      border-spacing: 1.8mm 1.2mm !important;
+      table-layout: fixed !important;
+      margin: 0 !important;
+    }
+    html body #canvasWrapper .card table.tkb-table thead th,
+    html body .canvas-wrapper[class*="theme-"] .card table.tkb-table th {
+      height: 13.4mm !important;
+      padding: 0.6mm !important;
+      font-size: 14pt !important;
+      line-height: 1.1 !important;
+    }
+    html body #canvasWrapper .card table.tkb-table th span.en {
+      font-size: 9.5pt !important;
+    }
+    html body #canvasWrapper .card table.tkb-table tbody tr td,
+    html body .canvas-wrapper[class*="theme-"] .card table.tkb-table tbody tr td {
+      height: 14.8mm !important;
+      padding: 0.5mm 1.2mm !important;
+      vertical-align: middle !important;
+    }
+    html body #canvasWrapper .card table.tkb-table tbody tr td.time-cell,
+    html body .canvas-wrapper[class*="theme-"] .card table.tkb-table tbody tr td.time-cell {
+      font-size: 13.2pt !important;
+      white-space: nowrap !important;
+    }
+    html body #canvasWrapper .card table.tkb-table tbody tr td.homeroom-row,
+    html body .canvas-wrapper[class*="theme-"] .card table.tkb-table tbody tr td.homeroom-row {
+      height: 9.8mm !important;
+      font-size: 14pt !important;
+    }
+    html body #canvasWrapper .card table.tkb-table .subject-name {
+      font-size: 11.4pt !important;
+      line-height: 1.12 !important;
+    }
+    html body #canvasWrapper .card table.tkb-table .sub-info {
+      font-size: 7.6pt !important;
+      line-height: 1.08 !important;
+      margin-top: 0.25mm !important;
+    }
+    /* Hỗ trợ nếu bảng dùng div.tkb-grid */
+    html body #canvasWrapper .card .tkb-grid {
+      height: 158mm !important;
+      grid-template-rows: 13.4mm 9.8mm repeat(8, 1fr) !important;
+      row-gap: 1.2mm !important;
+      column-gap: 1.8mm !important;
+    }
+    /* Ghim sát mép dưới nền kem */
+    html body #canvasWrapper .card .tkb-deco-bar {
+      display: table !important;
+      position: absolute !important;
+      left: 3.5mm !important;
+      right: 3.5mm !important;
+      bottom: 1.2mm !important;
+      width: calc(100% - 7mm) !important;
+      height: 16.5mm !important;
+      margin: 0 !important;
+      padding: 0 1mm !important;
+    }
+    html body #canvasWrapper .card .tkb-deco-l { width: 48mm !important; }
+    html body #canvasWrapper .card .tkb-deco-r { width: 49mm !important; }
+    html body #canvasWrapper .card .tkb-deco-bar svg.tkb-corner-left {
+      width: 45mm !important;
+      height: 16.5mm !important;
+    }
+    html body #canvasWrapper .card .tkb-deco-bar svg.tkb-corner-right {
+      width: 45.9mm !important;
+      height: 16.5mm !important;
+    }
+    html body #canvasWrapper .card .tkb-deco-bar svg.tkb-mid-acc {
+      max-width: 90mm !important;
+      height: 6.2mm !important;
+    }
+  }
+</style>
+
+<script id="tkb-deco-and-stretch">
+  (function () {
+    var LEFT_SVG = '<svg class="tkb-corner-svg tkb-corner-left" viewBox="0 0 240 88" width="240" height="88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="118" cy="80" rx="108" ry="6.5" fill="#FDE68A" opacity="0.85"/><path d="M22 14 L24.5 20 L30.5 22.5 L24.5 25 L22 31 L19.5 25 L13.5 22.5 L19.5 20 Z" fill="#F59E0B"/><circle cx="44" cy="11" r="3" fill="#0DB14B"/><circle cx="170" cy="15" r="2.8" fill="#0066B3"/><path d="M206 16 L208 21.5 L213.5 23.5 L208 25.5 L206 31 L204 25.5 L198.5 23.5 L204 21.5 Z" fill="#F36F21"/><g transform="rotate(-14 38 56)"><rect x="26" y="25" width="22" height="54" rx="4" fill="#EF4444" stroke="#7F1D1D" stroke-width="2.1"/><rect x="30" y="33" width="14" height="6" rx="1.5" fill="#FECACA"/><rect x="30" y="61" width="14" height="6" rx="1.5" fill="#FECACA"/></g><rect x="50" y="62" width="114" height="17" rx="4.5" fill="#0066B3" stroke="#0C4A6E" stroke-width="2.2"/><rect x="60" y="66.2" width="96" height="8.5" rx="2.5" fill="#FFFFFF"/><line x1="65" y1="70.5" x2="148" y2="70.5" stroke="#BAE6FD" stroke-width="1.3"/><path d="M138 66.2 L147 66.2 L147 84 L142.5 79.5 L138 84 Z" fill="#EF4444" stroke="#7F1D1D" stroke-width="1.3" stroke-linejoin="round"/><rect x="58" y="45" width="102" height="17" rx="4.5" fill="#F36F21" stroke="#7C2D12" stroke-width="2.2"/><rect x="67" y="49.5" width="84" height="8" rx="2.2" fill="#FFEDD5"/><line x1="72" y1="53.5" x2="143" y2="53.5" stroke="#FDBA74" stroke-width="1.2"/><rect x="66" y="29" width="86" height="16" rx="4.2" fill="#0DB14B" stroke="#14532D" stroke-width="2.2"/><rect x="75" y="33.2" width="68" height="7.5" rx="2" fill="#DCFCE7"/><circle cx="109" cy="18.5" r="11.5" fill="#EF4444" stroke="#7F1D1D" stroke-width="2"/><ellipse cx="104.5" cy="14.5" rx="2.6" ry="4.5" fill="#FCA5A5" opacity="0.75" transform="rotate(-22 104.5 14.5)"/><path d="M109 7.5 Q111 2 115 4" stroke="#78350F" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M110 8 Q118 2 123 8 Q115 12.5 110 8 Z" fill="#22C55E" stroke="#14532D" stroke-width="1.3"/><g transform="rotate(22 186 52)"><rect x="179" y="28" width="13" height="39" rx="2" fill="#FBBF24" stroke="#92400E" stroke-width="2"/><line x1="183.5" y1="32" x2="183.5" y2="66" stroke="#D97706" stroke-width="1.1"/><line x1="187.5" y1="32" x2="187.5" y2="66" stroke="#D97706" stroke-width="1.1"/><rect x="179" y="22" width="13" height="6.5" rx="2" fill="#F472B6" stroke="#9D174D" stroke-width="1.8"/><rect x="179" y="27.5" width="13" height="4.5" fill="#E2E8F0" stroke="#475569" stroke-width="1.3"/><polygon points="179,67 192,67 185.5,81" fill="#FDE68A" stroke="#92400E" stroke-width="2" stroke-linejoin="round"/><polygon points="183.2,75.5 187.8,75.5 185.5,81" fill="#1E293B"/></g></svg>';
+    var RIGHT_SVG = '<svg class="tkb-corner-svg tkb-corner-right" viewBox="0 0 245 88" width="245" height="88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="122" cy="80" rx="112" ry="6.5" fill="#FDE68A" opacity="0.85"/><path d="M20 18 L22 23 L27 25 L22 27 L20 32 L18 27 L13 25 L18 23 Z" fill="#0066B3"/><circle cx="116" cy="14" r="2.8" fill="#0DB14B"/><path d="M224 12 L226.5 18 L232.5 20.5 L226.5 23 L224 29 L221.5 23 L215.5 20.5 L221.5 18 Z" fill="#F36F21"/><circle cx="204" cy="13" r="2.8" fill="#F59E0B"/><g transform="translate(30, 6)"><path d="M6 72 L6 8 L88 72 Z" fill="#38BDF8" fill-opacity="0.88" stroke="#0C4A6E" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 60 L20 34 L54 60 Z" fill="#FFF6C6" stroke="#0C4A6E" stroke-width="2" stroke-linejoin="round"/><line x1="12" y1="16" x2="12" y2="66" stroke="#E0F2FE" stroke-width="2" stroke-linecap="round" opacity="0.78"/><line x1="18" y1="72" x2="18" y2="67" stroke="#0C4A6E" stroke-width="1.5"/><line x1="28" y1="72" x2="28" y2="68.5" stroke="#0C4A6E" stroke-width="1.3"/><line x1="38" y1="72" x2="38" y2="66.5" stroke="#0C4A6E" stroke-width="1.5"/><line x1="48" y1="72" x2="48" y2="68.5" stroke="#0C4A6E" stroke-width="1.3"/><line x1="58" y1="72" x2="58" y2="66.5" stroke="#0C4A6E" stroke-width="1.5"/><line x1="68" y1="72" x2="68" y2="68.5" stroke="#0C4A6E" stroke-width="1.3"/><line x1="6" y1="22" x2="10.5" y2="22" stroke="#0C4A6E" stroke-width="1.4"/><line x1="6" y1="34" x2="12" y2="34" stroke="#0C4A6E" stroke-width="1.5"/><line x1="6" y1="46" x2="10.5" y2="46" stroke="#0C4A6E" stroke-width="1.4"/><line x1="6" y1="58" x2="12" y2="58" stroke="#0C4A6E" stroke-width="1.5"/></g><path d="M132 81 A38 14 0 0 1 196 81" fill="none" stroke="#F36F21" stroke-width="1.7" stroke-dasharray="4 3" stroke-linecap="round"/><g transform="translate(132, 4)"><rect x="27" y="2" width="8" height="10" rx="3" fill="#F36F21" stroke="#7C2D12" stroke-width="1.8"/><path d="M14 48 Q31 54 48 48" fill="none" stroke="#475569" stroke-width="3.2" stroke-linecap="round"/><circle cx="31" cy="51" r="2.8" fill="#FBBF24" stroke="#78350F" stroke-width="1.2"/><polygon points="27,18 33,20 11,64 6,62" fill="#CBD5E1" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round"/><polygon points="6,62 11,64 3,76" fill="#475569" stroke="#1E293B" stroke-width="1.5" stroke-linejoin="round"/><polygon points="29,20 35,18 56,57 50,59" fill="#CBD5E1" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round"/><rect x="47" y="51" width="12" height="9" rx="2" transform="rotate(-24 53 55)" fill="#0066B3" stroke="#0C4A6E" stroke-width="1.6"/><g transform="rotate(-26 57 65)"><rect x="53.5" y="54" width="7.5" height="13" rx="1" fill="#FBBF24" stroke="#92400E" stroke-width="1.6"/><polygon points="53.5,67 61,67 57.25,75" fill="#FDE68A" stroke="#92400E" stroke-width="1.5" stroke-linejoin="round"/><polygon points="55.8,72 58.7,72 57.25,75" fill="#1E293B"/></g><circle cx="31" cy="18" r="8.2" fill="#F36F21" stroke="#7C2D12" stroke-width="2"/><circle cx="31" cy="18" r="3.4" fill="#FFFFFF" stroke="#7C2D12" stroke-width="1.4"/></g><rect x="206" y="40" width="12" height="39" rx="2.5" fill="#0DB14B" stroke="#14532D" stroke-width="1.8"/><rect x="209" y="46" width="6" height="22" rx="1" fill="#DCFCE7" opacity="0.85"/><rect x="220" y="31" width="13" height="48" rx="2.5" fill="#F36F21" stroke="#7C2D12" stroke-width="1.8"/><rect x="223.5" y="39" width="6" height="28" rx="1" fill="#FFEDD5" opacity="0.85"/></svg>';
+    var MID_SVG = '<svg class="tkb-mid-acc" viewBox="0 0 360 28" width="360" height="28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><line x1="12" y1="14" x2="128" y2="14" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/><circle cx="144" cy="14" r="3" fill="#0066B3"/><polygon points="164,6 166.4,11.6 172,14 166.4,16.4 164,22 161.6,16.4 156,14 161.6,11.6" fill="#F36F21"/><circle cx="180" cy="14" r="3.6" fill="#0DB14B"/><polygon points="196,6 198.4,11.6 204,14 198.4,16.4 196,22 193.6,16.4 188,14 193.6,11.6" fill="#F36F21"/><circle cx="216" cy="14" r="3" fill="#0066B3"/><line x1="232" y1="14" x2="348" y2="14" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/></svg>';
+
+    function mountDeco() {
+      if (document.getElementById('tkbDecoBar')) return;
+      var card = document.querySelector('.card') || (document.querySelector('table') && document.querySelector('table').parentElement);
+      if (!card) return;
+      var bar = document.createElement('div');
+      bar.id = 'tkbDecoBar';
+      bar.className = 'tkb-deco-bar';
+      bar.innerHTML =
+        '<div class="tkb-deco-l">' + LEFT_SVG + '</div>' +
+        '<div class="tkb-deco-m">' + MID_SVG + '</div>' +
+        '<div class="tkb-deco-r">' + RIGHT_SVG + '</div>';
+      card.appendChild(bar);
+    }
+
+    function forceResetScaleForPrint() {
+      var wrap = document.getElementById('canvasWrapper') || document.querySelector('.canvas-wrapper');
+      if (wrap) {
+        wrap.style.setProperty('transform', 'none', 'important');
+        wrap.style.setProperty('zoom', '1', 'important');
+      }
+      var tbl = document.querySelector('table.tkb-table');
+      if (tbl) {
+        tbl.querySelectorAll('tbody td').forEach(function (td) {
+          if (!td.classList.contains('homeroom-row')) td.style.removeProperty('height');
+        });
+      }
+    }
+
+    function init() {
+      mountDeco();
+      window.addEventListener('beforeprint', function () {
+        mountDeco();
+        forceResetScaleForPrint();
+      });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
     window.addEventListener('load', function () { setTimeout(mountDeco, 150); });
   })();
 </script>
