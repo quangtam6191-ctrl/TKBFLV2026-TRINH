@@ -413,7 +413,7 @@
     .fit-txt { display: inline-block; line-height: 1.08; }
 
     /* ============================================================
-       TRANG TRÍ 2 GÓC DƯỚI + CÂU CỔ ĐỘNG NGẪU NHIÊN
+       TRANG TRÍ 2 GÓC DƯỚI (CHỒNG SÁCH + Ê KE & COMPA)
        ============================================================ */
     .card-footer-deco {
       flex: 0 0 auto;
@@ -532,7 +532,9 @@
     }
 
     @media print {
+      * { box-sizing: border-box !important; }
       html, body {
+        display: block !important;
         width: 297mm !important;
         height: 209.6mm !important;
         margin: 0 !important;
@@ -543,7 +545,7 @@
         print-color-adjust: exact !important;
       }
       .toolbar, .print-tip, .modal-backdrop, .toast { display: none !important; }
-      .preview-stage {
+      .preview-stage, .scale-box {
         width: 297mm !important;
         height: 209.6mm !important;
         padding: 0 !important;
@@ -551,22 +553,61 @@
         display: block !important;
         overflow: hidden !important;
       }
-      .scale-box {
-        width: 297mm !important;
-        height: 209.6mm !important;
-        margin: 0 !important;
-      }
       .canvas-wrapper {
         width: 297mm !important;
         height: 209.6mm !important;
+        padding: 2mm 3mm !important;
         border-radius: 0 !important;
         box-shadow: none !important;
         transform: none !important;
         margin: 0 !important;
+        display: block !important;
+        overflow: hidden !important;
         page-break-after: avoid !important;
         break-after: avoid !important;
       }
-      .card { box-shadow: none !important; }
+      .card {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        height: 205.6mm !important;
+        border: 0.8mm solid #FFFDF4 !important;
+        padding: 2mm 3.5mm 1mm 3.5mm !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+      }
+      .card-header {
+        flex: 0 0 19mm !important;
+        height: 19mm !important;
+        padding: 0 1mm 0.8mm 1mm !important;
+      }
+      .logo-box svg.fpt-logo-svg {
+        height: 15.8mm !important;
+        width: auto !important;
+      }
+      .tkb-grid {
+        flex: 1 1 auto !important;
+        height: 165.4mm !important;
+        min-height: 165.4mm !important;
+        grid-template-rows: 13.5mm 9.5mm repeat(8, minmax(0, 1fr)) !important;
+        row-gap: 1.1mm !important;
+        column-gap: 1.8mm !important;
+      }
+      .card-footer-deco {
+        flex: 0 0 15.4mm !important;
+        height: 15.4mm !important;
+        margin-top: 0.8mm !important;
+        padding: 0 1mm !important;
+      }
+      .deco-svg-left,
+      .deco-svg-right {
+        height: 15.4mm !important;
+        width: auto !important;
+      }
+      .deco-svg-mid {
+        height: 6mm !important;
+        max-width: 90mm !important;
+      }
     }
   </style>
 </head>
