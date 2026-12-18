@@ -947,11 +947,19 @@
       return '';
     }
 
+    function normalizeApplyDate(raw) {
+      return String(raw || '')
+        .normalize('NFC')
+        .replace(/\s*(?:đến(?:\s*ngày)?|[-–])\s*/gi, ' đến ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     function extractDateFromRows(rows) {
       for (let i = 0; i < Math.min(rows.length, 4); i++) {
-        const line = rows[i].join(' ');
+        const line = rows[i].join(' ').normalize('NFC');
         const mRange = line.match(/(\d{1,2}\/\d{1,2}\/\d{4}\s*(?:đến(?:\s*ngày)?|-|–)\s*\d{1,2}\/\d{1,2}\/\d{4})/i);
-        if (mRange) return mRange[1].replace(/\s*[-–]\s*/, ' đến ');
+        if (mRange) return normalizeApplyDate(mRange[1]);
         const mSingle = line.match(/(\d{1,2}\/\d{1,2}\/\d{4})/);
         if (mSingle) {
           return mSingle[1] === '21/12/2026' ? DEFAULT_APPLY_DATE : mSingle[1];
@@ -1298,7 +1306,7 @@
         el.levelPill.textContent = meta.pill;
         el.entityTitleMain.textContent = formatCleanClassTitle(selected);
       }
-      el.subTitle.textContent = `(Áp dụng từ ngày ${STATE.applyDate || DEFAULT_APPLY_DATE})`;
+      el.subTitle.textContent = `(Áp dụng từ ngày ${normalizeApplyDate(STATE.applyDate || DEFAULT_APPLY_DATE)})`;
 
       const filtered = STATE.records.filter(r => mode === 'class' ? r.c === selected : r.t === selected);
       const slots = SLOTS_MAP[getActiveScheduleKey(filtered)] || SLOTS_MAP.th;
