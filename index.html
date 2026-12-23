@@ -355,7 +355,7 @@
     }
 
     .tkb-hr {
-      grid-column: 2 / 7;
+      grid-column: 2 / -1;
       flex-direction: row;
       gap: 8px;
       background: #FFFFFF;
@@ -376,6 +376,32 @@
       background: #FFFFFF;
       border: 1.7px solid #1E293B;
       padding: 3px 5px;
+    }
+    .tkb-cell.is-event {
+      background: #FFFFFF;
+      border: 2px solid #7C3AED;
+      padding: 8px 10px;
+    }
+    .tkb-cell.is-event .subject-name {
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+    }
+    .tkb-cell.is-rest {
+      background: #F1F5F9;
+      border: 1.7px solid #94A3B8;
+      padding: 4px 6px;
+    }
+    .tkb-cell.is-rest .subject-name {
+      font-weight: 600;
+      color: #334155;
+      line-height: 1.2;
+    }
+    .tkb-cell.is-merged:not(.is-event):not(.is-rest) {
+      background: #FFFFFF;
+      border: 1.8px solid #1E293B;
+      padding: 6px 8px;
     }
 
     .cell-stack {
@@ -589,7 +615,7 @@
         flex: 1 1 auto !important;
         height: 154.5mm !important;
         min-height: 154.5mm !important;
-        grid-template-rows: 13.2mm 9.3mm repeat(8, minmax(0, 1fr)) !important;
+        grid-template-rows: 13.2mm 9.3mm repeat(8, minmax(0, 1fr));
         row-gap: 1.05mm !important;
         column-gap: 1.8mm !important;
       }
@@ -632,6 +658,16 @@
     <label class="checkbox-wrap" id="toggleTeacherWrap">
       <input type="checkbox" id="showTeacher" checked />
       <span>Hiện tên GV</span>
+    </label>
+
+    <label class="checkbox-wrap" title="Tự động gộp các ô nghỉ/lễ/sự kiện liền kề thành 1 khối lớn">
+      <input type="checkbox" id="mergeEvents" checked />
+      <span>Gộp ô nghỉ/lễ</span>
+    </label>
+
+    <label class="checkbox-wrap" title="Tự động gộp các tiết liền nhau trùng cả môn lẫn giáo viên">
+      <input type="checkbox" id="mergeSame" />
+      <span>Gộp tiết liền</span>
     </label>
 
     <button type="button" class="btn btn-zoom" id="btnZoomToggle">Cuộn 100%</button>
@@ -736,23 +772,30 @@
         { s: 'C', p: 4, label: '15:45 - 16:30' }
       ]
     };
+    const EXTRA_SLOT_5 = {
+      th: { S: { s: 'S', p: 5, label: '10:50 - 11:25' }, C: { s: 'C', p: 5, label: '16:05 - 16:40' } },
+      thcs: { S: { s: 'S', p: 5, label: '11:30 - 12:15' }, C: { s: 'C', p: 5, label: '16:35 - 17:20' } }
+    };
 
     const LS_KEYS = {
       sheetUrl: 'fpt_tkb_sheet_url_v2',
       cachedCsv: 'fpt_tkb_cached_csv_final',
       cachedAt: 'fpt_tkb_cached_at_final',
       showTeacher: 'fpt_tkb_show_teacher_v2',
-      schedule: 'fpt_tkb_schedule_v3'
+      schedule: 'fpt_tkb_schedule_v3',
+      mergeEvents: 'fpt_tkb_merge_events_v1',
+      mergeSame: 'fpt_tkb_merge_same_v1'
     };
 
     const DAYS = [2, 3, 4, 5, 6];
-    const DAY_LABELS = [
-      { vi: 'Thứ Hai', en: 'Monday' },
-      { vi: 'Thứ Ba', en: 'Tuesday' },
-      { vi: 'Thứ Tư', en: 'Wednesday' },
-      { vi: 'Thứ Năm', en: 'Thursday' },
-      { vi: 'Thứ Sáu', en: 'Friday' }
-    ];
+    const DAY_LABEL_MAP = {
+      2: { vi: 'Thứ Hai', en: 'Monday' },
+      3: { vi: 'Thứ Ba', en: 'Tuesday' },
+      4: { vi: 'Thứ Tư', en: 'Wednesday' },
+      5: { vi: 'Thứ Năm', en: 'Thursday' },
+      6: { vi: 'Thứ Sáu', en: 'Friday' },
+      7: { vi: 'Thứ Bảy', en: 'Saturday' }
+    };
 
     const FALLBACK_CSV = `Thứ,Buổi,Tiết,1A1,1A2,1A3,2A1,2A2,2A3,3A1,3A2,6A1,6A2,7A1,7A2,7A3,8A1,8A2,10A1_ELE,10A1_PRE,10A1_TN,10A2_XH,11A1,11A1_TN,11A1_XH
 2,S,1,Hoạt động trải nghiệm-Nguyễn T. Ánh Hồng,Hoạt động trải nghiệm-Lê Hải Yến,Hoạt động trải nghiệm-Văn Thị Bích Trâm,Hoạt động trải nghiệm-Hoàng S. Hương Lý,Hoạt động trải nghiệm-Nguyễn Huỳnh Hương G,Hoạt động trải nghiệm-Mai T. Mỹ Lệ,Hoạt động trải nghiệm-Hồ Xuân Ni,Hoạt động trải nghiệm-Hoàng Thị Vân,HĐTN-HN-Nguyễn Thị Hoàn,HĐTN-HN-Nguyễn Anh Thoa,HĐTN-HN-Nguyễn A. Thu Uyên,HĐTN-HN-Nguyễn Trà Mi,HĐTN-HN-Bùi Thanh Tâm,HĐTN-HN-Nguyễn Đ. Lộc Anh,HĐTN-HN-Dương T. Thu Nhung,,,HĐTN-HN-Trần T.Thanh Nhi,HĐTN-HN-Phạm T. Thanh Tâm,HĐTN-HN-Nguyễn Thị Trâm,,
@@ -815,6 +858,8 @@
       entitySelect: document.getElementById('entitySelect'),
       scheduleSelect: document.getElementById('scheduleSelect'),
       showTeacher: document.getElementById('showTeacher'),
+      mergeEvents: document.getElementById('mergeEvents'),
+      mergeSame: document.getElementById('mergeSame'),
       toggleTeacherWrap: document.getElementById('toggleTeacherWrap'),
       btnZoomToggle: document.getElementById('btnZoomToggle'),
       btnOpenSheet: document.getElementById('btnOpenSheet'),
@@ -919,9 +964,25 @@
       return rows;
     }
 
+    const EVENT_CELL_RE = /^(?:\(\s*)?(?:nghỉ(?:\s+(?:lễ|tết|bù|học|hè|đông|xuân|phép|tạm))?(?:\s+.*)?|lễ\s+(?:khai\s*giảng|bế\s*giảng|tổng\s*kết|kỷ\s*niệm|tri\s*ân|trao\s*thưởng|chào\s*cờ|quốc\s*khánh|giỗ\s*tổ|.*)|khai\s*giảng(?:\s+.*)?|bế\s*giảng(?:\s+.*)?|tổng\s*kết(?:\s+.*)?|hội\s*nghị(?:\s+.*)?|hội\s*thao(?:\s+.*)?|hội\s*diễn(?:\s+.*)?|kiểm\s*tra(?:\s+.*)?|thi\s+(?:giữa|cuối|học\s*kỳ|học\s*kì|thử|tốt\s*nghiệp|hk\s*\d)(?:\s+.*)?|họp\s+(?:phụ\s*huynh|hội\s*đồng|chuyên\s*môn|tổ|gv|lớp)(?:\s+.*)?|chào\s*cờ(?:\s+.*)?|tập\s*trung(?:\s+.*)?|dã\s*ngoại(?:\s+.*)?|tham\s*quan(?:\s+.*)?|tự\s*học(?:\s+.*)?|ngày\s*lễ(?:\s+.*)?|sự\s*kiện(?:\s+.*)?)(?:\s*\))?$/i;
+    const REST_ONLY_RE = /^(?:\(\s*)?nghỉ(?:\s*\))?$/i;
+
+    function normalizeMergeText(str) {
+      return String(str || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+    }
+    function isEventText(str) {
+      const s = normalizeMergeText(str);
+      return !!s && EVENT_CELL_RE.test(s);
+    }
+    function isRestOnlyText(str) {
+      const s = normalizeMergeText(str);
+      return !!s && REST_ONLY_RE.test(s);
+    }
+
     function splitSubTeacher(val) {
-      const s = String(val || '').replace(/\s+/g, ' ').trim();
+      const s = normalizeMergeText(val);
       if (!s) return null;
+      if (isEventText(s)) return { sub: s, t: '' };
       const idx = s.lastIndexOf('-');
       if (idx > 0 && idx < s.length - 1) {
         return { sub: s.slice(0, idx).trim(), t: s.slice(idx + 1).trim() };
@@ -999,7 +1060,7 @@
             if (!s && p >= 5) { s = 'C'; p -= 4; } else if (!s) { s = 'S'; }
             const sub = String(row[iSub] || '').trim();
             const t = iT >= 0 ? String(row[iT] || '').trim() : '';
-            if (!c || !d || d > 6 || !p || p < 1 || p > 4 || !sub) continue;
+            if (!c || !d || d > 7 || !p || p < 1 || p > 5 || !sub) continue;
             classSet.add(c); if (t) teacherSet.add(t);
             records.push({ d, s, p, c, sub, t });
           }
@@ -1025,7 +1086,7 @@
             if (rawD) { const nd = normalizeDay(rawD); if (nd) curD = nd; }
             if (rawS) { const ns = normalizeSession(rawS); if (ns) curS = ns; }
             const p = parseInt(rawP, 10);
-            if (!curD || curD < 2 || curD > 6 || !curS || isNaN(p) || p < 1 || p > 4) continue;
+            if (!curD || curD < 2 || curD > 7 || !curS || isNaN(p) || p < 1 || p > 5) continue;
             for (const col of classCols) {
               const val = row[col.idx];
               if (!val || !String(val).trim()) continue;
@@ -1079,6 +1140,7 @@
       const prevEntity = el.entitySelect.value;
       STATE = { ...parsed, source, sourceTime: timeStr || '' };
       if (source === 'live') setStatus('live', `Live Sheet${timeStr ? ' • ' + timeStr : ''}`);
+      else if (source === 'local') setStatus('fallback', `Bản nháp từ Xếp TKB`);
       else if (source === 'cache') setStatus('fallback', `Bản lưu tạm`);
       else setStatus('fallback', `Dữ liệu mẫu`);
       populateEntities(prevEntity);
@@ -1236,11 +1298,20 @@
       });
       if (minT < 99) timeEls.forEach(t => { (t.querySelector('.fit-txt') || t).style.fontSize = minT.toFixed(2) + 'px'; });
 
+      Array.from(el.tkbGrid.querySelectorAll('.tkb-hdr')).forEach(hd => {
+        const vi = hd.querySelector('.hdr-vi');
+        const en = hd.querySelector('.hdr-en');
+        if (vi) fitSingleLine(vi, Math.max(50, hd.clientWidth - 10), 28, 13.5, 20.5);
+        if (en) fitSingleLine(en, Math.max(40, hd.clientWidth - 10), 18, 9.5, 13);
+      });
+
       const hasGV = el.viewMode.value === 'teacher' || el.showTeacher.checked;
       const isTeacher = el.viewMode.value === 'teacher';
       const cells = Array.from(el.tkbGrid.querySelectorAll('.tkb-cell:not(.is-empty)'));
-      const singleCells = cells.filter(c => c.querySelectorAll('.cell-item').length === 1);
-      const multiCells = cells.filter(c => c.querySelectorAll('.cell-item').length > 1);
+      const eventCells = cells.filter(c => c.classList.contains('is-event') || c.classList.contains('is-rest'));
+      const mergedSubCells = cells.filter(c => c.classList.contains('is-merged') && !c.classList.contains('is-event') && !c.classList.contains('is-rest'));
+      const singleCells = cells.filter(c => !c.classList.contains('is-event') && !c.classList.contains('is-rest') && !c.classList.contains('is-merged') && c.querySelectorAll('.cell-item').length === 1);
+      const multiCells = cells.filter(c => !c.classList.contains('is-event') && !c.classList.contains('is-rest') && !c.classList.contains('is-merged') && c.querySelectorAll('.cell-item').length > 1);
 
       // Bước 1: Đo từng ô đơn để tìm cỡ chữ lớn nhất mà TẤT CẢ tên môn đều vừa đẹp
       let uniformFs = hasGV ? 15.5 : 18.0;
@@ -1269,6 +1340,19 @@
 
       // Ô ghép 2 môn (nếu có): tự thu vừa gọn, không bao giờ lớn hơn cỡ chữ đồng bộ
       multiCells.forEach(c => fitCell(c, hasGV, uniformFs));
+
+      mergedSubCells.forEach(c => {
+        const area = Number(c.dataset.area || 1);
+        const cap = area >= 4 ? 22 : (area >= 2 ? Math.max(uniformFs + 1.5, 17.5) : uniformFs);
+        fitCell(c, hasGV, cap);
+      });
+
+      eventCells.forEach(c => {
+        const area = Number(c.dataset.area || 1);
+        const isRest = c.classList.contains('is-rest');
+        const maxEvFs = isRest ? (area >= 4 ? 19 : 15.5) : (area >= 6 ? 30 : (area >= 2 ? 23 : 17.5));
+        fitCell(c, false, maxEvFs);
+      });
     }
     /* ============================================================
        HIỂN THỊ BẢNG
@@ -1289,11 +1373,72 @@
       renderTable();
     }
 
+    function getSlotsForRecords(filtered) {
+      const key = getActiveScheduleKey(filtered);
+      const base = (SLOTS_MAP[key] || SLOTS_MAP.th).slice();
+      if (filtered.some(r => r.s === 'S' && r.p === 5)) {
+        const idx = base.findIndex(x => x.s === 'S' && x.p === 4);
+        if (idx >= 0) base.splice(idx + 1, 0, EXTRA_SLOT_5[key].S);
+      }
+      if (filtered.some(r => r.s === 'C' && r.p === 5)) {
+        base.push(EXTRA_SLOT_5[key].C);
+      }
+      return base;
+    }
+
+    function computeMergedBlocks(matrix, R, C) {
+      const visited = Array.from({ length: R }, () => Array(C).fill(false));
+      const blocks = [];
+      for (let r = 0; r < R; r++) {
+        for (let c = 0; c < C; c++) {
+          if (visited[r][c]) continue;
+          const cell = matrix[r][c];
+          if (!cell || !cell.mergeable || !cell.key) {
+            visited[r][c] = true;
+            blocks.push({ r, c, rs: 1, cs: 1, cell });
+            continue;
+          }
+          const k = cell.key;
+          let wA = 1;
+          while (c + wA < C && !visited[r][c + wA] && matrix[r][c + wA] && matrix[r][c + wA].mergeable && matrix[r][c + wA].key === k) wA++;
+          let hA = 1;
+          while (r + hA < R) {
+            let ok = true;
+            for (let cc = c; cc < c + wA; cc++) {
+              if (visited[r + hA][cc] || !matrix[r + hA][cc] || !matrix[r + hA][cc].mergeable || matrix[r + hA][cc].key !== k) { ok = false; break; }
+            }
+            if (!ok) break;
+            hA++;
+          }
+          let hB = 1;
+          while (r + hB < R && !visited[r + hB][c] && matrix[r + hB][c] && matrix[r + hB][c].mergeable && matrix[r + hB][c].key === k) hB++;
+          let wB = 1;
+          while (c + wB < C) {
+            let ok = true;
+            for (let rr = r; rr < r + hB; rr++) {
+              if (visited[rr][c + wB] || !matrix[rr][c + wB] || !matrix[rr][c + wB].mergeable || matrix[rr][c + wB].key !== k) { ok = false; break; }
+            }
+            if (!ok) break;
+            wB++;
+          }
+          let rs = hA, cs = wA;
+          if ((hB * wB > hA * wA) || (hB * wB === hA * wA && hB > hA)) { rs = hB; cs = wB; }
+          for (let rr = r; rr < r + rs; rr++) {
+            for (let cc = c; cc < c + cs; cc++) visited[rr][cc] = true;
+          }
+          blocks.push({ r, c, rs, cs, cell });
+        }
+      }
+      return blocks;
+    }
+
     function renderTable() {
       const mode = el.viewMode.value;
       const selected = el.entitySelect.value;
       const showTeacher = el.showTeacher.checked;
       const isTeacher = mode === 'teacher';
+      const mergeEventsOn = el.mergeEvents ? el.mergeEvents.checked : true;
+      const mergeSameOn = el.mergeSame ? el.mergeSame.checked : false;
 
       el.entityBadge.classList.toggle('teacher-mode', isTeacher);
       if (isTeacher) {
@@ -1309,38 +1454,76 @@
       el.subTitle.textContent = `(Áp dụng từ ngày ${normalizeApplyDate(STATE.applyDate || DEFAULT_APPLY_DATE)})`;
 
       const filtered = STATE.records.filter(r => mode === 'class' ? r.c === selected : r.t === selected);
-      const slots = SLOTS_MAP[getActiveScheduleKey(filtered)] || SLOTS_MAP.th;
+      const hasSat = filtered.some(r => r.d === 7);
+      const activeDays = hasSat ? [2, 3, 4, 5, 6, 7] : [2, 3, 4, 5, 6];
+      const slots = getSlotsForRecords(filtered);
+      const lessonSlots = slots.filter(sl => !sl.homeroom);
 
-      let html = `<div class="tkb-hdr time-col"><span class="hdr-vi">Thời gian</span><span class="hdr-en">Time</span></div>`;
-      DAY_LABELS.forEach(dl => {
-        html += `<div class="tkb-hdr"><span class="hdr-vi">${dl.vi}</span><span class="hdr-en">${dl.en}</span></div>`;
+      el.tkbGrid.style.gridTemplateColumns = activeDays.length === 6
+        ? '14.5% repeat(6, minmax(0, 1fr))'
+        : '16.5% repeat(5, minmax(0, 1fr))';
+      el.tkbGrid.style.gridTemplateRows = `50px 35px repeat(${lessonSlots.length}, minmax(0, 1fr))`;
+
+      let html = `<div class="tkb-hdr time-col" style="grid-column:1;grid-row:1"><span class="hdr-vi">Thời gian</span><span class="hdr-en">Time</span></div>`;
+      activeDays.forEach((d, cIdx) => {
+        const dl = DAY_LABEL_MAP[d];
+        html += `<div class="tkb-hdr" style="grid-column:${cIdx + 2};grid-row:1"><span class="hdr-vi">${dl.vi}</span><span class="hdr-en">${dl.en}</span></div>`;
       });
 
-      slots.forEach(slot => {
-        if (slot.homeroom) {
-          html += `<div class="tkb-time"><span class="fit-txt">${escapeHtml(slot.label)}</span></div>`;
-          html += `<div class="tkb-hr">${HR_STAR_SVG}<span class="hr-text">Sinh hoạt đầu giờ</span></div>`;
+      const hrSlot = slots.find(sl => sl.homeroom);
+      if (hrSlot) {
+        html += `<div class="tkb-time" style="grid-column:1;grid-row:2"><span class="fit-txt">${escapeHtml(hrSlot.label)}</span></div>`;
+        html += `<div class="tkb-hr" style="grid-column:2 / -1;grid-row:2">${HR_STAR_SVG}<span class="hr-text">Sinh hoạt đầu giờ</span></div>`;
+      }
+
+      const matrix = lessonSlots.map((slot, rIdx) => {
+        html += `<div class="tkb-time" style="grid-column:1;grid-row:${rIdx + 3}"><span class="fit-txt">${escapeHtml(slot.label)}</span></div>`;
+        return activeDays.map(day => {
+          const matches = filtered.filter(r => r.d === day && r.s === slot.s && r.p === slot.p);
+          if (!matches.length) return { matches: [], mergeable: false, key: '', isEvt: false, isRest: false };
+          if (matches.length === 1) {
+            const m = matches[0];
+            const normSub = normalizeMergeText(m.sub);
+            const isEvt = isEventText(normSub) && (!m.t || isEventText(m.t));
+            const isRest = isEvt && isRestOnlyText(normSub);
+            const mergeable = (mergeEventsOn && isEvt) || (mergeSameOn && !isEvt);
+            const ownerKey = isTeacher ? (m.c || '') : (m.t || '');
+            const key = isEvt
+              ? `EVT:${normSub.toUpperCase()}`
+              : `SUB:${normSub.toUpperCase()}|${ownerKey.toUpperCase().trim()}`;
+            return { matches, mergeable, key, isEvt, isRest };
+          }
+          return { matches, mergeable: false, key: '', isEvt: false, isRest: false };
+        });
+      });
+
+      const blocks = computeMergedBlocks(matrix, lessonSlots.length, activeDays.length);
+      blocks.forEach(b => {
+        const gCol = `${b.c + 2} / span ${b.cs}`;
+        const gRow = `${b.r + 3} / span ${b.rs}`;
+        const area = b.rs * b.cs;
+        const { matches, isEvt, isRest } = b.cell;
+        if (!matches.length) {
+          html += `<div class="tkb-cell is-empty" style="grid-column:${gCol};grid-row:${gRow}"></div>`;
           return;
         }
-        html += `<div class="tkb-time"><span class="fit-txt">${escapeHtml(slot.label)}</span></div>`;
+        const extraCls = [
+          isEvt && !isRest ? 'is-event' : '',
+          isRest ? 'is-rest' : '',
+          area > 1 ? 'is-merged' : ''
+        ].filter(Boolean).join(' ');
 
-        DAYS.forEach(day => {
-          const matches = filtered.filter(r => r.d === day && r.s === slot.s && r.p === slot.p);
-          if (!matches.length) {
-            html += `<div class="tkb-cell is-empty"></div>`;
-          } else {
-            const inner = matches.map(m => {
-              const subHtml = `<div class="subject-name">${formatSubjectHtml(m.sub)}</div>`;
-              if (mode === 'class') {
-                return (showTeacher && m.t)
-                  ? `<div class="cell-item">${subHtml}<span class="sub-info">${escapeHtml(m.t)}</span></div>`
-                  : `<div class="cell-item">${subHtml}</div>`;
-              }
-              return `<div class="cell-item">${subHtml}<span class="sub-info class-tag">Lớp ${escapeHtml(m.c.split('_')[0])}</span></div>`;
-            }).join('');
-            html += `<div class="tkb-cell"><div class="cell-stack">${inner}</div></div>`;
+        const inner = matches.map(m => {
+          const subHtml = `<div class="subject-name">${formatSubjectHtml(m.sub)}</div>`;
+          if (isEvt) return `<div class="cell-item">${subHtml}</div>`;
+          if (mode === 'class') {
+            return (showTeacher && m.t)
+              ? `<div class="cell-item">${subHtml}<span class="sub-info">${escapeHtml(m.t)}</span></div>`
+              : `<div class="cell-item">${subHtml}</div>`;
           }
-        });
+          return `<div class="cell-item">${subHtml}<span class="sub-info class-tag">Lớp ${escapeHtml(m.c.split('_')[0])}</span></div>`;
+        }).join('');
+        html += `<div class="tkb-cell ${extraCls}" data-area="${area}" style="grid-column:${gCol};grid-row:${gRow}"><div class="cell-stack">${inner}</div></div>`;
       });
 
       el.tkbGrid.innerHTML = html;
@@ -1590,9 +1773,11 @@
       const classes = STATE.classes;
       const lines = [['Thứ', 'Buổi', 'Tiết', ...classes].join(',')];
       const esc = v => { const s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-      DAYS.forEach(d => {
+      const dlDays = STATE.records.some(r => r.d === 7) ? [2, 3, 4, 5, 6, 7] : DAYS;
+      const dlPeriods = STATE.records.some(r => r.p === 5) ? [1, 2, 3, 4, 5] : [1, 2, 3, 4];
+      dlDays.forEach(d => {
         ['S', 'C'].forEach(sess => {
-          [1, 2, 3, 4].forEach(p => {
+          dlPeriods.forEach(p => {
             const row = [d, sess, p];
             classes.forEach(c => {
               const ms = STATE.records.filter(r => r.d === d && r.s === sess && r.p === p && r.c === c);
@@ -1626,6 +1811,14 @@
     });
     el.showTeacher.addEventListener('change', () => {
       safeSetLS(LS_KEYS.showTeacher, el.showTeacher.checked ? '1' : '0');
+      renderTable();
+    });
+    el.mergeEvents.addEventListener('change', () => {
+      safeSetLS(LS_KEYS.mergeEvents, el.mergeEvents.checked ? '1' : '0');
+      renderTable();
+    });
+    el.mergeSame.addEventListener('change', () => {
+      safeSetLS(LS_KEYS.mergeSame, el.mergeSame.checked ? '1' : '0');
       renderTable();
     });
     el.btnZoomToggle.addEventListener('click', () => {
@@ -1696,17 +1889,33 @@
     (async function init() {
       const params = new URLSearchParams(window.location.search);
 
+      const isLocalPreview = params.get('src') === 'local';
       const fallbackParsed = parseAnyTKB(parseCSV(FALLBACK_CSV));
       const cachedCsv = safeGetLS(LS_KEYS.cachedCsv);
       if (cachedCsv) {
-        try { applyParsedData(parseAnyTKB(parseCSV(cachedCsv)), 'cache', safeGetLS(LS_KEYS.cachedAt) || ''); }
-        catch { applyParsedData(fallbackParsed, 'fallback'); }
+        try {
+          applyParsedData(
+            parseAnyTKB(parseCSV(cachedCsv)),
+            isLocalPreview ? 'local' : 'cache',
+            safeGetLS(LS_KEYS.cachedAt) || ''
+          );
+        } catch {
+          applyParsedData(fallbackParsed, 'fallback');
+        }
       } else {
         applyParsedData(fallbackParsed, 'fallback');
+      }
+      const pApply = params.get('apply');
+      if (isLocalPreview && pApply) {
+        STATE.applyDate = normalizeApplyDate(pApply);
       }
 
       const savedShowGV = safeGetLS(LS_KEYS.showTeacher);
       el.showTeacher.checked = savedShowGV === null ? true : (savedShowGV === '1');
+      const savedMergeEv = safeGetLS(LS_KEYS.mergeEvents);
+      el.mergeEvents.checked = savedMergeEv === null ? true : (savedMergeEv === '1');
+      const savedMergeSame = safeGetLS(LS_KEYS.mergeSame);
+      el.mergeSame.checked = savedMergeSame === '1';
       el.scheduleSelect.value = safeGetLS(LS_KEYS.schedule) || 'auto';
       if (params.get('gvshow') === '1') el.showTeacher.checked = true;
       if (params.get('gvshow') === '0') el.showTeacher.checked = false;
@@ -1721,15 +1930,19 @@
         setTimeout(autoFitAll, 150);
       }
 
-      const sheetUrl = params.get('sheet') || safeGetLS(LS_KEYS.sheetUrl) || DEFAULT_SHEET_URL;
-      if (sheetUrl) {
-        try {
-          await fetchSheetCsv(sheetUrl, true);
-          if (document.fonts && document.fonts.ready) await document.fonts.ready;
-          autoFitAll();
-        } catch {
-          if (!cachedCsv) setStatus('fallback', 'Dữ liệu mẫu');
+      if (!isLocalPreview) {
+        const sheetUrl = params.get('sheet') || safeGetLS(LS_KEYS.sheetUrl) || DEFAULT_SHEET_URL;
+        if (sheetUrl) {
+          try {
+            await fetchSheetCsv(sheetUrl, true);
+            if (document.fonts && document.fonts.ready) await document.fonts.ready;
+            autoFitAll();
+          } catch {
+            if (!cachedCsv) setStatus('fallback', 'Dữ liệu mẫu');
+          }
         }
+      } else {
+        showToast('Đang mở bản nháp trực tiếp từ trang Xếp TKB');
       }
     })();
   </script>

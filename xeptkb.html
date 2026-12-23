@@ -480,6 +480,29 @@
     table.sched-grid td.slot-c.is-off { background: #E2E8F0; color: #64748B; }
     table.sched-grid td.slot-c.is-locked { box-shadow: 0 0 0 2px #0DB14B inset; }
     table.sched-grid td.slot-c.is-ph { background: #F1F5F9; border-style: dashed; color: #475569; }
+    table.sched-grid td.slot-c.is-event {
+      background: #FFFFFF; border: 2px solid #7C3AED; border-style: solid; color: #0F172A; padding: 8px 10px;
+    }
+    table.sched-grid td.slot-c.is-event .slot-sub {
+      font-weight: 800; color: #0F172A; letter-spacing: 0.02em; line-height: 1.25;
+    }
+    table.sched-grid td.slot-c.is-rest {
+      background: #F1F5F9; border: 1.5px solid #94A3B8; border-style: solid; color: #334155;
+    }
+    table.sched-grid td.slot-c.is-rest .slot-sub { font-weight: 600; color: #334155; }
+    table.sched-grid td.slot-c.is-merged { z-index: 1; }
+    .sc-chk-inline {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700;
+      color: #334155; background: #F8FAFC; border: 1px solid var(--border); border-radius: 6px;
+      padding: 4px 8px; cursor: pointer; user-select: none; white-space: nowrap;
+    }
+    .sc-chk-inline input { width: 13px; height: 13px; accent-color: var(--fpt-orange); cursor: pointer; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
+    .preset-chip {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid #C4B5FD; background: #F5F3FF; color: #5B21B6; cursor: pointer;
+    }
+    .preset-chip:hover { background: #EDE9FE; }
     .slot-sub { font-weight: 700; font-size: 12.5px; color: #0F172A; line-height: 1.18; }
     .slot-t { font-size: 10.5px; color: #334155; margin-top: 2px; }
     .slot-icons {
@@ -1060,7 +1083,10 @@
           <button type="button" class="btn btn-primary" id="btnAutoFill">⚡ Lấp ô trống (giữ lịch cũ)</button>
           <button type="button" class="btn btn-blue" id="btnAutoRebuild">↻ Xếp lại (giữ ô khóa/cố định)</button>
           <button type="button" class="btn btn-vs" id="btnCheckConflict">Kiểm tra xung đột</button>
-          <button type="button" class="btn btn-sm" id="btnLockEntity">🔒 Khóa lớp này</button>
+          <button type="button" class="btn btn-vs btn-sm" id="btnOpenEventModal">📅 Điền sự kiện / Nghỉ lễ</button>
+          <label class="sc-chk-inline" title="Tự động gộp các ô nghỉ/lễ/sự kiện liền nhau"><input type="checkbox" id="scMergeEvents" checked /><span>Gộp nghỉ/lễ</span></label>
+          <label class="sc-chk-inline" title="Tự động gộp các tiết liền nhau trùng môn &amp; GV"><input type="checkbox" id="scMergeSame" /><span>Gộp tiết liền</span></label>
+          <button type="button" class="btn btn-sm" id="btnLockEntity">🔒 Khóa</button>
           <button type="button" class="btn btn-sm" id="btnUnlockEntity">🔓 Mở khóa</button>
           <button type="button" class="btn btn-green btn-sm" id="btnJumpPrint" style="margin-left:auto">Mở xem/in bên index.html ↗</button>
         </div>
@@ -1204,15 +1230,81 @@
       <h3 id="slotModalTitle">Chỉnh sửa tiết học</h3>
       <div style="display:flex;flex-direction:column;gap:8px">
         <div class="field"><label>Chọn nhanh từ PCCM của lớp</label><select id="smPccmPick"></select></div>
-        <div class="field"><label>Môn học</label><input type="text" id="smSubject" list="dlSubjects" /></div>
+        <div class="field">
+          <label>Môn học / Sự kiện</label>
+          <input type="text" id="smSubject" list="dlSubjects" />
+          <div class="preset-row">
+            <span class="preset-chip" onclick="applySlotPreset('( Nghỉ )')">( Nghỉ )</span>
+            <span class="preset-chip" onclick="applySlotPreset('NGHỈ LỄ 2/9')">NGHỈ LỄ 2/9</span>
+            <span class="preset-chip" onclick="applySlotPreset('NGHỈ LỄ')">NGHỈ LỄ</span>
+            <span class="preset-chip" onclick="applySlotPreset('KHAI GIẢNG')">KHAI GIẢNG</span>
+            <span class="preset-chip" onclick="applySlotPreset('BẾ GIẢNG')">BẾ GIẢNG</span>
+            <span class="preset-chip" onclick="applySlotPreset('Học phân ban')">Học phân ban</span>
+          </div>
+        </div>
         <div class="field"><label>Giáo viên</label><select id="smTeacher"></select></div>
-        <label style="display:flex;align-items:center;gap:6px;font-weight:600;font-size:12px"><input type="checkbox" id="smPlaceholder" /> Đánh dấu ô ghi chú / phân ban (VD: <i>Học phân ban</i>, <i>Oxford English</i>)</label>
+        <label style="display:flex;align-items:center;gap:6px;font-weight:600;font-size:12px"><input type="checkbox" id="smPlaceholder" /> Đánh dấu ô ghi chú / lễ / phân ban (bỏ qua khi xuất FSB &amp; kiểm tra trùng)</label>
         <label style="display:flex;align-items:center;gap:6px;font-weight:600;font-size:12px"><input type="checkbox" id="smLocked" /> Khóa ô này (không bị ghi đè khi xếp tự động)</label>
+        <label id="smBlockWrap" style="display:none;align-items:center;gap:6px;font-weight:700;font-size:12px;color:#5B21B6;background:#F5F3FF;border:1px solid #C4B5FD;padding:6px 8px;border-radius:6px"><input type="checkbox" id="smApplyBlock" checked /> <span id="smApplyBlockLabel">Áp dụng thay đổi cho cả vùng gộp</span></label>
       </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px">
         <button type="button" class="btn btn-danger" id="btnSmClear" style="margin-right:auto">Xóa tiết</button>
+        <button type="button" class="btn btn-danger" id="btnSmClearBlock" style="display:none">Xóa cả vùng gộp</button>
         <button type="button" class="btn" id="btnSmCancel">Đóng</button>
         <button type="button" class="btn btn-primary" id="btnSmSave">Lưu tiết</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Quick Event / Holiday Region Fill -->
+  <div class="modal-bg" id="eventModal">
+    <div class="modal-box" style="max-width:560px">
+      <h3>📅 Điền sự kiện / Nghỉ lễ theo vùng (Tự động gộp ô)</h3>
+      <p style="font-size:12px;color:#475569;margin-bottom:10px">Điền nhanh cùng một nội dung vào cả vùng nhiều Thứ × nhiều Tiết (VD: <b>NGHỈ LỄ 2/9</b> Thứ 2–4 cả ngày, <b>KHAI GIẢNG</b> Thứ 7 tiết 1–2). Cả <code>xeptkb.html</code> và <code>index.html</code> sẽ tự động gộp thành 1 khối chữ nhật.</p>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div class="field">
+          <label>Nội dung sự kiện / nghỉ *</label>
+          <input type="text" id="emText" placeholder="VD: NGHỈ LỄ 2/9, KHAI GIẢNG, ( Nghỉ )..." />
+          <div class="preset-row">
+            <span class="preset-chip" onclick="$('emText').value='NGHỈ LỄ 2/9'">NGHỈ LỄ 2/9</span>
+            <span class="preset-chip" onclick="$('emText').value='NGHỈ LỄ'">NGHỈ LỄ</span>
+            <span class="preset-chip" onclick="$('emText').value='( Nghỉ )'">( Nghỉ )</span>
+            <span class="preset-chip" onclick="$('emText').value='KHAI GIẢNG'">KHAI GIẢNG</span>
+            <span class="preset-chip" onclick="$('emText').value='BẾ GIẢNG'">BẾ GIẢNG</span>
+            <span class="preset-chip" onclick="$('emText').value='KIỂM TRA GIỮA KÌ'">KIỂM TRA GIỮA KÌ</span>
+            <span class="preset-chip" onclick="$('emText').value='HỘI NGHỊ'">HỘI NGHỊ</span>
+          </div>
+        </div>
+        <div class="form-row" style="margin:0;padding:8px">
+          <div class="field"><label>Từ Thứ</label>
+            <select id="emDayStart">
+              <option value="2">Thứ 2</option><option value="3">Thứ 3</option><option value="4">Thứ 4</option>
+              <option value="5">Thứ 5</option><option value="6">Thứ 6</option><option value="7">Thứ 7</option>
+            </select>
+          </div>
+          <div class="field"><label>Đến Thứ</label>
+            <select id="emDayEnd">
+              <option value="2">Thứ 2</option><option value="3">Thứ 3</option><option value="4" selected>Thứ 4</option>
+              <option value="5">Thứ 5</option><option value="6">Thứ 6</option><option value="7">Thứ 7</option>
+            </select>
+          </div>
+          <div class="field"><label>Từ Tiết</label><select id="emSlotStart"></select></div>
+          <div class="field"><label>Đến Tiết</label><select id="emSlotEnd"></select></div>
+        </div>
+        <div class="field"><label>Phạm vi áp dụng</label>
+          <select id="emScope">
+            <option value="class">Chỉ lớp đang xem</option>
+            <option value="level">Toàn bộ các lớp cùng cấp (TH / THCS / THPT)</option>
+            <option value="all">Toàn trường (tất cả lớp)</option>
+          </select>
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;font-weight:600;font-size:12px"><input type="checkbox" id="emIsPh" checked /> Đánh dấu là ghi chú / lễ (<code>ph: true</code> — tự bỏ qua khi xuất Excel FSB &amp; kiểm tra xung đột)</label>
+        <label style="display:flex;align-items:center;gap:6px;font-weight:600;font-size:12px"><input type="checkbox" id="emOverwrite" checked /> Ghi đè các tiết đang có trong vùng chọn</label>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px">
+        <button type="button" class="btn btn-danger" id="btnEmClear" style="margin-right:auto">Xóa các ô trong vùng</button>
+        <button type="button" class="btn" id="btnEmCancel">Đóng</button>
+        <button type="button" class="btn btn-primary" id="btnEmApply">Điền sự kiện &amp; Gộp ô</button>
       </div>
     </div>
   </div>
@@ -1258,6 +1350,69 @@
     }
 
     const DAY_NAME = { 2: 'Thứ 2', 3: 'Thứ 3', 4: 'Thứ 4', 5: 'Thứ 5', 6: 'Thứ 6', 7: 'Thứ 7' };
+    const EVENT_CELL_RE = /^(?:\(\s*)?(?:nghỉ(?:\s+(?:lễ|tết|bù|học|hè|đông|xuân|phép|tạm))?(?:\s+.*)?|lễ\s+(?:khai\s*giảng|bế\s*giảng|tổng\s*kết|kỷ\s*niệm|tri\s*ân|trao\s*thưởng|chào\s*cờ|quốc\s*khánh|giỗ\s*tổ|.*)|khai\s*giảng(?:\s+.*)?|bế\s*giảng(?:\s+.*)?|tổng\s*kết(?:\s+.*)?|hội\s*nghị(?:\s+.*)?|hội\s*thao(?:\s+.*)?|hội\s*diễn(?:\s+.*)?|kiểm\s*tra(?:\s+.*)?|thi\s+(?:giữa|cuối|học\s*kỳ|học\s*kì|thử|tốt\s*nghiệp|hk\s*\d)(?:\s+.*)?|họp\s+(?:phụ\s*huynh|hội\s*đồng|chuyên\s*môn|tổ|gv|lớp)(?:\s+.*)?|chào\s*cờ(?:\s+.*)?|tập\s*trung(?:\s+.*)?|dã\s*ngoại(?:\s+.*)?|tham\s*quan(?:\s+.*)?|tự\s*học(?:\s+.*)?|ngày\s*lễ(?:\s+.*)?|sự\s*kiện(?:\s+.*)?)(?:\s*\))?$/i;
+    const REST_ONLY_RE = /^(?:\(\s*)?nghỉ(?:\s*\))?$/i;
+
+    function normalizeMergeText(str) {
+      return String(str || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+    }
+    function isEventText(str) {
+      const s = normalizeMergeText(str);
+      return !!s && EVENT_CELL_RE.test(s);
+    }
+    function isRestOnlyText(str) {
+      const s = normalizeMergeText(str);
+      return !!s && REST_ONLY_RE.test(s);
+    }
+    function isPlaceholderText(str) {
+      const s = normalizeMergeText(str);
+      return !!s && (isEventText(s) || /^(học phân ban|oxford english)$/i.test(s));
+    }
+    function computeMergedBlocks(matrix, R, C) {
+      const visited = Array.from({ length: R }, () => Array(C).fill(false));
+      const blocks = [];
+      for (let r = 0; r < R; r++) {
+        for (let c = 0; c < C; c++) {
+          if (visited[r][c]) continue;
+          const cell = matrix[r][c];
+          if (!cell || !cell.mergeable || !cell.key) {
+            visited[r][c] = true;
+            blocks.push({ r, c, rs: 1, cs: 1, cell });
+            continue;
+          }
+          const k = cell.key;
+          let wA = 1;
+          while (c + wA < C && !visited[r][c + wA] && matrix[r][c + wA] && matrix[r][c + wA].mergeable && matrix[r][c + wA].key === k) wA++;
+          let hA = 1;
+          while (r + hA < R) {
+            let ok = true;
+            for (let cc = c; cc < c + wA; cc++) {
+              if (visited[r + hA][cc] || !matrix[r + hA][cc] || !matrix[r + hA][cc].mergeable || matrix[r + hA][cc].key !== k) { ok = false; break; }
+            }
+            if (!ok) break;
+            hA++;
+          }
+          let hB = 1;
+          while (r + hB < R && !visited[r + hB][c] && matrix[r + hB][c] && matrix[r + hB][c].mergeable && matrix[r + hB][c].key === k) hB++;
+          let wB = 1;
+          while (c + wB < C) {
+            let ok = true;
+            for (let rr = r; rr < r + hB; rr++) {
+              if (visited[rr][c + wB] || !matrix[rr][c + wB] || !matrix[rr][c + wB].mergeable || matrix[rr][c + wB].key !== k) { ok = false; break; }
+            }
+            if (!ok) break;
+            wB++;
+          }
+          let rs = hA, cs = wA;
+          if ((hB * wB > hA * wA) || (hB * wB === hA * wA && hB > hA)) { rs = hB; cs = wB; }
+          for (let rr = r; rr < r + rs; rr++) {
+            for (let cc = c; cc < c + cs; cc++) visited[rr][cc] = true;
+          }
+          blocks.push({ r, c, rs, cs, cell });
+        }
+      }
+      return blocks;
+    }
 
     /* ============================================================
        3. TẦNG LƯU TRỮ DATA_STORE ADAPTER (LocalStorage ↔ Paid API Server)
@@ -1325,7 +1480,11 @@
       vsDragging: false,
       vsDragAdd: true,
       viewingHistoryId: null,
-      historyFilterMonday: ''
+      historyFilterMonday: '',
+      mergeEvents: true,
+      mergeSame: false,
+      activeMergedBlocks: {},
+      editingBlockCells: null
     };
 
     /* ============================================================
@@ -2541,44 +2700,93 @@
         $('unplacedSection').style.display = '';
         const lvl = getLevelOf(ent);
         const offSet = new Set(S.constraints.classOffSlots.filter(x => x.classId === ent).map(x => `${x.day}|${x.session}|${x.period}`));
+        const slotList = [];
+        ['S','C'].forEach(s => { for (let p = 1; p <= maxP; p++) slotList.push({ s, p }); });
+        const mergeEv = UI.mergeEvents !== false;
+        const mergeSm = !!UI.mergeSame;
+        UI.activeMergedBlocks = {};
+
+        const matrix = slotList.map(sl => days.map(d => {
+          const rec = S.timetable.find(r => r.c === ent && r.d === d && r.s === sl.s && r.p === sl.p);
+          if (!rec) return { d, s: sl.s, p: sl.p, rec: null, mergeable: false, key: '', isEvt: false, isRest: false };
+          const normSub = normalizeMergeText(rec.sub);
+          const isEvt = isEventText(normSub) && (!rec.t || isEventText(rec.t));
+          const isRest = isEvt && isRestOnlyText(normSub);
+          const mergeable = (mergeEv && isEvt) || (mergeSm && !isEvt && !rec.ph);
+          const key = isEvt ? `EVT:${normSub.toUpperCase()}` : `SUB:${normSub.toUpperCase()}|${(rec.t || '').toUpperCase().trim()}`;
+          return { d, s: sl.s, p: sl.p, rec, mergeable, key, isEvt, isRest };
+        }));
+
+        const blocks = computeMergedBlocks(matrix, slotList.length, days.length);
+        const blockByPos = {};
+        blocks.forEach((b, bi) => {
+          const id = 'B' + bi;
+          b.blockId = id;
+          const coords = [];
+          for (let rr = b.r; rr < b.r + b.rs; rr++) {
+            for (let cc = b.c; cc < b.c + b.cs; cc++) {
+              coords.push({ c: ent, d: days[cc], s: slotList[rr].s, p: slotList[rr].p });
+            }
+          }
+          UI.activeMergedBlocks[id] = coords;
+          blockByPos[`${b.r}|${b.c}`] = b;
+        });
+
         let html = '<table class="sched-grid"><thead><tr><th class="time-h">Thời gian</th>';
         days.forEach(d => { html += `<th>${DAY_NAME[d]}</th>`; });
         html += '</tr></thead><tbody>';
         html += `<tr><td class="time-c">7:45 - 8:00</td><td colspan="${days.length}" class="hr-banner">★ Sinh hoạt đầu giờ</td></tr>`;
-        ['S','C'].forEach(s => {
-          for (let p = 1; p <= maxP; p++) {
-            const itv = getInterval(lvl, s, p);
-            html += `<tr><td class="time-c">${itv[2]}<small>${s==='S'?'Sáng':'Chiều'} • Tiết ${p}</small></td>`;
-            days.forEach(d => {
-              const rec = S.timetable.find(r => r.c === ent && r.d === d && r.s === s && r.p === p);
-              const isOff = offSet.has(`${d}|${s}|${p}`);
-              const isConf = confSetC.has(`${ent}|${d}|${s}|${p}`);
-              const isWarn = !isConf && warnSetC.has(`${ent}|${d}|${s}|${p}`);
-              const isSwapSrc = UI.swapSrc && UI.swapSrc.c === ent && UI.swapSrc.d === d && UI.swapSrc.s === s && UI.swapSrc.p === p;
-              const cls = ['slot-c', isOff?'is-off':'', isConf?'is-conflict':'', isWarn?'is-warn':'', rec&&rec.locked?'is-locked':'', rec&&rec.ph?'is-ph':'', isSwapSrc?'swap-src':''].filter(Boolean).join(' ');
-              html += `<td class="${cls}" draggable="true" data-c="${esc(ent)}" data-d="${d}" data-s="${s}" data-p="${p}" onclick="onSlotClick(event,'${esc(ent)}',${d},'${s}',${p})">`;
-              html += `<div class="slot-icons">`;
-              if (rec) {
-                html += `<span class="slot-act" title="Đổi chỗ với ô khác" onclick="event.stopPropagation();startSwap('${esc(ent)}',${d},'${s}',${p})">⇄</span>`;
-                html += `<span class="slot-act" title="Khóa / Mở khóa" onclick="event.stopPropagation();toggleLock('${esc(ent)}',${d},'${s}',${p})">${rec.locked?'🔒':'🔓'}</span>`;
-              }
-              html += `<span class="slot-act" title="Sửa / Thêm tiết" onclick="event.stopPropagation();openSlotModal('${esc(ent)}',${d},'${s}',${p})">✎</span></div>`;
-              if (rec) {
-                html += `<div class="slot-sub">${esc(rec.sub)}</div>`;
-                if (rec.t) html += `<div class="slot-t">${esc(rec.t)}</div>`;
-              } else if (isOff) {
-                html += `<div class="slot-t" style="font-weight:700">Nghỉ (X)</div>`;
-              }
-              html += '</td>';
-            });
-            html += '</tr>';
-          }
+
+        slotList.forEach((sl, rIdx) => {
+          const itv = getInterval(lvl, sl.s, sl.p);
+          html += `<tr><td class="time-c">${itv[2]}<small>${sl.s==='S'?'Sáng':'Chiều'} • Tiết ${sl.p}</small></td>`;
+          days.forEach((d, cIdx) => {
+            const b = blockByPos[`${rIdx}|${cIdx}`];
+            if (!b) return;
+            const area = b.rs * b.cs;
+            const { rec, isEvt, isRest } = b.cell;
+            const isOff = !rec && offSet.has(`${d}|${sl.s}|${sl.p}`);
+            const isConf = confSetC.has(`${ent}|${d}|${sl.s}|${sl.p}`);
+            const isWarn = !isConf && warnSetC.has(`${ent}|${d}|${sl.s}|${sl.p}`);
+            const isSwapSrc = area === 1 && UI.swapSrc && UI.swapSrc.c === ent && UI.swapSrc.d === d && UI.swapSrc.s === sl.s && UI.swapSrc.p === sl.p;
+            const cls = [
+              'slot-c',
+              isOff ? 'is-off' : '',
+              isConf ? 'is-conflict' : '',
+              isWarn ? 'is-warn' : '',
+              rec && rec.locked ? 'is-locked' : '',
+              rec && rec.ph && !isEvt ? 'is-ph' : '',
+              isEvt && !isRest ? 'is-event' : '',
+              isRest ? 'is-rest' : '',
+              area > 1 ? 'is-merged' : '',
+              isSwapSrc ? 'swap-src' : ''
+            ].filter(Boolean).join(' ');
+            const spanAttrs = `${b.rs > 1 ? ` rowspan="${b.rs}"` : ''}${b.cs > 1 ? ` colspan="${b.cs}"` : ''}`;
+            const blkArg = area > 1 ? `,'${b.blockId}'` : '';
+            const dragAttr = area === 1 ? 'draggable="true"' : 'draggable="false"';
+            html += `<td class="${cls}"${spanAttrs} ${dragAttr} data-c="${esc(ent)}" data-d="${d}" data-s="${sl.s}" data-p="${sl.p}" onclick="onSlotClick(event,'${esc(ent)}',${d},'${sl.s}',${sl.p}${blkArg})">`;
+            html += `<div class="slot-icons">`;
+            if (rec && area === 1) {
+              html += `<span class="slot-act" title="Đổi chỗ với ô khác" onclick="event.stopPropagation();startSwap('${esc(ent)}',${d},'${sl.s}',${sl.p})">⇄</span>`;
+              html += `<span class="slot-act" title="Khóa / Mở khóa" onclick="event.stopPropagation();toggleLock('${esc(ent)}',${d},'${sl.s}',${sl.p})">${rec.locked?'🔒':'🔓'}</span>`;
+            }
+            html += `<span class="slot-act" title="Sửa / Thêm tiết" onclick="event.stopPropagation();openSlotModal('${esc(ent)}',${d},'${sl.s}',${sl.p}${blkArg})">✎</span></div>`;
+            if (rec) {
+              const evFs = isEvt && !isRest ? (area >= 6 ? 'font-size:20px;' : (area >= 2 ? 'font-size:16px;' : 'font-size:13.5px;')) : (isRest && area >= 4 ? 'font-size:14.5px;' : '');
+              html += `<div class="slot-sub"${evFs ? ` style="${evFs}"` : ''}>${esc(rec.sub)}</div>`;
+              if (rec.t && !isEvt) html += `<div class="slot-t">${esc(rec.t)}</div>`;
+              if (area > 1) html += `<div style="font-size:10px;color:#64748B;margin-top:3px">(${b.cs > 1 ? b.cs + ' ngày' : ''}${b.cs > 1 && b.rs > 1 ? ' × ' : ''}${b.rs > 1 ? b.rs + ' tiết' : ''})</div>`;
+            } else if (isOff) {
+              html += `<div class="slot-t" style="font-weight:700">Nghỉ (X)</div>`;
+            }
+            html += '</td>';
+          });
+          html += '</tr>';
         });
         html += '</tbody></table>';
         wrap.innerHTML = html;
         bindDragDrop();
 
-        // Render unplaced tray for this class
         const unpl = getUnplacedForClass(ent);
         const remSum = unpl.reduce((s, u) => s + u.rem, 0);
         $('unplacedBadge').textContent = remSum ? `Thiếu ${remSum} tiết` : 'Đủ 100% tiết';
@@ -2588,43 +2796,55 @@
           return `<div class="tray-chip ${sel?'selected':''}" onclick="selectTrayChip('${esc(u.classId)}','${esc(u.sub).replace(/'/g,"\\'")}','${esc(u.t).replace(/'/g,"\\'")}')">${esc(u.sub)} • ${esc(u.t || 'Chưa GV')} <span class="tray-cnt">${u.rem}</span></div>`;
         }).join('') || '<span style="color:#166534;font-weight:600;font-size:12px">✓ Tất cả tiết PCCM của lớp này đã được xếp đủ!</span>';
       } else {
-        // Teacher view
         $('unplacedSection').style.display = 'none';
         const busySet = new Set(S.constraints.teacherBusySlots.filter(x => x.teacher === ent).map(x => `${x.day}|${x.session}|${x.period}`));
+        const slotList = [];
+        ['S','C'].forEach(s => { for (let p = 1; p <= maxP; p++) slotList.push({ s, p }); });
+        const mergeSm = !!UI.mergeSame;
+        const matrix = slotList.map(sl => days.map(d => {
+          const recs = S.timetable.filter(r => !r.ph && r.t === ent && r.d === d && r.s === sl.s && r.p === sl.p);
+          const isBusy = busySet.has(`${d}|${sl.s}|${sl.p}`);
+          const mergeable = mergeSm && recs.length === 1;
+          const key = mergeable ? `TCH:${normalizeMergeText(recs[0].sub).toUpperCase()}|${recs[0].c}` : '';
+          return { d, s: sl.s, p: sl.p, recs, isBusy, mergeable, key };
+        }));
+        const blocks = computeMergedBlocks(matrix, slotList.length, days.length);
+        const blockByPos = {};
+        blocks.forEach(b => { blockByPos[`${b.r}|${b.c}`] = b; });
+
         let html = '<table class="sched-grid"><thead><tr><th class="time-h">Tiết (giờ C1 / C2–3)</th>';
         days.forEach(d => { html += `<th>${DAY_NAME[d]}</th>`; });
         html += '</tr></thead><tbody>';
-        ['S','C'].forEach(s => {
-          for (let p = 1; p <= maxP; p++) {
-            const i1 = getInterval('TH', s, p)[2], i2 = getInterval('THCS', s, p)[2];
-            html += `<tr><td class="time-c">${s==='S'?'Sáng':'Chiều'} T${p}<small>C1: ${i1}<br>C2/3: ${i2}</small></td>`;
-            days.forEach(d => {
-              const recs = S.timetable.filter(r => !r.ph && r.t === ent && r.d === d && r.s === s && r.p === p);
-              const isBusy = busySet.has(`${d}|${s}|${p}`);
-              const isConf = confSetT.has(`${ent}|${d}|${s}|${p}`) || recs.length > 1;
-              html += `<td class="slot-c ${isBusy?'is-off':''} ${isConf?'is-conflict':''}">`;
-              if (recs.length) {
-                recs.forEach(r => {
-                  const rItv = getInterval(getLevelOf(r.c), r.s, r.p);
-                  html += `<div style="margin:2px 0;cursor:pointer" onclick="openSlotModal('${esc(r.c)}',${d},'${s}',${p})"><div class="slot-sub">${esc(r.sub)}</div><div class="slot-t" style="color:#0066B3;font-weight:700">Lớp ${esc(r.c)} (${rItv[2]})</div></div>`;
-                });
-              } else if (isBusy) {
-                html += `<div class="slot-t" style="color:#B91C1C;font-weight:800">BẬN (X)</div>`;
-              }
-              html += '</td>';
-            });
-            html += '</tr>';
-          }
+        slotList.forEach((sl, rIdx) => {
+          const i1 = getInterval('TH', sl.s, sl.p)[2], i2 = getInterval('THCS', sl.s, sl.p)[2];
+          html += `<tr><td class="time-c">${sl.s==='S'?'Sáng':'Chiều'} T${sl.p}<small>C1: ${i1}<br>C2/3: ${i2}</small></td>`;
+          days.forEach((d, cIdx) => {
+            const b = blockByPos[`${rIdx}|${cIdx}`];
+            if (!b) return;
+            const { recs, isBusy } = b.cell;
+            const isConf = confSetT.has(`${ent}|${d}|${sl.s}|${sl.p}`) || recs.length > 1;
+            const spanAttrs = `${b.rs > 1 ? ` rowspan="${b.rs}"` : ''}${b.cs > 1 ? ` colspan="${b.cs}"` : ''}`;
+            html += `<td class="slot-c ${isBusy?'is-off':''} ${isConf?'is-conflict':''} ${b.rs*b.cs>1?'is-merged':''}"${spanAttrs}>`;
+            if (recs.length) {
+              recs.forEach(r => {
+                const rItv = getInterval(getLevelOf(r.c), r.s, r.p);
+                html += `<div style="margin:2px 0;cursor:pointer" onclick="openSlotModal('${esc(r.c)}',${d},'${sl.s}',${sl.p})"><div class="slot-sub">${esc(r.sub)}</div><div class="slot-t" style="color:#0066B3;font-weight:700">Lớp ${esc(r.c)}${b.rs===1&&b.cs===1 ? ` (${rItv[2]})` : ` (${b.rs*b.cs} tiết)`}</div></div>`;
+              });
+            } else if (isBusy) {
+              html += `<div class="slot-t" style="color:#B91C1C;font-weight:800">BẬN (X)</div>`;
+            }
+            html += '</td>';
+          });
+          html += '</tr>';
         });
         html += '</tbody></table>';
         wrap.innerHTML = html;
       }
-
       renderConflicts(issues);
     }
 
     function bindDragDrop() {
-      const cells = document.querySelectorAll('table.sched-grid td.slot-c');
+      const cells = document.querySelectorAll('table.sched-grid td.slot-c[draggable="true"]');
       cells.forEach(td => {
         td.addEventListener('dragstart', e => {
           UI.draggingCell = { c: td.dataset.c, d: Number(td.dataset.d), s: td.dataset.s, p: Number(td.dataset.p) };
@@ -2657,8 +2877,14 @@
       if (UI.swapSrc) { swapSlots(UI.swapSrc, { c, d, s, p }); }
       else { UI.swapSrc = { c, d, s, p }; renderScheduleTab(); showToast('Bấm ô thứ 2 để hoàn tất đổi chỗ!'); }
     };
-    window.onSlotClick = (e, c, d, s, p) => {
-      if (UI.swapSrc) { swapSlots(UI.swapSrc, { c, d, s, p }); return; }
+    window.onSlotClick = (e, c, d, s, p, blockId) => {
+      if (UI.swapSrc) {
+        if (blockId && UI.activeMergedBlocks[blockId] && UI.activeMergedBlocks[blockId].length > 1) {
+          showToast('Không tráo trực tiếp vùng gộp lớn — hãy sửa hoặc xóa vùng gộp trước!');
+          UI.swapSrc = null; renderScheduleTab(); return;
+        }
+        swapSlots(UI.swapSrc, { c, d, s, p }); return;
+      }
       if (UI.selectedChip && UI.selectedChip.classId === c) {
         const exist = STATE.timetable.find(r => r.c === c && r.d === d && r.s === s && r.p === p);
         if (exist) { showToast('Ô này đã có tiết — xóa hoặc chọn ô trống!'); return; }
@@ -2668,7 +2894,7 @@
         persist(); renderScheduleTab();
         return;
       }
-      openSlotModal(c, d, s, p);
+      openSlotModal(c, d, s, p, blockId);
     };
     window.selectTrayChip = (classId, sub, t) => {
       if (UI.selectedChip && UI.selectedChip.classId === classId && UI.selectedChip.sub === sub && UI.selectedChip.t === t) UI.selectedChip = null;
@@ -2682,10 +2908,21 @@
       r.locked = !r.locked;
       persist(); renderScheduleTab();
     };
-    window.openSlotModal = (c, d, s, p) => {
+    window.applySlotPreset = txt => {
+      $('smSubject').value = txt;
+      $('smTeacher').value = '';
+      $('smPlaceholder').checked = true;
+      $('smLocked').checked = true;
+    };
+    window.openSlotModal = (c, d, s, p, blockId) => {
       if (!ensureEditable()) return;
       UI.editingSlot = { c, d, s, p };
-      $('slotModalTitle').textContent = `Sửa tiết: Lớp ${c} • ${DAY_NAME[d]} ${s==='S'?'Sáng':'Chiều'} Tiết ${p}`;
+      const bCells = (blockId && UI.activeMergedBlocks[blockId]) ? UI.activeMergedBlocks[blockId] : null;
+      const isMulti = bCells && bCells.length > 1;
+      UI.editingBlockCells = isMulti ? bCells : null;
+      $('slotModalTitle').textContent = isMulti
+        ? `Sửa vùng gộp: Lớp ${c} (${bCells.length} ô)`
+        : `Sửa tiết: Lớp ${c} • ${DAY_NAME[d]} ${s==='S'?'Sáng':'Chiều'} Tiết ${p}`;
       const pccmCls = STATE.assignments.filter(a => a.classId === c);
       $('smPccmPick').innerHTML = '<option value="">-- Chọn từ PCCM --</option>' +
         pccmCls.map(a => `<option value="${esc(a.subject)}|||${esc(a.teacher)}">${esc(a.subject)} — ${esc(a.teacher || 'Chưa GV')}</option>`).join('');
@@ -2694,6 +2931,13 @@
       $('smTeacher').value = rec ? (rec.t || '') : '';
       $('smPlaceholder').checked = rec ? !!rec.ph : false;
       $('smLocked').checked = rec ? !!rec.locked : false;
+      $('smBlockWrap').style.display = isMulti ? 'flex' : 'none';
+      $('btnSmClearBlock').style.display = isMulti ? '' : 'none';
+      if (isMulti) {
+        $('smApplyBlock').checked = true;
+        $('smApplyBlockLabel').textContent = `Áp dụng thay đổi cho cả vùng gộp (${bCells.length} ô)`;
+        $('btnSmClearBlock').textContent = `Xóa cả ${bCells.length} ô`;
+      }
       $('slotModal').classList.add('open');
     };
 
@@ -3312,6 +3556,8 @@
       $('mondayDateInput').value = S.meta.mondayDate || '2026-12-21';
       $('optIncludeSat').checked = !!S.meta.includeSaturday;
       $('optPeriodsPerSess').value = String(S.meta.periodsPerSession || 4);
+      $('scMergeEvents').checked = UI.mergeEvents !== false;
+      $('scMergeSame').checked = !!UI.mergeSame;
       refreshAllSelects();
       refreshTopCounters();
       renderCatalog();
@@ -3414,7 +3660,7 @@
       localStorage.setItem('fpt_tkb_cached_csv_final', csv);
       localStorage.setItem('fpt_tkb_cached_at_final', nowTimeStr().split(' ')[1] || '');
       const S = getViewState(); const cls = $('scViewMode').value === 'class' ? $('scEntity').value : (S.classes[0] ? S.classes[0].id : '1A1');
-      window.open(`./?lop=${encodeURIComponent(cls)}&gvshow=1&src=local`, '_blank');
+      window.open(`./?lop=${encodeURIComponent(cls)}&gvshow=1&src=local&apply=${encodeURIComponent(S.meta.applyDate || computeApplyRange(S.meta.mondayDate, !!S.meta.includeSaturday))}`, '_blank');
     });
 
     // Catalog CRUD
@@ -3711,6 +3957,97 @@
     // Scheduler tab handlers
     $('scViewMode').addEventListener('change', () => { UI.swapSrc = null; UI.selectedChip = null; renderScheduleTab(); });
     $('scEntity').addEventListener('change', () => { UI.swapSrc = null; UI.selectedChip = null; renderScheduleTab(); });
+    $('scMergeEvents').addEventListener('change', e => { UI.mergeEvents = e.target.checked; renderScheduleTab(); });
+    $('scMergeSame').addEventListener('change', e => { UI.mergeSame = e.target.checked; renderScheduleTab(); });
+
+    function populateEventSlotSelects() {
+      const maxP = getMaxP();
+      const opts = [];
+      let idx = 0;
+      ['S', 'C'].forEach(s => {
+        for (let p = 1; p <= maxP; p++) {
+          opts.push(`<option value="${idx}">${s === 'S' ? 'Sáng' : 'Chiều'} • Tiết ${p} (T${s === 'S' ? p : p + maxP})</option>`);
+          idx++;
+        }
+      });
+      $('emSlotStart').innerHTML = opts.join('');
+      $('emSlotEnd').innerHTML = opts.join('');
+      $('emSlotStart').value = '0';
+      $('emSlotEnd').value = String(idx - 1);
+    }
+    function getEventTargetClasses() {
+      const scope = $('emScope').value;
+      const vm = $('scViewMode').value;
+      const curCls = vm === 'class' ? $('scEntity').value : (STATE.classes[0] ? STATE.classes[0].id : '');
+      if (scope === 'all') return STATE.classes.map(c => c.id);
+      if (scope === 'level') {
+        const lvl = getLevelOf(curCls);
+        return STATE.classes.filter(c => c.level === lvl).map(c => c.id);
+      }
+      return curCls ? [curCls] : [];
+    }
+    $('btnOpenEventModal').addEventListener('click', () => {
+      if (!ensureEditable()) return;
+      populateEventSlotSelects();
+      $('eventModal').classList.add('open');
+    });
+    $('btnEmCancel').addEventListener('click', () => $('eventModal').classList.remove('open'));
+    $('eventModal').addEventListener('click', e => { if (e.target === $('eventModal')) $('eventModal').classList.remove('open'); });
+    $('btnEmApply').addEventListener('click', () => {
+      if (!ensureEditable()) return;
+      const text = $('emText').value.trim();
+      if (!text) { showToast('Nhập nội dung sự kiện / nghỉ lễ!'); return; }
+      const d1 = Math.min(Number($('emDayStart').value), Number($('emDayEnd').value));
+      const d2 = Math.max(Number($('emDayStart').value), Number($('emDayEnd').value));
+      const maxP = getMaxP();
+      const slotList = [];
+      ['S', 'C'].forEach(s => { for (let p = 1; p <= maxP; p++) slotList.push({ s, p }); });
+      const s1 = Math.min(Number($('emSlotStart').value), Number($('emSlotEnd').value));
+      const s2 = Math.max(Number($('emSlotStart').value), Number($('emSlotEnd').value));
+      const targetClasses = getEventTargetClasses();
+      if (!targetClasses.length) { showToast('Chưa chọn lớp áp dụng!'); return; }
+      const isPh = $('emIsPh').checked;
+      const overwrite = $('emOverwrite').checked;
+      if (d2 === 7 && !STATE.meta.includeSaturday) {
+        STATE.meta.includeSaturday = true;
+        STATE.meta.applyDate = computeApplyRange(STATE.meta.mondayDate, true);
+      }
+      let filled = 0;
+      targetClasses.forEach(cid => {
+        for (let d = d1; d <= d2; d++) {
+          for (let si = s1; si <= s2; si++) {
+            const { s, p } = slotList[si];
+            const idx = STATE.timetable.findIndex(r => r.c === cid && r.d === d && r.s === s && r.p === p);
+            if (idx >= 0 && !overwrite) continue;
+            if (idx >= 0) STATE.timetable.splice(idx, 1);
+            STATE.timetable.push({ d, s, p, c: cid, sub: text, t: '', locked: true, ph: isPh });
+            filled++;
+          }
+        }
+      });
+      $('eventModal').classList.remove('open');
+      persist(); renderAll();
+      showToast(`Đã điền "${text}" vào ${filled} ô (${targetClasses.length} lớp)!`);
+    });
+    $('btnEmClear').addEventListener('click', () => {
+      if (!ensureEditable()) return;
+      const d1 = Math.min(Number($('emDayStart').value), Number($('emDayEnd').value));
+      const d2 = Math.max(Number($('emDayStart').value), Number($('emDayEnd').value));
+      const maxP = getMaxP();
+      const slotList = [];
+      ['S', 'C'].forEach(s => { for (let p = 1; p <= maxP; p++) slotList.push({ s, p }); });
+      const s1 = Math.min(Number($('emSlotStart').value), Number($('emSlotEnd').value));
+      const s2 = Math.max(Number($('emSlotStart').value), Number($('emSlotEnd').value));
+      const targetSet = new Set(getEventTargetClasses());
+      const validSlots = new Set();
+      for (let si = s1; si <= s2; si++) validSlots.add(`${slotList[si].s}|${slotList[si].p}`);
+      const before = STATE.timetable.length;
+      STATE.timetable = STATE.timetable.filter(r => !(targetSet.has(r.c) && r.d >= d1 && r.d <= d2 && validSlots.has(`${r.s}|${r.p}`)));
+      const removed = before - STATE.timetable.length;
+      $('eventModal').classList.remove('open');
+      persist(); renderAll();
+      showToast(`Đã xóa ${removed} ô trong vùng chọn`);
+    });
     $('btnAutoFill').addEventListener('click', () => runAutoSchedule(false));
     $('btnAutoRebuild').addEventListener('click', () => {
       if (!confirm('Xếp lại tất cả tiết chưa khóa? (Các tiết 🔒 cố định / phân ban được giữ nguyên.)')) return;
@@ -3739,7 +4076,7 @@
       localStorage.setItem('fpt_tkb_cached_at_final', nowTimeStr().split(' ')[1] || '');
       const vm = $('scViewMode').value, ent = $('scEntity').value;
       const q = vm === 'teacher' ? `gv=${encodeURIComponent(ent)}` : `lop=${encodeURIComponent(ent || '1A1')}`;
-      window.open(`./?${q}&gvshow=1&src=local`, '_blank');
+      const Sv = getViewState(); window.open(`./?${q}&gvshow=1&src=local&apply=${encodeURIComponent(Sv.meta.applyDate || computeApplyRange(Sv.meta.mondayDate, !!Sv.meta.includeSaturday))}`, '_blank');
     });
 
     // Slot edit modal
@@ -3754,18 +4091,34 @@
       if (!ensureEditable()) return;
       const es = UI.editingSlot; if (!es) return;
       STATE.timetable = STATE.timetable.filter(r => !(r.c === es.c && r.d === es.d && r.s === es.s && r.p === es.p));
+      UI.editingBlockCells = null;
       $('slotModal').classList.remove('open');
       persist(); renderScheduleTab(); showToast('Đã xóa tiết học');
+    });
+    $('btnSmClearBlock').addEventListener('click', () => {
+      if (!ensureEditable()) return;
+      const bc = UI.editingBlockCells; if (!bc || !bc.length) return;
+      const keySet = new Set(bc.map(x => `${x.c}|${x.d}|${x.s}|${x.p}`));
+      STATE.timetable = STATE.timetable.filter(r => !keySet.has(`${r.c}|${r.d}|${r.s}|${r.p}`));
+      UI.editingBlockCells = null;
+      $('slotModal').classList.remove('open');
+      persist(); renderScheduleTab(); showToast(`Đã xóa cả vùng gộp (${bc.length} ô)!`);
     });
     $('btnSmSave').addEventListener('click', () => {
       if (!ensureEditable()) return;
       const es = UI.editingSlot; if (!es) return;
-      const sub = $('smSubject').value.trim(); if (!sub) { showToast('Nhập tên môn!'); return; }
+      const sub = $('smSubject').value.trim(); if (!sub) { showToast('Nhập tên môn / sự kiện!'); return; }
       const t = $('smTeacher').value, ph = $('smPlaceholder').checked, locked = $('smLocked').checked;
-      STATE.timetable = STATE.timetable.filter(r => !(r.c === es.c && r.d === es.d && r.s === es.s && r.p === es.p));
-      STATE.timetable.push({ d: es.d, s: es.s, p: es.p, c: es.c, sub, t: ph ? '' : t, locked, ph });
+      const useBlock = UI.editingBlockCells && UI.editingBlockCells.length > 1 && $('smApplyBlock').checked;
+      const targets = useBlock ? UI.editingBlockCells : [es];
+      const keySet = new Set(targets.map(x => `${x.c}|${x.d}|${x.s}|${x.p}`));
+      STATE.timetable = STATE.timetable.filter(r => !keySet.has(`${r.c}|${r.d}|${r.s}|${r.p}`));
+      targets.forEach(x => {
+        STATE.timetable.push({ d: x.d, s: x.s, p: x.p, c: x.c, sub, t: ph ? '' : t, locked, ph });
+      });
+      UI.editingBlockCells = null;
       $('slotModal').classList.remove('open');
-      persist(); renderScheduleTab(); showToast('Đã lưu tiết học');
+      persist(); renderScheduleTab(); showToast(useBlock ? `Đã cập nhật vùng gộp (${targets.length} ô)!` : 'Đã lưu tiết học');
     });
 
     // Export / Backup / Import / Adapter
@@ -3863,7 +4216,7 @@
                 const g = gm ? parseInt(gm[1], 10) : 1;
                 STATE.classes.push({ id: cc.name, level: g<=5?'TH':(g<=9?'THCS':'THPT'), room: '', parent: '', oxfordCode: '', pdpCode: '', targetPeriods: 40 });
               }
-              if (/^(học phân ban|oxford english)$/i.test(v)) {
+              if (isPlaceholderText(v)) {
                 newBoard.push({ d: curD, s: curS, p, c: cc.name, sub: v, t: '', locked: true, ph: true });
               } else {
                 const ix = v.lastIndexOf('-');
