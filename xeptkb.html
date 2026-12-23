@@ -1155,6 +1155,7 @@
             <div class="field"><label>Năm bắt đầu</label><input type="number" id="fsbYearStart" value="2026" /></div>
             <div class="field"><label>Năm kết thúc</label><input type="number" id="fsbYearEnd" value="2027" /></div>
             <div class="field"><label>Có trả phí</label><input type="text" id="fsbPaidFlag" value="x" maxlength="5" style="text-align:center" /></div>
+            <div class="field" style="grid-column: 1 / -1"><label>Khoảng ngày áp dụng hiển thị trên tiêu đề Excel &amp; Web (tự điền khi chọn Thứ Hai, có thể sửa tay nếu tuần nghỉ lễ — VD: <code>28/12/2026 đến 31/12/2026</code>)</label><input type="text" id="fsbApplyDate" placeholder="28/12/2026 đến 01/01/2027" /></div>
           </div>
           <div id="addTkbAudit" style="font-size:11.5px"></div>
           <div class="exp-actions">
@@ -3788,13 +3789,31 @@
       return rTitle;
     }
 
+    function getDatasheetTitleStr(stateObj) {
+      const S = stateObj || getViewState();
+      const yrS = String(S.meta.yearStart || 2026).slice(-2);
+      const yrE = String(S.meta.yearEnd || 2027).slice(-2);
+      const applyTxt = String(S.meta.applyDate || computeApplyRange(S.meta.mondayDate || '2026-12-21', !!S.meta.includeSaturday)).trim();
+      return `THỜI KHOÁ BIỂU NH(${yrS}-${yrE}) ÁP DỤNG TỪ NGÀY ${applyTxt.toUpperCase()}`;
+    }
+
+    function getDatasheetDateSlug(stateObj) {
+      const S = stateObj || getViewState();
+      const applyTxt = String(S.meta.applyDate || computeApplyRange(S.meta.mondayDate || '2026-12-21', !!S.meta.includeSaturday));
+      const ms = applyTxt.match(/(\d{1,2})\/(\d{1,2})\/\d{4}/g);
+      if (ms && ms.length >= 2) {
+        const f = s => { const [d, m] = s.split('/'); return `${d.padStart(2,'0')}-${m.padStart(2,'0')}`; };
+        return `${f(ms[0])}_den_${f(ms[1])}`;
+      }
+      return fmtDateDash(S.meta.mondayDate || '2026-12-21').slice(0, 5);
+    }
+
     function exportTeacherByDeptXlsx(stateObj) {
       const info = collectTeacherScheduleData(stateObj);
       const { S, maxP, days, deptOrder, teachersSorted, levelsByT, sessByT, gridByT } = info;
-      const dStr = fmtDateDash(S.meta.mondayDate || '2026-12-21');
       const yrS = String(S.meta.yearStart || 2026).slice(-2);
       const yrE = String(S.meta.yearEnd || 2027).slice(-2);
-      const titleStr = `THỜI KHOÁ BIỂU NH(${yrS}-${yrE}) ÁP DỤNG TỪ NGÀY ${fmtDateDMY(S.meta.mondayDate || '2026-12-21')}`;
+      const titleStr = getDatasheetTitleStr(S);
       const incMeetings = !!($('optIncludeMeetings') && $('optIncludeMeetings').checked);
 
       const activeDepts = deptOrder.filter(dp => teachersSorted.some(t => getTeacherDept(t) === dp));
@@ -3930,7 +3949,7 @@
       };
 
       const blob = makeXlsxBlob([shDatasheet, shIndex]);
-      const fname = `TKB_GV_NH${yrS}-${yrE}_Ap_dung_${dStr.slice(0, 5)}.xlsx`;
+      const fname = `TKB_GV_NH${yrS}-${yrE}_Ap_dung_${getDatasheetDateSlug(S)}.xlsx`;
       downloadBlob(fname, blob);
       showToast(`Đã tải ${fname} (${teachersSorted.length} GV • ${activeDepts.length} Tổ)`);
     }
@@ -4008,10 +4027,7 @@
       const info = collectTeacherScheduleData(stateObj);
       const tObj = info.S.teachers.find(t => t.name === teacherName);
       if (!tObj) { showToast('Không tìm thấy giáo viên!'); return; }
-      const dStr = fmtDateDash(info.S.meta.mondayDate || '2026-12-21');
-      const yrS = String(info.S.meta.yearStart || 2026).slice(-2);
-      const yrE = String(info.S.meta.yearEnd || 2027).slice(-2);
-      const titleStr = `THỜI KHOÁ BIỂU NH(${yrS}-${yrE}) ÁP DỤNG TỪ NGÀY ${fmtDateDMY(info.S.meta.mondayDate || '2026-12-21')}`;
+      const titleStr = getDatasheetTitleStr(info.S);
       const incMeetings = !!($('optIncludeMeetings') && $('optIncludeMeetings').checked);
       const rows = [], merges = [], rh = {};
       appendDatasheetTeacherBlock(rows, merges, rh, tObj, info, titleStr, incMeetings);
@@ -4024,7 +4040,7 @@
         printArea: `$A$1:$${lastColL}$${rows.length}`,
         landscape: true, fitToHeight: 1, rows
       }]);
-      const fname = `TKB_GV_${safeT || 'GV'}_${dStr.slice(0, 5)}.xlsx`;
+      const fname = `TKB_GV_${safeT || 'GV'}_${getDatasheetDateSlug(info.S)}.xlsx`;
       downloadBlob(fname, blob);
       showToast(`Đã tải ${fname}`);
     }
@@ -4162,6 +4178,7 @@
       $('fsbYearStart').value = S.meta.yearStart ?? 2026;
       $('fsbYearEnd').value = S.meta.yearEnd ?? 2027;
       $('fsbPaidFlag').value = S.meta.paidFlag ?? 'x';
+      $('fsbApplyDate').value = S.meta.applyDate || computeApplyRange(S.meta.mondayDate, !!S.meta.includeSaturday);
 
       const sTH = buildLevelAddTkbData('TH', S);
       const sTHCS = buildLevelAddTkbData('THCS', S);
@@ -4764,7 +4781,7 @@
     $('btnExpTeacherDeptXlsx').addEventListener('click', () => exportTeacherByDeptXlsx(getViewState()));
     $('btnExpTeacherMatrixXlsx').addEventListener('click', () => exportTeacherMatrixXlsx(getViewState()));
     $('btnExpSingleGvXlsx').addEventListener('click', () => { if ($('scViewMode').value === 'teacher') exportSingleTeacherXlsx($('scEntity').value, getViewState()); });
-    ['fsbTermNum', 'fsbTermThcs', 'fsbYearStart', 'fsbYearEnd', 'fsbPaidFlag'].forEach(id => {
+    ['fsbTermNum', 'fsbTermThcs', 'fsbYearStart', 'fsbYearEnd', 'fsbPaidFlag', 'fsbApplyDate'].forEach(id => {
       $(id).addEventListener('change', () => {
         if (!ensureEditable()) { renderExportTab(); return; }
         STATE.meta.termNum = Number($('fsbTermNum').value) || 1;
@@ -4772,6 +4789,9 @@
         STATE.meta.yearStart = Number($('fsbYearStart').value) || 2026;
         STATE.meta.yearEnd = Number($('fsbYearEnd').value) || 2027;
         STATE.meta.paidFlag = $('fsbPaidFlag').value.trim();
+        const customApply = $('fsbApplyDate').value.trim();
+        STATE.meta.applyDate = customApply || computeApplyRange(STATE.meta.mondayDate, !!STATE.meta.includeSaturday);
+        refreshTopCounters();
         persist(); renderExportTab();
       });
     });
