@@ -348,10 +348,19 @@
       border: 1.7px solid #1E293B;
       color: #0F172A;
       padding: 2px 4px;
-      font-size: 19.5px;
+      font-size: 18px;
       font-weight: 800;
       white-space: nowrap;
       letter-spacing: -0.02em;
+      gap: 1px;
+    }
+    .tkb-time .time-meta {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #1E293B;
+      line-height: 1.05;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
     }
 
     .tkb-hr {
@@ -1043,31 +1052,54 @@
         const hdr = rows[headerIdx].map(c => String(c || '').trim());
         const hdrLower = hdr.map(c => c.toLowerCase());
         const isFlat = hdrLower.includes('lớp') && (hdrLower.includes('môn') || hdrLower.includes('môn học'));
+        const iD = hdrLower.indexOf('thứ');
+        const iS = hdrLower.indexOf('buổi');
+        const iP = hdrLower.indexOf('tiết');
+
+        // Pass 1: tự nhận diện 4 hay 5 tiết mỗi buổi
+        let hasMorning5 = false, maxRawP = 0;
+        for (let r = headerIdx + 1; r < rows.length; r++) {
+          const row = rows[r]; if (!row) continue;
+          const rp = parseInt(String(row[iP] || '').trim(), 10);
+          if (!isNaN(rp)) {
+            if (rp > maxRawP) maxRawP = rp;
+            const rs = iS >= 0 ? normalizeSession(row[iS]) : '';
+            if (rs === 'S' && rp === 5) hasMorning5 = true;
+          }
+        }
+        const sessSize = (hasMorning5 || maxRawP >= 9) ? 5 : 4;
+
+        const resolveSP = (rawS, rawP) => {
+          if (isNaN(rawP) || rawP < 1 || rawP > sessSize * 2) return null;
+          let s = rawS || '';
+          let p = rawP;
+          if (!s) {
+            if (rawP > sessSize) { s = 'C'; p = rawP - sessSize; }
+            else { s = 'S'; p = rawP; }
+          } else if (s === 'C' && rawP > sessSize) {
+            p = rawP - sessSize;
+          }
+          if (p < 1 || p > sessSize) return null;
+          return { s, p };
+        };
 
         if (isFlat) {
           const iC = hdrLower.indexOf('lớp');
-          const iD = hdrLower.indexOf('thứ');
-          const iS = hdrLower.indexOf('buổi');
-          const iP = hdrLower.indexOf('tiết');
           const iSub = hdrLower.findIndex(x => x === 'môn' || x === 'môn học');
           const iT = hdrLower.findIndex(x => x === 'giáo viên' || x === 'gv');
           for (let r = headerIdx + 1; r < rows.length; r++) {
             const row = rows[r];
             const c = String(row[iC] || '').trim();
             const d = normalizeDay(row[iD]);
-            let s = iS >= 0 ? normalizeSession(row[iS]) : '';
-            let p = parseInt(String(row[iP] || '').trim(), 10);
-            if (!s && p >= 5) { s = 'C'; p -= 4; } else if (!s) { s = 'S'; }
+            const rawS = iS >= 0 ? normalizeSession(row[iS]) : '';
+            const sp = resolveSP(rawS, parseInt(String(row[iP] || '').trim(), 10));
             const sub = String(row[iSub] || '').trim();
             const t = iT >= 0 ? String(row[iT] || '').trim() : '';
-            if (!c || !d || d > 7 || !p || p < 1 || p > 5 || !sub) continue;
+            if (!c || !d || d > 7 || !sp || !sub) continue;
             classSet.add(c); if (t) teacherSet.add(t);
-            records.push({ d, s, p, c, sub, t });
+            records.push({ d, s: sp.s, p: sp.p, c, sub, t });
           }
         } else {
-          const iD = hdrLower.indexOf('thứ');
-          const iS = hdrLower.indexOf('buổi');
-          const iP = hdrLower.indexOf('tiết');
           const classCols = [];
           for (let c = 0; c < hdr.length; c++) {
             if (c === iD || c === iS || c === iP) continue;
@@ -1085,15 +1117,15 @@
             const rawP = iP >= 0 ? String(row[iP] || '').trim() : '';
             if (rawD) { const nd = normalizeDay(rawD); if (nd) curD = nd; }
             if (rawS) { const ns = normalizeSession(rawS); if (ns) curS = ns; }
-            const p = parseInt(rawP, 10);
-            if (!curD || curD < 2 || curD > 7 || !curS || isNaN(p) || p < 1 || p > 5) continue;
+            const sp = resolveSP(iS >= 0 ? curS : '', parseInt(rawP, 10));
+            if (!curD || curD < 2 || curD > 7 || !sp) continue;
             for (const col of classCols) {
               const val = row[col.idx];
               if (!val || !String(val).trim()) continue;
               const parsed = splitSubTeacher(val);
               if (!parsed) continue;
               classSet.add(col.name); if (parsed.t) teacherSet.add(parsed.t);
-              records.push({ d: curD, s: curS, p, c: col.name, sub: parsed.sub, t: parsed.t });
+              records.push({ d: curD, s: sp.s, p: sp.p, c: col.name, sub: parsed.sub, t: parsed.t });
             }
           }
         }
@@ -1106,7 +1138,6 @@
         applyDate
       };
     }
-
     /* ============================================================
        ĐỒNG BỘ GOOGLE SHEET TRỰC TIẾP
        ============================================================ */
@@ -1293,7 +1324,7 @@
       let minT = 99;
       timeEls.forEach(t => {
         const sp = t.querySelector('.fit-txt') || t;
-        fitSingleLine(sp, Math.max(60, t.clientWidth - 10), Math.max(20, t.clientHeight - 4), 13, 21);
+        fitSingleLine(sp, Math.max(60, t.clientWidth - 10), Math.max(18, t.clientHeight - (t.querySelector('.time-meta') ? 17 : 4)), 12, 19.5);
         minT = Math.min(minT, parseFloat(sp.style.fontSize) || 19);
       });
       if (minT < 99) timeEls.forEach(t => { (t.querySelector('.fit-txt') || t).style.fontSize = minT.toFixed(2) + 'px'; });
@@ -1476,8 +1507,11 @@
         html += `<div class="tkb-hr" style="grid-column:2 / -1;grid-row:2">${HR_STAR_SVG}<span class="hr-text">Sinh hoạt đầu giờ</span></div>`;
       }
 
+      const maxSessP = lessonSlots.some(sl => sl.p === 5) ? 5 : 4;
       const matrix = lessonSlots.map((slot, rIdx) => {
-        html += `<div class="tkb-time" style="grid-column:1;grid-row:${rIdx + 3}"><span class="fit-txt">${escapeHtml(slot.label)}</span></div>`;
+        const pGlobal = (slot.s === 'C' ? maxSessP : 0) + slot.p;
+        const metaTxt = `${slot.s === 'S' ? 'Sáng' : 'Chiều'} • Tiết ${pGlobal}`;
+        html += `<div class="tkb-time" style="grid-column:1;grid-row:${rIdx + 3}"><span class="time-meta">${metaTxt}</span><span class="fit-txt">${escapeHtml(slot.label)}</span></div>`;
         return activeDays.map(day => {
           const matches = filtered.filter(r => r.d === day && r.s === slot.s && r.p === slot.p);
           if (!matches.length) return { matches: [], mergeable: false, key: '', isEvt: false, isRest: false };
@@ -1490,7 +1524,7 @@
             const ownerKey = isTeacher ? (m.c || '') : (m.t || '');
             const key = isEvt
               ? `EVT:${normSub.toUpperCase()}`
-              : `SUB:${normSub.toUpperCase()}|${ownerKey.toUpperCase().trim()}`;
+              : `SUB:${slot.s}|${normSub.toUpperCase()}|${ownerKey.toUpperCase().trim()}`;
             return { matches, mergeable, key, isEvt, isRest };
           }
           return { matches, mergeable: false, key: '', isEvt: false, isRest: false };
@@ -1718,6 +1752,8 @@
             drawText(ctx, box.querySelector('.hdr-vi'), wrapRect, invS, S, cx);
             drawText(ctx, box.querySelector('.hdr-en'), wrapRect, invS, S, cx);
           } else if (box.classList.contains('tkb-time')) {
+            const tm = box.querySelector('.time-meta');
+            if (tm) drawText(ctx, tm, wrapRect, invS, S, cx);
             drawText(ctx, box.querySelector('.fit-txt') || box, wrapRect, invS, S, cx);
           } else if (box.classList.contains('tkb-hr')) {
             const starEl = box.querySelector('svg');
@@ -1774,11 +1810,12 @@
       const lines = [['Thứ', 'Buổi', 'Tiết', ...classes].join(',')];
       const esc = v => { const s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
       const dlDays = STATE.records.some(r => r.d === 7) ? [2, 3, 4, 5, 6, 7] : DAYS;
-      const dlPeriods = STATE.records.some(r => r.p === 5) ? [1, 2, 3, 4, 5] : [1, 2, 3, 4];
+      const dlMaxP = STATE.records.some(r => r.p === 5) ? 5 : 4;
+      const dlPeriods = dlMaxP === 5 ? [1, 2, 3, 4, 5] : [1, 2, 3, 4];
       dlDays.forEach(d => {
         ['S', 'C'].forEach(sess => {
           dlPeriods.forEach(p => {
-            const row = [d, sess, p];
+            const row = [d, sess, (sess === 'C' ? dlMaxP : 0) + p];
             classes.forEach(c => {
               const ms = STATE.records.filter(r => r.d === d && r.s === sess && r.p === p && r.c === c);
               row.push(esc(ms.map(m => m.t ? `${m.sub}-${m.t}` : m.sub).join(' / ')));
