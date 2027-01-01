@@ -229,6 +229,8 @@
     table.data-table tbody tr:hover { background: #F8FAFC; }
     table.data-table tbody tr.row-warn { background: #FFFBEB; }
     table.data-table tbody tr.row-err { background: #FEF2F2; }
+    table.data-table tbody tr.row-zero { background: #F8FAFC; color: #64748B; }
+    table.data-table tbody tr.row-zero td input[type="number"] { color: #0F172A; font-weight: 700; }
     table.data-table tbody tr.row-active { background: #FFEDD5 !important; }
     .td-c { text-align: center !important; }
     .td-r { text-align: right !important; }
@@ -328,6 +330,12 @@
       min-height: 460px;
     }
     @media (max-width: 900px) { .vs-body { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .brand-group, .week-box, .history-box { width: 100%; flex-wrap: wrap; }
+      .week-box span, .history-box span { white-space: nowrap; }
+      .history-box select { flex: 1 1 160px; min-width: 0; max-width: 100%; }
+      .top-actions { width: 100%; }
+    }
 
     .vs-sidebar {
       background: #F8FAFC;
@@ -787,14 +795,17 @@
       <div class="panel-card">
         <div class="panel-title">
           <span>Thêm / Cập nhật Phân công chuyên môn (PCCM)</span>
-          <button type="button" class="btn btn-vs" id="btnSyncPccmFromTkb">↻ Trích lại PCCM từ TKB hiện tại</button>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#334155;font-weight:600;cursor:pointer" title="Khi trích lại PCCM hoặc nhập CSV, các giáo viên/phân công không có tiết tuần này vẫn được giữ lại với số tiết = 0"><input type="checkbox" id="optKeepZeroPccm" checked /> Giữ lại dòng không dạy (0 tiết)</label>
+            <button type="button" class="btn btn-vs" id="btnSyncPccmFromTkb">↻ Trích lại PCCM từ TKB hiện tại</button>
+          </div>
         </div>
         <div class="form-row">
           <input type="hidden" id="pcEditId" />
           <div class="field"><label>Lớp *</label><select id="pcClass" style="min-width:110px"></select></div>
           <div class="field"><label>Môn học *</label><input type="text" id="pcSubject" list="dlSubjects" placeholder="Chọn/gõ môn..." style="width:210px" /></div>
           <div class="field"><label>Giáo viên *</label><select id="pcTeacher" style="min-width:200px"></select></div>
-          <div class="field"><label>Số tiết/tuần</label><input type="number" id="pcPeriods" value="2" min="1" max="20" style="width:85px" /></div>
+          <div class="field"><label>Số tiết/tuần</label><input type="number" id="pcPeriods" value="2" min="0" max="20" style="width:85px" /></div>
           <div class="field"><label>Dạng tiết</label>
             <select id="pcBlock">
               <option value="1">Tiết đơn (1)</option>
@@ -814,6 +825,8 @@
               <select id="pcFilterLevel"><option value="">Tất cả cấp</option><option value="TH">Cấp 1 (TH)</option><option value="THCS">Cấp 2 (THCS)</option><option value="THPT">Cấp 3 (THPT)</option></select>
               <select id="pcFilterClass"><option value="">Tất cả lớp</option></select>
               <select id="pcFilterTeacher"><option value="">Tất cả GV</option></select>
+              <select id="pcFilterStatus"><option value="">Tất cả trạng thái</option><option value="active">Đang dạy (&gt;0 tiết)</option><option value="zero">Tạm nghỉ (0 tiết)</option></select>
+              <button type="button" class="btn btn-danger btn-sm" id="btnClearZeroPccm" style="display:none" title="Xóa vĩnh viễn các dòng PCCM đang ở 0 tiết">Xóa dòng 0 tiết</button>
             </div>
           </div>
           <div class="table-wrap scroll-table">
@@ -1207,7 +1220,8 @@
 
         <div class="exp-card">
           <h3>4. Sao lưu &amp; Khôi phục (JSON / CSV)</h3>
-          <p>Vì <code>localStorage</code> lưu theo từng trình duyệt/máy tính, hãy tải file <b>.json</b> sao lưu sau mỗi lần hoàn thiện danh mục, PCCM, ràng buộc và lịch sử các tuần.</p>
+          <p>Vì <code>localStorage</code> lưu theo từng trình duyệt/máy tính, hãy tải file <b>.json</b> sao lưu sau mỗi lần hoàn thiện danh mục, PCCM, ràng buộc và lịch sử các tuần. Khi bấm <b>Nhập TKB (.csv)</b>, hệ thống tự nhận cả <code>Tiết 1–4</code> lẫn <code>1–8 / 1–10</code> (có hoặc không có cột <b>Buổi</b>).</p>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#334155;font-weight:600;cursor:pointer"><input type="checkbox" id="optAutoSyncOnCsv" checked /> Tự động trích lại PCCM &amp; nhận ngày áp dụng từ dòng đầu CSV (giữ lại phân công 0 tiết nếu bật ở Tab 2)</label>
           <div class="exp-actions">
             <button type="button" class="btn btn-blue" id="btnBackupJson">Tải sao lưu (.json)</button>
             <label class="btn" style="cursor:pointer">Khôi phục (.json)<input type="file" id="inpRestoreJson" accept=".json" style="display:none" /></label>
@@ -1571,6 +1585,115 @@
       const f = x => `${String(x.getDate()).padStart(2,'0')}/${String(x.getMonth()+1).padStart(2,'0')}/${x.getFullYear()}`;
       return `${f(dt)} đến ${f(end)}`;
     }
+    function normalizeCsvDay(v) {
+      const s = String(v || '').trim().toLowerCase();
+      if (/^2$|^t2$|^thứ\s*2$|^thứ\s*hai$|^thu\s*2$|^thu\s*hai$|^mon/.test(s)) return 2;
+      if (/^3$|^t3$|^thứ\s*3$|^thứ\s*ba$|^thu\s*3$|^thu\s*ba$|^tue/.test(s)) return 3;
+      if (/^4$|^t4$|^thứ\s*4$|^thứ\s*tư$|^thu\s*4$|^thu\s*tu$|^wed/.test(s)) return 4;
+      if (/^5$|^t5$|^thứ\s*5$|^thứ\s*năm$|^thu\s*5$|^thu\s*nam$|^thurs|^thu$/.test(s)) return 5;
+      if (/^6$|^t6$|^thứ\s*6$|^thứ\s*sáu$|^thu\s*6$|^thu\s*sau$|^fri/.test(s)) return 6;
+      if (/^7$|^t7$|^thứ\s*7$|^thứ\s*bảy$|^thứ\s*bẩy$|^thu\s*7$|^thu\s*bay$|^sat/.test(s)) return 7;
+      return 0;
+    }
+    function normalizeCsvSession(v) {
+      const s = String(v || '').trim().toUpperCase();
+      if (s === 'S' || s.startsWith('SÁNG') || s.startsWith('SANG')) return 'S';
+      if (s === 'C' || s.startsWith('CHIỀU') || s.startsWith('CHIEU')) return 'C';
+      return '';
+    }
+    function dmyToIso(dmy) {
+      const m = String(dmy || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (!m) return '';
+      const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+      const dt = new Date(y, mo - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return '';
+      return formatIsoLocal(dt);
+    }
+    function extractApplyInfoFromRows(rows, headerIdx, includeSatFallback) {
+      const limit = Math.min(rows.length, Math.max(4, headerIdx > 0 ? headerIdx : 4));
+      const pad2 = n => String(n).padStart(2, '0');
+      const normDmy = s => {
+        const p = s.split('/');
+        return `${pad2(Number(p[0]))}/${pad2(Number(p[1]))}/${p[2]}`;
+      };
+      for (let i = 0; i < limit; i++) {
+        if (i === headerIdx) break;
+        const line = (rows[i] || []).join(' ').normalize('NFC');
+        const mRange = line.match(/(\d{1,2}\/\d{1,2}\/\d{4})\s*(?:đến(?:\s*ngày)?|-|–)\s*(\d{1,2}\/\d{1,2}\/\d{4})/i);
+        if (mRange) {
+          const sIso = dmyToIso(mRange[1]);
+          const eIso = dmyToIso(mRange[2]);
+          if (sIso && eIso) {
+            return {
+              mondayDate: getMondayOfIso(sIso),
+              applyDate: `${normDmy(mRange[1])} đến ${normDmy(mRange[2])}`
+            };
+          }
+        }
+        const mSingle = line.match(/(\d{1,2}\/\d{1,2}\/\d{4})/);
+        if (mSingle) {
+          const sIso = dmyToIso(mSingle[1]);
+          if (sIso) {
+            const mon = getMondayOfIso(sIso);
+            return {
+              mondayDate: mon,
+              applyDate: computeApplyRange(mon, !!includeSatFallback)
+            };
+          }
+        }
+      }
+      return null;
+    }
+    function rebuildPccmFromTimetable(timetable, prevAssignments, classesArr, keepZero = true) {
+      const pccmKey = (c, sub, t) => `${c}|||${normalizeMergeText(sub).toLowerCase()}|||${normalizeMergeText(t || '').toLowerCase()}`;
+      const prevMetaMap = new Map();
+      (prevAssignments || []).forEach(a => {
+        const pk = pccmKey(a.classId, a.subject, a.teacher);
+        const bs = Number(a.blockSize) === 2 ? 2 : 1;
+        if (!prevMetaMap.has(pk)) {
+          prevMetaMap.set(pk, { classId: a.classId, subject: a.subject, teacher: a.teacher || '', blockSize: bs });
+        } else if (bs === 2) {
+          prevMetaMap.get(pk).blockSize = 2;
+        }
+      });
+      const classRank = new Map();
+      (classesArr || []).forEach((c, idx) => classRank.set(c.id, idx));
+
+      const map = new Map();
+      (timetable || []).forEach(r => {
+        if (r.ph) return;
+        const pk = pccmKey(r.c, r.sub, r.t);
+        if (!map.has(pk)) {
+          map.set(pk, { classId: r.c, subject: r.sub, teacher: r.t || '', periods: 0 });
+        }
+        map.get(pk).periods += 1;
+      });
+
+      const entries = [];
+      map.forEach((info, pk) => {
+        const prev = prevMetaMap.get(pk);
+        const blockSize = (prev && prev.blockSize === 2) ? 2 : 1;
+        entries.push({ classId: info.classId, subject: info.subject, teacher: info.teacher, periods: info.periods, blockSize });
+      });
+
+      if (keepZero) {
+        prevMetaMap.forEach((prev, pk) => {
+          if (!map.has(pk)) {
+            entries.push({ classId: prev.classId, subject: prev.subject, teacher: prev.teacher, periods: 0, blockSize: prev.blockSize });
+          }
+        });
+      }
+
+      entries.sort((a, b) => {
+        const ra = classRank.has(a.classId) ? classRank.get(a.classId) : 9999;
+        const rb = classRank.has(b.classId) ? classRank.get(b.classId) : 9999;
+        const za = a.periods > 0 ? 0 : 1;
+        const zb = b.periods > 0 ? 0 : 1;
+        return (ra - rb) || a.classId.localeCompare(b.classId, 'vi') || (za - zb) || a.subject.localeCompare(b.subject, 'vi') || a.teacher.localeCompare(b.teacher, 'vi');
+      });
+      return entries.map((e, i) => ({ id: `PC${String(i + 1).padStart(3, '0')}`, ...e }));
+    }
     function ensureMetaDefaults(obj) {
       if (!obj.meta) obj.meta = {};
       if (!obj.meta.mondayDate) obj.meta.mondayDate = '2026-12-21';
@@ -1579,6 +1702,7 @@
       if (obj.meta.yearStart == null) obj.meta.yearStart = 2026;
       if (obj.meta.yearEnd == null) obj.meta.yearEnd = 2027;
       if (obj.meta.paidFlag == null) obj.meta.paidFlag = 'x';
+      if (obj.meta.keepZeroPccm === undefined) obj.meta.keepZeroPccm = true;
       if (!obj.meta.applyDate) obj.meta.applyDate = computeApplyRange(obj.meta.mondayDate, !!obj.meta.includeSaturday);
       if (!Array.isArray(obj.history)) obj.history = [];
       if (Array.isArray(obj.teachers)) {
@@ -1748,7 +1872,7 @@
       const S = getViewState();
       const m = {};
       S.assignments.forEach(a => {
-        if (!a.teacher) return;
+        if (!a.teacher || Number(a.periods || 0) <= 0) return;
         const lv = getLevelOf(a.classId);
         (m[a.teacher] = m[a.teacher] || new Set()).add(lv);
       });
@@ -2125,6 +2249,8 @@
     function renderPccm() {
       const S = getViewState();
       const totalP = S.assignments.reduce((s, a) => s + Number(a.periods || 0), 0);
+      const activeCnt = S.assignments.filter(a => Number(a.periods || 0) > 0).length;
+      const zeroCnt = S.assignments.length - activeCnt;
       const placedP = S.timetable.filter(r => !r.ph).length;
       const missingU = S.teachers.filter(t => !t.username).length;
       const lvlMap = getTeacherLevelsMap();
@@ -2133,7 +2259,7 @@
       $('pccmKpis').innerHTML = `
         <div class="kpi-card"><div class="kpi-val">${S.classes.length}</div><div class="kpi-lbl">Lớp / Nhóm tách hệ</div></div>
         <div class="kpi-card blue"><div class="kpi-val">${S.teachers.length}</div><div class="kpi-lbl">Giáo viên (${mixCnt} liên cấp)</div></div>
-        <div class="kpi-card green"><div class="kpi-val">${totalP}</div><div class="kpi-lbl">Tổng tiết PCCM / tuần</div></div>
+        <div class="kpi-card green"><div class="kpi-val">${totalP}</div><div class="kpi-lbl">Tổng tiết PCCM (${activeCnt} đang dạy${zeroCnt ? ` • ${zeroCnt} tạm nghỉ` : ''})</div></div>
         <div class="kpi-card ${placedP===totalP?'green':'red'}"><div class="kpi-val">${placedP} / ${totalP}</div><div class="kpi-lbl">Đã xếp trên TKB</div></div>
         <div class="kpi-card ${missingU?'':'green'}"><div class="kpi-val">${missingU}</div><div class="kpi-lbl">GV thiếu username FPT</div></div>
       `;
@@ -2141,28 +2267,44 @@
       const fL = $('pcFilterLevel').value;
       const fC = $('pcFilterClass').value;
       const fT = $('pcFilterTeacher').value;
-      const rows = S.assignments.filter(a =>
-        (!fL || getLevelOf(a.classId) === fL) &&
-        (!fC || a.classId === fC) &&
-        (!fT || a.teacher === fT)
-      );
+      const fSt = $('pcFilterStatus') ? $('pcFilterStatus').value : '';
+      const btnClrZ = $('btnClearZeroPccm');
+      if (btnClrZ) {
+        btnClrZ.style.display = zeroCnt > 0 ? '' : 'none';
+        btnClrZ.textContent = `Xóa ${zeroCnt} dòng 0 tiết`;
+      }
+      const rows = S.assignments.filter(a => {
+        const pVal = Number(a.periods || 0);
+        if (fL && getLevelOf(a.classId) !== fL) return false;
+        if (fC && a.classId !== fC) return false;
+        if (fT && a.teacher !== fT) return false;
+        if (fSt === 'active' && pVal <= 0) return false;
+        if (fSt === 'zero' && pVal > 0) return false;
+        return true;
+      });
 
       $('tblPccmBody').innerHTML = rows.map((a, idx) => {
+        const pVal = Number(a.periods || 0);
         const pl = getPlacedCount(a.classId, a.subject, a.teacher);
-        const clsDiff = pl !== a.periods ? 'row-warn' : '';
+        const clsDiff = pl !== pVal ? 'row-warn' : (pVal === 0 ? 'row-zero' : '');
+        const badgeHtml = pl === pVal
+          ? (pVal === 0
+              ? '<span class="badge b-gray" title="Tạm nghỉ tuần này — giữ lại để chỉ cần đổi số tiết khi dạy lại">0/0</span>'
+              : `<span class="badge b-ok">${pl}/${pVal}</span>`)
+          : `<span class="badge ${pl < pVal ? 'b-mix' : 'b-err'}">${pl}/${pVal}</span>`;
         return `<tr class="${clsDiff}">
           <td class="td-c">${idx + 1}</td>
           <td><b>${esc(a.classId)}</b></td>
           <td>${esc(a.subject)}</td>
-          <td>${esc(a.teacher || '—')}</td>
-          <td class="td-c"><input type="number" min="1" max="20" value="${a.periods}" style="width:52px;text-align:center;padding:2px 4px" onchange="updatePccmField('${a.id}','periods',Number(this.value))" /></td>
+          <td>${esc(a.teacher || '—')}${pVal === 0 ? ' <span class="badge b-gray" style="font-size:9.5px">Tạm nghỉ</span>' : ''}</td>
+          <td class="td-c"><input type="number" min="0" max="20" value="${pVal}" style="width:52px;text-align:center;padding:2px 4px" onchange="updatePccmField('${a.id}','periods',this.value)" /></td>
           <td class="td-c">
             <select style="padding:2px 4px;font-size:11px" onchange="updatePccmField('${a.id}','blockSize',Number(this.value))">
-              <option value="1" ${a.blockSize===1?'selected':''}>Đơn</option>
-              <option value="2" ${a.blockSize===2?'selected':''}>Đôi</option>
+              <option value="1" ${Number(a.blockSize)===2?'':'selected'}>Đơn</option>
+              <option value="2" ${Number(a.blockSize)===2?'selected':''}>Đôi</option>
             </select>
           </td>
-          <td class="td-c"><span class="badge ${pl===a.periods?'b-ok':(pl<a.periods?'b-mix':'b-err')}">${pl}/${a.periods}</span></td>
+          <td class="td-c">${badgeHtml}</td>
           <td class="td-c">
             <button type="button" class="btn btn-sm" onclick="editPccm('${a.id}')">✎</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="deletePccm('${a.id}')">✕</button>
@@ -2174,30 +2316,38 @@
       if (UI.sumMode === 'gv') {
         $('tblSumHead').innerHTML = '<tr><th>Giáo viên</th><th class="td-c">Cấp</th><th class="td-c">PCCM</th><th class="td-c">Đã xếp</th><th class="td-c">Lệch</th></tr>';
         $('tblSumBody').innerHTML = S.teachers.map(t => {
-          const pccm = S.assignments.filter(a => a.teacher === t.name).reduce((s, a) => s + a.periods, 0);
+          const tRows = S.assignments.filter(a => a.teacher === t.name);
+          const pccm = tRows.reduce((s, a) => s + Number(a.periods || 0), 0);
+          const tZero = tRows.filter(a => Number(a.periods || 0) === 0).length;
           const pl = S.timetable.filter(r => !r.ph && r.t === t.name).length;
           const diff = pl - pccm;
           const lvs = lvlMap[t.name] ? Array.from(lvlMap[t.name]).sort().join('/') : '—';
-          return `<tr style="cursor:pointer" class="${fT===t.name?'row-active':''}" onclick="filterPccmTeacher('${esc(t.name).replace(/'/g,"\\'")}')">
-            <td><b>${esc(t.name)}</b></td>
+          const diffBadge = diff === 0
+            ? (pccm === 0 ? '<span class="badge b-gray" title="Không dạy tuần này">0</span>' : '<span class="badge b-ok">0</span>')
+            : `<span class="badge ${diff<0?'b-mix':'b-err'}">${diff>0?'+':''}${diff}</span>`;
+          return `<tr style="cursor:pointer" class="${fT===t.name?'row-active':''}${pccm===0&&pl===0?' row-zero':''}" onclick="filterPccmTeacher('${esc(t.name).replace(/'/g,"\\'")}')">
+            <td><b>${esc(t.name)}</b>${tZero ? ` <span style="font-size:10px;color:#64748B" title="Có ${tZero} dòng giữ lại ở 0 tiết">(${tZero}×0)</span>` : ''}</td>
             <td class="td-c"><span style="font-size:10.5px">${esc(lvs)}</span></td>
             <td class="td-c"><b>${pccm}</b></td>
             <td class="td-c">${pl}</td>
-            <td class="td-c">${diff===0?'<span class="badge b-ok">0</span>':`<span class="badge ${diff<0?'b-mix':'b-err'}">${diff>0?'+':''}${diff}</span>`}</td>
+            <td class="td-c">${diffBadge}</td>
           </tr>`;
         }).join('');
       } else {
         $('tblSumHead').innerHTML = '<tr><th>Lớp</th><th class="td-c">PCCM</th><th class="td-c">Đã xếp</th><th class="td-c">Mục tiêu</th><th class="td-c">Lệch</th></tr>';
         $('tblSumBody').innerHTML = S.classes.map(c => {
-          const pccm = S.assignments.filter(a => a.classId === c.id).reduce((s, a) => s + a.periods, 0);
+          const pccm = S.assignments.filter(a => a.classId === c.id).reduce((s, a) => s + Number(a.periods || 0), 0);
           const pl = S.timetable.filter(r => !r.ph && r.c === c.id).length;
           const diff = pl - pccm;
-          return `<tr style="cursor:pointer" class="${fC===c.id?'row-active':''}" onclick="filterPccmClass('${esc(c.id)}')">
+          const diffBadge = diff === 0
+            ? (pccm === 0 ? '<span class="badge b-gray" title="Không có tiết tuần này">0</span>' : '<span class="badge b-ok">0</span>')
+            : `<span class="badge ${diff<0?'b-mix':'b-err'}">${diff>0?'+':''}${diff}</span>`;
+          return `<tr style="cursor:pointer" class="${fC===c.id?'row-active':''}${pccm===0&&pl===0?' row-zero':''}" onclick="filterPccmClass('${esc(c.id)}')">
             <td><b>${esc(c.id)}</b></td>
             <td class="td-c"><b>${pccm}</b></td>
             <td class="td-c">${pl}</td>
             <td class="td-c">${c.targetPeriods || '—'}</td>
-            <td class="td-c">${diff===0?'<span class="badge b-ok">0</span>':`<span class="badge ${diff<0?'b-mix':'b-err'}">${diff>0?'+':''}${diff}</span>`}</td>
+            <td class="td-c">${diffBadge}</td>
           </tr>`;
         }).join('');
       }
@@ -2217,7 +2367,14 @@
       if (!ensureEditable()) { renderPccm(); return; }
       const a = STATE.assignments.find(x => x.id === id);
       if (!a) return;
-      a[key] = Math.max(1, val || 1);
+      if (key === 'periods') {
+        const n = Number(val);
+        a.periods = isNaN(n) ? 0 : Math.max(0, Math.min(20, Math.round(n)));
+      } else if (key === 'blockSize') {
+        a.blockSize = Number(val) === 2 ? 2 : 1;
+      } else {
+        a[key] = Math.max(1, Number(val) || 1);
+      }
       persist(); renderPccm();
     };
     window.editPccm = id => {
@@ -2997,7 +3154,7 @@
         : `Sửa tiết: Lớp ${c} • ${DAY_NAME[d]} • ${fmtSessPeriod(s, p)}`;
       const pccmCls = STATE.assignments.filter(a => a.classId === c);
       $('smPccmPick').innerHTML = '<option value="">-- Chọn từ PCCM --</option>' +
-        pccmCls.map(a => `<option value="${esc(a.subject)}|||${esc(a.teacher)}">${esc(a.subject)} — ${esc(a.teacher || 'Chưa GV')}</option>`).join('');
+        pccmCls.map(a => `<option value="${esc(a.subject)}|||${esc(a.teacher)}">${esc(a.subject)} — ${esc(a.teacher || 'Chưa GV')}${Number(a.periods || 0) === 0 ? ' (0 tiết • tạm nghỉ)' : ` (${a.periods} tiết)`}</option>`).join('');
       const rec = STATE.timetable.find(r => r.c === c && r.d === d && r.s === s && r.p === p);
       $('smSubject').value = rec ? rec.sub : '';
       $('smTeacher').value = rec ? (rec.t || '') : '';
@@ -4201,6 +4358,7 @@
       $('optPeriodsPerSess').value = String(S.meta.periodsPerSession || 4);
       $('scMergeEvents').checked = UI.mergeEvents !== false;
       $('scMergeSame').checked = !!UI.mergeSame;
+      if ($('optKeepZeroPccm')) $('optKeepZeroPccm').checked = S.meta.keepZeroPccm !== false;
       refreshAllSelects();
       refreshTopCounters();
       renderCatalog();
@@ -4392,39 +4550,58 @@
     $('btnSavePccm').addEventListener('click', () => {
       if (!ensureEditable()) return;
       const classId = $('pcClass').value, subject = $('pcSubject').value.trim(), teacher = $('pcTeacher').value;
-      const periods = Math.max(1, Number($('pcPeriods').value) || 1), blockSize = Number($('pcBlock').value) || 1;
+      const rawP = Number($('pcPeriods').value);
+      const periods = isNaN(rawP) ? 0 : Math.max(0, Math.min(20, Math.round(rawP)));
+      const blockSize = Number($('pcBlock').value) === 2 ? 2 : 1;
       if (!classId || !subject) { showToast('Chọn lớp và nhập môn học!'); return; }
       const eid = $('pcEditId').value;
       if (eid) {
         const a = STATE.assignments.find(x => x.id === eid);
         if (a) Object.assign(a, { classId, subject, teacher, periods, blockSize });
       } else {
-        const exist = STATE.assignments.find(a => a.classId === classId && a.subject === subject && a.teacher === teacher);
-        if (exist) { exist.periods += periods; exist.blockSize = blockSize; }
+        const ns = normalizeMergeText(subject).toLowerCase();
+        const nt = normalizeMergeText(teacher || '').toLowerCase();
+        const exist = STATE.assignments.find(a =>
+          a.classId === classId &&
+          normalizeMergeText(a.subject).toLowerCase() === ns &&
+          normalizeMergeText(a.teacher || '').toLowerCase() === nt
+        );
+        if (exist) { exist.periods = Number(exist.periods || 0) + periods; exist.blockSize = blockSize; }
         else STATE.assignments.push({ id: `PC${Date.now()}`, classId, subject, teacher, periods, blockSize });
       }
       $('pcEditId').value = ''; $('pcSubject').value = ''; $('btnCancelPccm').style.display = 'none';
       persist(); renderPccm(); showToast('Đã lưu phân công!');
     });
     $('btnCancelPccm').addEventListener('click', () => { $('pcEditId').value = ''; $('pcSubject').value = ''; $('btnCancelPccm').style.display = 'none'; });
-    ['pcFilterLevel','pcFilterClass','pcFilterTeacher'].forEach(id => $(id).addEventListener('change', renderPccm));
+    ['pcFilterLevel','pcFilterClass','pcFilterTeacher','pcFilterStatus'].forEach(id => $(id).addEventListener('change', renderPccm));
+    $('optKeepZeroPccm').addEventListener('change', e => {
+      if (!ensureEditable()) { e.target.checked = getViewState().meta.keepZeroPccm !== false; return; }
+      STATE.meta.keepZeroPccm = e.target.checked;
+      persist();
+      showToast(e.target.checked ? 'Sẽ giữ lại phân công không dạy ở 0 tiết!' : 'Khi đồng bộ lại PCCM sẽ bỏ các dòng không dạy.');
+    });
+    $('btnClearZeroPccm').addEventListener('click', () => {
+      if (!ensureEditable()) return;
+      const zCnt = STATE.assignments.filter(a => Number(a.periods || 0) === 0).length;
+      if (!zCnt) return;
+      if (!confirm(`Xóa vĩnh viễn ${zCnt} dòng PCCM đang ở 0 tiết (tạm nghỉ)?`)) return;
+      STATE.assignments = STATE.assignments.filter(a => Number(a.periods || 0) > 0);
+      persist(); renderAll(); showToast(`Đã xóa ${zCnt} dòng PCCM 0 tiết`);
+    });
     $('sumModeGv').addEventListener('click', () => { UI.sumMode = 'gv'; $('sumModeGv').classList.add('active'); $('sumModeCls').classList.remove('active'); renderPccm(); });
     $('sumModeCls').addEventListener('click', () => { UI.sumMode = 'cls'; $('sumModeCls').classList.add('active'); $('sumModeGv').classList.remove('active'); renderPccm(); });
     $('btnSyncPccmFromTkb').addEventListener('click', () => {
       if (!ensureEditable()) return;
-      if (!confirm('Trích lại toàn bộ bảng PCCM từ các tiết đang có trên TKB hiện tại?')) return;
-      const map = new Map();
-      STATE.timetable.forEach(r => {
-        if (r.ph) return;
-        const k = `${r.c}|||${r.sub}|||${r.t}`;
-        map.set(k, (map.get(k) || 0) + 1);
-      });
-      let i = 1;
-      STATE.assignments = Array.from(map.entries()).sort().map(([k, cnt]) => {
-        const [classId, subject, teacher] = k.split('|||');
-        return { id: `PC${String(i++).padStart(3,'0')}`, classId, subject, teacher, periods: cnt, blockSize: 1 };
-      });
-      persist(); renderPccm(); showToast('Đã đồng bộ PCCM từ TKB hiện tại!');
+      const keepZ = !$('optKeepZeroPccm') || $('optKeepZeroPccm').checked;
+      const msg = keepZ
+        ? 'Trích lại bảng PCCM từ TKB hiện tại? (Các dòng không có tiết tuần này vẫn được GIỮ LẠI với số tiết = 0 và giữ cài đặt Tiết đôi.)'
+        : 'Trích lại bảng PCCM từ TKB hiện tại? (Các dòng không có tiết tuần này sẽ bị bỏ khỏi PCCM.)';
+      if (!confirm(msg)) return;
+      STATE.assignments = rebuildPccmFromTimetable(STATE.timetable, STATE.assignments, STATE.classes, keepZ);
+      const actN = STATE.assignments.filter(a => a.periods > 0).length;
+      const zeroN = STATE.assignments.length - actN;
+      persist(); renderAll();
+      showToast(`Đã đồng bộ PCCM: ${actN} đang dạy${zeroN ? ` • giữ ${zeroN} dòng 0 tiết` : ''}!`);
     });
 
     // VietSchool Constraints handlers
@@ -4478,7 +4655,8 @@
     $('fxClass').addEventListener('change', loadFixedDraft);
     $('fxSubject').addEventListener('change', () => {
       const c = $('fxClass').value, sub = $('fxSubject').value.trim();
-      const hit = STATE.assignments.find(a => a.classId === c && a.subject.toLowerCase() === sub.toLowerCase());
+      const hit = STATE.assignments.find(a => a.classId === c && a.subject.toLowerCase() === sub.toLowerCase() && Number(a.periods || 0) > 0)
+        || STATE.assignments.find(a => a.classId === c && a.subject.toLowerCase() === sub.toLowerCase());
       if (hit && hit.teacher) $('fxTeacher').value = hit.teacher;
     });
     $('btnFxClear').addEventListener('click', () => { UI.fxDraft.clear(); loadFixedDraft(); });
@@ -4848,33 +5026,68 @@
             else cell += ch;
           }
           if (cell || row.length) { row.push(cell); rows.push(row); }
-          const hi = rows.findIndex(r => r.map(x => x.trim().toLowerCase()).includes('thứ') && r.map(x => x.trim().toLowerCase()).includes('tiết'));
+          const hi = rows.findIndex(r => {
+            const n = r.map(x => x.trim().toLowerCase());
+            return n.includes('thứ') && n.includes('tiết');
+          });
           if (hi < 0) throw new Error('Không thấy dòng tiêu đề Thứ/Buổi/Tiết');
           const hdr = rows[hi].map(x => x.trim());
           const hl = hdr.map(x => x.toLowerCase());
           const iD = hl.indexOf('thứ'), iS = hl.indexOf('buổi'), iP = hl.indexOf('tiết');
-          const cCols = []; hdr.forEach((h, idx) => { if (idx!==iD&&idx!==iS&&idx!==iP&&h) cCols.push({ idx, name: h }); });
+          const cCols = []; hdr.forEach((h, idx) => { if (idx!==iD&&idx!==iS&&idx!==iP&&h&&!/^unnamed/i.test(h)) cCols.push({ idx, name: h }); });
+          if (!cCols.length) throw new Error('Không tìm thấy cột lớp nào trong file CSV.');
+
           // Pass 1: inspect session size (4 vs 5 periods/session) across file
           let hasMorning5 = false, maxRawP = 0;
           for (let r = hi + 1; r < rows.length; r++) {
             const rr = rows[r];
-            const rawP = parseInt(rr[iP], 10);
+            if (!rr || rr.length <= iP) continue;
+            const rawP = parseInt(String(rr[iP] || '').trim(), 10);
             if (!isNaN(rawP)) {
               if (rawP > maxRawP) maxRawP = rawP;
-              const rs = iS >= 0 ? (rr[iS] || '').trim().toUpperCase() : '';
-              if (rs.startsWith('S') && rawP === 5) hasMorning5 = true;
+              const rs = iS >= 0 ? normalizeCsvSession(rr[iS]) : '';
+              if (rs === 'S' && rawP === 5) hasMorning5 = true;
             }
           }
           const sessSize = (hasMorning5 || maxRawP >= 9) ? 5 : 4;
+          const autoSync = !$('optAutoSyncOnCsv') || $('optAutoSyncOnCsv').checked;
+
+          // Pre-check apply date / mondayDate before mutating STATE
+          const dateInfo = autoSync ? extractApplyInfoFromRows(rows, hi, !!STATE.meta.includeSaturday) : null;
+          if (dateInfo && dateInfo.mondayDate && STATE.meta.mondayDate && dateInfo.mondayDate !== STATE.meta.mondayDate) {
+            const oldRange = STATE.meta.applyDate || computeApplyRange(STATE.meta.mondayDate, !!STATE.meta.includeSaturday);
+            if (confirm(`Phát hiện file CSV thuộc tuần mới (${dateInfo.applyDate}).\nBạn có muốn lưu bản chụp TKB tuần cũ (${oldRange}) vào lịch sử trước khi nhập không?`)) {
+              saveCurrentSnapshot(`Lưu trước khi nhập tuần ${fmtDateDMY(dateInfo.mondayDate)}`, false);
+            }
+          }
+
+          const findTeacherNorm = tRaw => {
+            const key = normalizeMergeText(tRaw).toLowerCase();
+            if (!key) return null;
+            return STATE.teachers.find(x =>
+              normalizeMergeText(x.name).toLowerCase() === key ||
+              normalizeMergeText(x.fullName).toLowerCase() === key ||
+              (x.aliases || []).some(a => normalizeMergeText(a).toLowerCase() === key)
+            ) || null;
+          };
+
+          const addedClasses = [];
+          const addedTeachers = [];
           const newBoard = []; let curD = 0, curS = '';
+          let hasSat = false;
           for (let r = hi + 1; r < rows.length; r++) {
             const rr = rows[r];
-            if (rr[iD] && rr[iD].trim()) curD = parseInt(rr[iD], 10) || curD;
-            const rawS = iS >= 0 ? (rr[iS] || '').trim().toUpperCase() : '';
-            if (rawS) curS = rawS.startsWith('C') ? 'C' : 'S';
-            const rawP = parseInt(rr[iP], 10);
+            if (!rr || rr.every(x => !String(x || '').trim())) continue;
+            if (/hiệu trưởng|ngày \d+ tháng/.test(rr.join(' ').toLowerCase())) continue;
+            if (iD >= 0 && rr[iD] && rr[iD].trim()) {
+              const nd = normalizeCsvDay(rr[iD]);
+              if (nd) curD = nd;
+            }
+            const rawS = iS >= 0 ? normalizeCsvSession(rr[iS]) : '';
+            if (rawS) curS = rawS;
+            const rawP = parseInt(String(rr[iP] || '').trim(), 10);
             if (!curD || isNaN(rawP) || rawP < 1 || rawP > sessSize * 2) continue;
-            let rowS = curS;
+            let rowS = iS >= 0 ? curS : '';
             let p = rawP;
             if (!rowS) {
               if (rawP > sessSize) { rowS = 'C'; p = rawP - sessSize; }
@@ -4883,12 +5096,16 @@
               p = rawP - sessSize;
             }
             if (p < 1 || p > sessSize) continue;
+            if (curD === 7) hasSat = true;
             cCols.forEach(cc => {
               const v = (rr[cc.idx] || '').trim(); if (!v) return;
               if (!STATE.classes.some(c => c.id === cc.name)) {
                 const gm = cc.name.match(/^(\d{1,2})/);
                 const g = gm ? parseInt(gm[1], 10) : 1;
-                STATE.classes.push({ id: cc.name, level: g<=5?'TH':(g<=9?'THCS':'THPT'), room: '', parent: '', oxfordCode: '', pdpCode: '', targetPeriods: 40 });
+                const pfx = cc.name.includes('_') ? cc.name.split('_')[0].trim() : '';
+                const parentId = (pfx && pfx !== cc.name && STATE.classes.some(c => c.id === pfx)) ? pfx : '';
+                STATE.classes.push({ id: cc.name, level: g<=5?'TH':(g<=9?'THCS':'THPT'), room: '', parent: parentId, oxfordCode: '', pdpCode: '', targetPeriods: parentId ? 0 : 40 });
+                addedClasses.push(cc.name);
               }
               if (isPlaceholderText(v)) {
                 newBoard.push({ d: curD, s: rowS, p, c: cc.name, sub: v, t: '', locked: true, ph: true });
@@ -4896,13 +5113,47 @@
                 const ix = v.lastIndexOf('-');
                 const sub = ix > 0 ? v.slice(0, ix).trim() : v;
                 const tRaw = ix > 0 ? v.slice(ix + 1).trim() : '';
-                const tHit = STATE.teachers.find(x => x.name === tRaw || x.fullName === tRaw || (x.aliases || []).includes(tRaw));
-                newBoard.push({ d: curD, s: rowS, p, c: cc.name, sub, t: tHit ? tHit.name : tRaw, locked: false, ph: false });
+                let tHit = tRaw ? findTeacherNorm(tRaw) : null;
+                if (tRaw && !tHit) {
+                  tHit = {
+                    id: `GV${Date.now()}_${addedTeachers.length}`,
+                    name: tRaw, fullName: tRaw, username: '',
+                    dept: DEFAULT_TEACHER_DEPT[tRaw] || 'Tổ khác',
+                    deptOrder: DEFAULT_TEACHER_ORDER[tRaw] || 999,
+                    aliases: [tRaw], minPerDay: 0, maxPerDay: 8, maxSessions: 10,
+                    note: 'Tự tạo khi nhập CSV (cần bổ sung username)'
+                  };
+                  STATE.teachers.push(tHit);
+                  addedTeachers.push(tRaw);
+                }
+                newBoard.push({ d: curD, s: rowS, p, c: cc.name, sub, t: tHit ? tHit.name : '', locked: false, ph: false });
               }
             });
           }
+
+          if (!newBoard.length) throw new Error('Không đọc được tiết học hợp lệ nào từ file CSV.');
           STATE.timetable = newBoard;
-          persist(); renderAll(); showToast(`Đã nhập ${newBoard.length} tiết từ CSV!`);
+          if (hasSat) STATE.meta.includeSaturday = true;
+          if (sessSize === 5) STATE.meta.periodsPerSession = 5;
+
+          const parts = [`Đã nhập ${newBoard.length} tiết`];
+          if (autoSync) {
+            const keepZ = !$('optKeepZeroPccm') || $('optKeepZeroPccm').checked;
+            STATE.assignments = rebuildPccmFromTimetable(newBoard, STATE.assignments, STATE.classes, keepZ);
+            const actN = STATE.assignments.filter(a => a.periods > 0).length;
+            const zeroN = STATE.assignments.length - actN;
+            parts.push(`PCCM: ${actN} đang dạy${zeroN ? `, giữ ${zeroN} dòng 0 tiết` : ''}`);
+            if (dateInfo) {
+              STATE.meta.mondayDate = dateInfo.mondayDate;
+              STATE.meta.applyDate = dateInfo.applyDate;
+              $('historyDatePicker').value = dateInfo.mondayDate;
+              parts.push(`tuần ${dateInfo.applyDate}`);
+            }
+          }
+          if (addedClasses.length) parts.push(`thêm lớp: ${addedClasses.join(', ')}`);
+          if (addedTeachers.length) parts.push(`thêm GV mới: ${addedTeachers.length}`);
+          persist(); renderAll();
+          showToast(parts.join(' • ') + '!');
         } catch (err) { showToast('Lỗi nhập CSV: ' + err.message); }
       };
       fr.readAsText(f); e.target.value = '';
