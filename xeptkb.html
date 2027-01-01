@@ -605,9 +605,125 @@
     .toast.show { opacity: 1; }
     .days-chk { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 4px 0; }
     .days-chk label { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+    /* ================= AUTH GATE & CLOUD SYNC ================= */
+    .store-pill.cloud-ok { border-color: #86EFAC; background: #F0FDF4; color: #166534; }
+    .store-pill.cloud-ok .store-dot { background: #16A34A; }
+    .store-pill.cloud-saving { border-color: #FCD34D; background: #FFFBEB; color: #92400E; }
+    .store-pill.cloud-saving .store-dot { background: #D97706; }
+    .store-pill.cloud-err { border-color: #FCA5A5; background: #FEF2F2; color: #991B1B; }
+    .store-pill.cloud-err .store-dot { background: #DC2626; }
+    .store-pill.cloud-ro { border-color: #CBD5E1; background: #F1F5F9; color: #334155; }
+    .store-pill.cloud-ro .store-dot { background: #64748B; }
+    .user-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+      background: #F8FAFC; border: 1px solid var(--border); color: #0F172A;
+      max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .cloud-banner {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px;
+      padding: 8px 16px; font-size: 12.5px; font-weight: 600; border-bottom: 2px solid #94A3B8;
+    }
+    .cloud-banner.open { display: flex; }
+    .cloud-banner.info { background: #EFF6FF; border-color: #2563EB; color: #1E3A8A; }
+    .cloud-banner.warn { background: #FEF2F2; border-color: #DC2626; color: #991B1B; }
+    .cloud-banner.ro { background: #F1F5F9; border-color: #64748B; color: #1E293B; }
+
+    .auth-gate {
+      position: fixed; inset: 0; z-index: 120;
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 45%, #431407 100%);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+      overflow-y: auto;
+    }
+    .auth-gate.hidden { display: none; }
+    .auth-card {
+      width: 100%; max-width: 430px; background: #FFFFFF; border-radius: 14px;
+      padding: 26px 26px 22px; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.4);
+      border-top: 5px solid var(--fpt-orange);
+    }
+    .auth-brand {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--fpt-orange); color: #FFFFFF; font-weight: 800; font-size: 12px;
+      padding: 4px 10px; border-radius: 6px; margin-bottom: 12px;
+    }
+    .auth-card h1 { font-size: 20px; font-weight: 800; color: #0F172A; margin-bottom: 4px; }
+    .auth-sub { font-size: 12.5px; color: #475569; margin-bottom: 16px; line-height: 1.45; }
+    .auth-card .field { margin-bottom: 10px; }
+    .auth-card input[type="email"], .auth-card input[type="password"], .auth-card input[type="text"] {
+      width: 100%; padding: 9px 11px; font-size: 13.5px; border-radius: 8px;
+    }
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 44px; }
+    .pw-eye {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      border: none; background: transparent; color: #64748B; font-size: 11px; font-weight: 700;
+      padding: 4px 6px; cursor: pointer;
+    }
+    .pw-eye:hover { background: #F1F5F9; color: #0F172A; }
+    .auth-err {
+      display: none; background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B;
+      padding: 8px 10px; border-radius: 7px; font-size: 12px; font-weight: 600;
+      margin-bottom: 10px; line-height: 1.4;
+    }
+    .auth-err.open { display: block; }
+    .auth-submit {
+      width: 100%; justify-content: center; padding: 10px 14px; font-size: 13.5px;
+      border-radius: 8px; margin-top: 4px;
+    }
+    .auth-foot {
+      margin-top: 12px; font-size: 11.5px; color: #64748B; text-align: center; line-height: 1.45;
+    }
+    .auth-cfg {
+      margin-top: 14px; border-top: 1px dashed #CBD5E1; padding-top: 10px; font-size: 12px;
+    }
+    .auth-cfg summary { cursor: pointer; font-weight: 700; color: #0369A1; }
+    .auth-cfg-body { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .cloud-meta-box {
+      background: #F8FAFC; border: 1px solid var(--border-light); border-radius: 7px;
+      padding: 8px 10px; font-size: 12px; color: #334155; line-height: 1.5;
+    }
   </style>
 </head>
 <body>
+  <!-- ================= MÀN HÌNH ĐĂNG NHẬP CLOUD (CÁCH B) ================= -->
+  <div class="auth-gate hidden" id="authGate">
+    <div class="auth-card">
+      <div class="auth-brand">FPT School Long Vân</div>
+      <h1>Đăng nhập Xếp Thời Khóa Biểu</h1>
+      <p class="auth-sub">Nhập email và mật khẩu được cấp quyền để truy cập và đồng bộ dữ liệu chung giữa các máy. Phiên đăng nhập tự xóa khi đóng tab.</p>
+      <div class="auth-err" id="authErrBox"></div>
+      <form id="authForm" autocomplete="off">
+        <div class="field">
+          <label for="authEmail">Email đăng nhập</label>
+          <input type="email" id="authEmail" placeholder="ten@gmail.com" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="authPassword">Mật khẩu</label>
+          <div class="pw-wrap">
+            <input type="password" id="authPassword" placeholder="Nhập mật khẩu..." autocomplete="current-password" required />
+            <button type="button" class="pw-eye" id="btnTogglePw">Hiện</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary auth-submit" id="btnAuthSubmit">Đăng nhập</button>
+      </form>
+      <div class="auth-foot">Tài khoản do quản trị viên tạo và cấp quyền (Admin / Sửa / Chỉ xem).</div>
+      <details class="auth-cfg" id="authCfgDetails">
+        <summary>Cấu hình kết nối Supabase</summary>
+        <div class="auth-cfg-body">
+          <div class="field"><label>Supabase Project URL</label><input type="text" id="authSbUrl" placeholder="https://xxxx.supabase.co" /></div>
+          <div class="field"><label>Anon / Publishable Key (KHÔNG dùng service_role)</label><input type="text" id="authSbKey" placeholder="sb_publishable_... hoặc eyJ..." /></div>
+          <div class="field"><label>Row ID (mặc định: main)</label><input type="text" id="authSbRowId" placeholder="main" value="main" /></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-blue btn-sm" id="btnAuthSaveCfg">Lưu kết nối</button>
+            <button type="button" class="btn btn-sm" id="btnUseLocalOffline" style="margin-left:auto">Chế độ LocalStorage</button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div id="appShell" style="display:flex;flex-direction:column;min-height:100vh">
   <!-- ================= TOP BAR ================= -->
   <header class="topbar">
     <div class="brand-group">
@@ -624,10 +740,13 @@
       </div>
     </div>
     <div class="top-actions">
-      <button type="button" class="store-pill" id="storePill" title="Cấu hình LocalStorage / API Server">
+      <button type="button" class="store-pill" id="storePill" title="Trạng thái đồng bộ dữ liệu — bấm để mở cấu hình Cloud">
         <span class="store-dot"></span>
-        <span id="storeStatusText">LocalStorage</span>
+        <span id="storeStatusText">Cloud</span>
       </button>
+      <button type="button" class="btn btn-vs btn-sm" id="btnCloudPull" style="display:none" title="Tải phiên bản mới nhất từ Cloud">↻ Tải mới</button>
+      <span class="user-chip" id="userChip" style="display:none" title="Tài khoản đang đăng nhập"></span>
+      <button type="button" class="btn btn-danger btn-sm" id="btnLogout" style="display:none" title="Đăng xuất và khóa màn hình">Đăng xuất</button>
       <button type="button" class="btn btn-green" id="btnTopExportCsv">Xuất CSV Web</button>
       <button type="button" class="btn btn-blue" id="btnTopOpenPrint">Xem &amp; In A4 ↗</button>
     </div>
@@ -635,7 +754,7 @@
 
   <!-- ================= MAIN TABS ================= -->
   <nav class="main-tabs" id="mainTabs">
-    <button type="button" class="main-tab" data-tab="catalog">1. Danh mục <span class="tab-count" id="cntCatalog">22/48/56</span></button>
+    <button type="button" class="main-tab" data-tab="catalog">1. Danh mục <span class="tab-count" id="cntCatalog">0/0/0</span></button>
     <button type="button" class="main-tab" data-tab="pccm">2. Phân công chuyên môn <span class="tab-count" id="cntPccm">0</span></button>
     <button type="button" class="main-tab active" data-tab="constraints">3. Ràng buộc <span class="tab-count" id="cntConstraints">0</span></button>
     <button type="button" class="main-tab" data-tab="schedule">4. Xếp TKB &amp; Chỉnh tay <span class="tab-count" id="cntConflict">0</span></button>
@@ -650,6 +769,26 @@
       <button type="button" class="btn btn-blue btn-sm" id="btnHistBannerTeacherExcel">DATASHEET GV (.xlsx)</button>
       <button type="button" class="btn btn-primary btn-sm" id="btnHistBannerRestore">Khôi phục làm bản hiện tại</button>
       <button type="button" class="btn btn-sm" id="btnHistBannerExit">Quay lại tuần hiện tại</button>
+    </div>
+  </div>
+
+  <!-- Banner quyền Chỉ xem (viewer) -->
+  <div class="cloud-banner ro" id="roleBanner">
+    <div>Tài khoản <b>Chỉ xem (viewer)</b>: bạn có thể xem TKB, xuất Excel/CSV và in A4 nhưng không thể chỉnh sửa dữ liệu Cloud.</div>
+  </div>
+
+  <!-- Banner khi Cloud mới tạo chưa có dữ liệu -->
+  <div class="cloud-banner info" id="emptyCloudBanner">
+    <div>Cloud chưa có dữ liệu TKB. Vào <b>5. Sao lưu &amp; Xuất dữ liệu → mục 4 → Khôi phục (.json)</b> để đẩy bản sao lưu mới nhất từ máy bạn lên Cloud (chỉ cần làm 1 lần).</div>
+    <button type="button" class="btn btn-blue btn-sm" id="btnGoRestoreInitial">Mở mục nạp JSON</button>
+  </div>
+
+  <!-- Banner thông báo có bản mới / xung đột phiên bản -->
+  <div class="cloud-banner warn" id="conflictBanner">
+    <div id="conflictBannerText">Đã có bản cập nhật mới từ máy khác.</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="btn btn-blue btn-sm" id="btnConflictPull">↻ Tải bản mới từ Cloud</button>
+      <button type="button" class="btn btn-danger btn-sm" id="btnConflictOverwrite" style="display:none">Ghi đè bằng bản của tôi</button>
     </div>
   </div>
 
@@ -719,9 +858,9 @@
         </div>
         <div class="form-row">
           <input type="hidden" id="gvEditId" />
-          <div class="field"><label>Tên hiển thị trên TKB *</label><input type="text" id="gvName" placeholder="Nguyễn A. Thu Uyên" style="width:185px" /></div>
-          <div class="field"><label>Họ và tên đầy đủ (Cột J)</label><input type="text" id="gvFull" placeholder="Nguyễn An Thu Uyên" style="width:185px" /></div>
-          <div class="field"><label>Username FPT (Cột K)</label><input type="text" id="gvUser" placeholder="uyennat2" style="width:130px" /></div>
+          <div class="field"><label>Tên hiển thị trên TKB *</label><input type="text" id="gvName" placeholder="VD: Nguyễn Văn A" style="width:185px" /></div>
+          <div class="field"><label>Họ và tên đầy đủ (Cột J)</label><input type="text" id="gvFull" placeholder="VD: Nguyễn Văn An" style="width:185px" /></div>
+          <div class="field"><label>Username FPT (Cột K)</label><input type="text" id="gvUser" placeholder="VD: annv" style="width:130px" /></div>
           <div class="field"><label>Tổ bộ môn</label><input type="text" id="gvDept" list="dlDepts" placeholder="Tổ Tiếng Anh..." style="width:185px" /></div>
           <div class="field"><label>Thứ tự</label><input type="number" id="gvDeptOrder" value="99" min="1" max="999" style="width:68px" title="Thứ tự xuất hiện trong tổ khi xuất Excel DATASHEET" /></div>
           <div class="field"><label>Min tiết/ngày</label><input type="number" id="gvMinDay" value="0" min="0" max="10" style="width:82px" /></div>
@@ -1075,7 +1214,7 @@
                 <button type="button" class="btn btn-vs" id="btnUtilLockAll">Khóa toàn bộ ô TKB hiện tại</button>
                 <button type="button" class="btn" id="btnUtilUnlockAll">Mở khóa tất cả ô (trừ ô phân ban)</button>
                 <button type="button" class="btn btn-danger" id="btnUtilClearRules">Xóa toàn bộ ràng buộc</button>
-                <button type="button" class="btn btn-danger" id="btnUtilResetSeed">Đặt lại dữ liệu gốc FPT (21/12/2026)</button>
+                <button type="button" class="btn btn-danger" id="btnUtilResetSeed">Xóa trắng dữ liệu tuần hiện tại</button>
               </div>
             </div>
             <div class="exp-card" style="grid-column: 1 / -1">
@@ -1230,21 +1369,35 @@
         </div>
 
         <div class="exp-card">
-          <h3>5. Cấu hình <code>DATA_STORE</code> Adapter (Nâng cấp Server trả phí)</h3>
-          <p>Toàn bộ ứng dụng chỉ đọc/ghi qua một tầng <code>DATA_STORE</code> duy nhất. Khi chuyển sang máy chủ <b>Python FastAPI + OR-Tools CP-SAT</b>, chỉ cần đổi sang chế độ <b>API</b> và nhập địa chỉ máy chủ.</p>
+          <h3>5. Tài khoản &amp; Đồng bộ Cloud (Supabase / Local / API)</h3>
+          <p>Dùng <b>Supabase Auth + Postgres</b> để bắt buộc đăng nhập bằng email &amp; mật khẩu mỗi khi mở tab mới, đồng thời tự đồng bộ chung 1 bộ TKB giữa bạn và vợ bạn (phân quyền Admin / Sửa / Chỉ xem phía máy chủ).</p>
+          <div class="cloud-meta-box" id="cloudSessionInfo">Chưa đăng nhập Cloud.</div>
           <div class="form-row" style="margin:0;padding:8px">
             <div class="field"><label>Chế độ</label>
               <select id="dsMode">
+                <option value="supabase">supabase (Cloud + Đăng nhập)</option>
                 <option value="local">local (LocalStorage)</option>
-                <option value="api">api (Máy chủ trả phí)</option>
+                <option value="api">api (Máy chủ riêng)</option>
               </select>
             </div>
-            <div class="field" style="flex:1;min-width:180px"><label>API Base URL</label>
-              <input type="text" id="dsApiUrl" placeholder="https://api-truong.example.com" style="width:100%" />
+            <div class="field" style="flex:1;min-width:180px"><label>Supabase URL / API Base URL</label>
+              <input type="text" id="dsApiUrl" placeholder="https://xxxx.supabase.co" style="width:100%" />
+            </div>
+            <div class="field" style="flex:1;min-width:180px"><label>Anon / Publishable Key (Supabase)</label>
+              <input type="text" id="dsAnonKey" placeholder="sb_publishable_... hoặc eyJ..." style="width:100%" />
+            </div>
+            <div class="field" style="width:95px"><label>Row ID</label>
+              <input type="text" id="dsRowId" placeholder="main" value="main" style="width:100%" />
             </div>
             <button type="button" class="btn btn-primary" id="btnSaveDsConfig">Lưu cấu hình</button>
           </div>
-          <p style="font-size:11px;color:#9A3412"><b>Lưu ý bảo mật:</b> Tuyệt đối không ghi cứng mật khẩu quản trị trong file HTML public trên GitHub. Khi dùng API, đăng nhập &amp; xác thực cookie/token phải xử lý phía máy chủ.</p>
+          <div class="form-row" id="pwChangeRow" style="margin:0;padding:8px;display:none">
+            <div class="field" style="flex:1;min-width:180px"><label>Đổi mật khẩu tài khoản đang đăng nhập</label>
+              <input type="password" id="newAccountPw" placeholder="Mật khẩu mới (tối thiểu 6 ký tự)..." style="width:100%" />
+            </div>
+            <button type="button" class="btn btn-vs" id="btnChangeMyPw">Cập nhật mật khẩu</button>
+          </div>
+          <p style="font-size:11px;color:#9A3412"><b>Lưu ý bảo mật:</b> File này đã gỡ toàn bộ dữ liệu gốc giáo viên/TKB khỏi mã nguồn nên an toàn khi đưa lên GitHub Pages hoặc Cloudflare Pages. Chỉ dán <b>anon / publishable key</b> — tuyệt đối không dán <code>service_role</code> key!</p>
         </div>
       </div>
     </section>
@@ -1339,13 +1492,29 @@
     </div>
   </div>
 
+  </div><!-- /#appShell -->
+
   <div class="toast" id="toast"></div>
 
   <script>
     /* ============================================================
        1. DỮ LIỆU GỐC TRƯỜNG FPT SCHOOLS (22 lớp, 48 GV, 56 môn, 740 dòng TKB)
        ============================================================ */
-    const SEED_DATA = {"meta":{"mondayDate":"2026-12-21","applyDate":"21/12/2026 đến 25/12/2026","termTHCS":"Học kỳ 1 - Niên khóa 2026-2027","termNum":1,"yearStart":2026,"yearEnd":2027,"paidFlag":"x","includeSaturday":false,"periodsPerSession":4,"updatedAt":"2026-12-19"},"classes":[{"id":"1A1","level":"TH","room":"212","parent":"","oxfordCode":"oxenff","pdpCode":"","targetPeriods":40},{"id":"1A2","level":"TH","room":"215","parent":"","oxfordCode":"oxenff","pdpCode":"","targetPeriods":40},{"id":"1A3","level":"TH","room":"213","parent":"","oxfordCode":"oxenff","pdpCode":"","targetPeriods":40},{"id":"2A1","level":"TH","room":"203","parent":"","oxfordCode":"oxenff","pdpCode":"","targetPeriods":40},{"id":"2A2","level":"TH","room":"204","parent":"","oxfordCode":"oxenff","pdpCode":"","targetPeriods":40},{"id":"2A3","level":"TH","room":"206","parent":"","oxfordCode":"oxenff","pdpCode":"","targetPeriods":40},{"id":"3A1","level":"TH","room":"211","parent":"","oxfordCode":"oxenff","pdpCode":"","targetPeriods":40},{"id":"3A2","level":"TH","room":"214","parent":"","oxfordCode":"oxenff","pdpCode":"","targetPeriods":40},{"id":"6A1","level":"THCS","room":"308","parent":"","oxfordCode":"oxenso1","pdpCode":"","targetPeriods":40},{"id":"6A2","level":"THCS","room":"307","parent":"","oxfordCode":"oxenso1","pdpCode":"","targetPeriods":40},{"id":"7A1","level":"THCS","room":"303","parent":"","oxfordCode":"oxenso3","pdpCode":"","targetPeriods":40},{"id":"7A2","level":"THCS","room":"304","parent":"","oxfordCode":"oxenso3","pdpCode":"","targetPeriods":40},{"id":"7A3","level":"THCS","room":"306","parent":"","oxfordCode":"oxenso2","pdpCode":"","targetPeriods":40},{"id":"8A1","level":"THCS","room":"309","parent":"","oxfordCode":"oxenso3","pdpCode":"","targetPeriods":40},{"id":"8A2","level":"THCS","room":"310","parent":"","oxfordCode":"oxenso3","pdpCode":"","targetPeriods":40},{"id":"10A1","level":"THPT","room":"301","parent":"","oxfordCode":"","pdpCode":"dapdp1","targetPeriods":40},{"id":"10A2","level":"THPT","room":"302","parent":"","oxfordCode":"","pdpCode":"dapdp1","targetPeriods":40},{"id":"11A1","level":"THPT","room":"315","parent":"","oxfordCode":"Oxenin3","pdpCode":"dapdp3","targetPeriods":40},{"id":"11A1_TN","level":"THPT","room":"317","parent":"11A1","oxfordCode":"","pdpCode":"","targetPeriods":0},{"id":"11A1_XH","level":"THPT","room":"315","parent":"11A1","oxfordCode":"","pdpCode":"","targetPeriods":0},{"id":"10A_ELE","level":"THPT","room":"301","parent":"10A1","oxfordCode":"Oxenin1","pdpCode":"","targetPeriods":0},{"id":"10A_PRE","level":"THPT","room":"302","parent":"10A2","oxfordCode":"Oxenin3","pdpCode":"","targetPeriods":0}],"teachers":[{"id":"GV48","name":"Đỗ Thuỵ Hà My","fullName":"Đỗ Thuỵ Hà My","username":"mydth11","aliases":["Đỗ Thuỵ Hà My","Đỗ Thụy Hà My"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Tiểu học","deptOrder":1},{"id":"GV13","name":"Hồ Xuân Ni","fullName":"Hồ Xuân Ni","username":"nihx","aliases":["Hồ Xuân Ni"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Tiểu học","deptOrder":2},{"id":"GV08","name":"Hoàng S. Hương Lý","fullName":"Hoàng Song Hương Lý","username":"lyhsh","aliases":["Hoàng S. Hương Lý","Hoàng Song Hương Lý"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Tiểu học","deptOrder":3},{"id":"GV09","name":"Hoàng Thị Vân","fullName":"Hoàng Thị Vân","username":"vanhT17","aliases":["Hoàng Thị Vân"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Tiểu học","deptOrder":4},{"id":"GV15","name":"Lê Hải Yến","fullName":"Lê Hải Yến","username":"yenlth54","aliases":["Lê Hải Yến"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Tiểu học","deptOrder":5},{"id":"GV20","name":"Mai T. Mỹ Lệ","fullName":"Mai Thị Mỹ Lệ","username":"lemtm","aliases":["Mai T. Mỹ Lệ","Mai Thị Mỹ Lệ"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Tiểu học","deptOrder":6},{"id":"GV23","name":"Nguyễn Huỳnh Hương G","fullName":"Nguyễn Huỳnh Hương Giang","username":"giangnhh3","aliases":["Nguyễn Huỳnh Hương G","Nguyễn Huỳnh Hương Giang"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Tiểu học","deptOrder":7},{"id":"GV31","name":"Nguyễn T. Ánh Hồng","fullName":"Nguyễn Thị Ánh Hồng","username":"hongNTA6","aliases":["Nguyễn T. Ánh Hồng","Nguyễn Thị Ánh Hồng"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Tiểu học","deptOrder":8},{"id":"GV45","name":"Văn Thị Bích Trâm","fullName":"Văn Thị Bích Trâm","username":"tramvtb6","aliases":["Văn Thị Bích Trâm"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Tiểu học","deptOrder":9},{"id":"GV36","name":"Nguyễn Đào Như Ngọc","fullName":"Nguyễn Đào Như Ngọc","username":"ngocndn2","aliases":["Nguyễn Đào Như Ngọc"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Toán - KHTN - Tin - CN","deptOrder":10},{"id":"GV24","name":"Nguyễn Thị Bảo Khanh","fullName":"Nguyễn Thị Bảo Khanh","username":"khanhntb4","aliases":["Nguyễn Thị Bảo Khanh"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Toán - KHTN - Tin - CN","deptOrder":11},{"id":"GV41","name":"Trần T.Thanh Nhi","fullName":"Trần Thị Thanh Nhi","username":"nhittt15","aliases":["Trần T.Thanh Nhi","Trần Thị Thanh Nhi"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Toán - KHTN - Tin - CN","deptOrder":12},{"id":"GV01","name":"Bùi Thanh Tâm","fullName":"Bùi Thanh Tâm","username":"tambt14","aliases":["Bùi Thanh Tâm"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Toán - KHTN - Tin - CN","deptOrder":13},{"id":"GV42","name":"Trần T.Trúc Quỳnh","fullName":"Trần Thị Trúc Quỳnh","username":"quynhttt8","aliases":["Trần T.Trúc Quỳnh","Trần Thị Trúc Quỳnh"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Toán - KHTN - Tin - CN","deptOrder":14},{"id":"GV16","name":"Lê Thị Thuỷ Trúc","fullName":"Lê Thị Thuỷ Trúc","username":"trucltt16","aliases":["Lê Thị Thuỷ Trúc","Lê Thị Thủy Trúc"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Toán - KHTN - Tin - CN","deptOrder":15},{"id":"GV22","name":"Nguyễn Anh Thoa","fullName":"Nguyễn Anh Thoa","username":"thoana","aliases":["Nguyễn Anh Thoa"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Toán - KHTN - Tin - CN","deptOrder":16},{"id":"GV21","name":"Nguyễn A. Thu Uyên","fullName":"Nguyễn An Thu Uyên","username":"uyennat2","aliases":["Nguyễn A. Thu Uyên","Nguyễn An Thu Uyên"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Toán - KHTN - Tin - CN","deptOrder":17},{"id":"GV11","name":"Huỳnh Thị Tiểu Linh","fullName":"Huỳnh Thị Tiểu Linh","username":"linhhtt41","aliases":["Huỳnh Thị Tiểu Linh"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Toán - KHTN - Tin - CN","deptOrder":18},{"id":"GV37","name":"Ngô Thị Huyền Ngân","fullName":"Ngô Thị Huyền Ngân","username":"ngannth12","aliases":["Ngô Thị Huyền Ngân"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Toán - KHTN - Tin - CN","deptOrder":19},{"id":"GV25","name":"Nguyễn Thị Cẩm Ly","fullName":"Nguyễn Thị Cẩm Ly","username":"tuilalyday2002","aliases":["Nguyễn Thị Cẩm Ly"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Ngữ văn - KHXH","deptOrder":20},{"id":"GV26","name":"Nguyễn Thị Hoàn","fullName":"Nguyễn Thị Hoàn","username":"hoannt33","aliases":["Nguyễn Thị Hoàn"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Ngữ văn - KHXH","deptOrder":21},{"id":"GV43","name":"Tưởng Tài Diệu Thư","fullName":"Tưởng Tài Diệu Thư","username":"thuttd3","aliases":["Tưởng Tài Diệu Thư","Tướng Tài Diệu Thư"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Ngữ văn - KHXH","deptOrder":22},{"id":"GV39","name":"Phan Trùng Ngạn","fullName":"Phan Trùng Ngạn","username":"phantrungngansp","aliases":["Phan Trùng Ngạn"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Ngữ văn - KHXH","deptOrder":23},{"id":"GV04","name":"Dương T. Thu Nhung","fullName":"Dương Thị Thu Nhung","username":"nhungdtt16","aliases":["Dương T. Thu Nhung","Dương Thị Thu Nhung"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Ngữ văn - KHXH","deptOrder":24},{"id":"GV18","name":"Lương Duy Gia Hân","fullName":"Lương Duy Gia Hân","username":"Hanldg","aliases":["Lương Duy Gia Hân"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Ngữ văn - KHXH","deptOrder":25},{"id":"GV19","name":"Lương Ngọc Duyên","fullName":"Lương Ngọc Duyên","username":"Duyenln4","aliases":["Lương Ngọc Duyên"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Ngữ văn - KHXH","deptOrder":26},{"id":"GV02","name":"Cao V. Thế","fullName":"Cao Văn Thế","username":"thecv3","aliases":["Cao V. Thế","Cao Văn Thế"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Ngữ văn - KHXH","deptOrder":27},{"id":"GV10","name":"Huỳnh Thị Thu Hồng","fullName":"Huỳnh Thị Thu Hồng","username":"honghtt6","aliases":["Huỳnh Thị Thu Hồng"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Tiếng Anh","deptOrder":28},{"id":"GV35","name":"Nguyễn Đ. Lộc Anh","fullName":"Nguyễn Đoàn Lộc Anh","username":"Anhndl5","aliases":["Nguyễn Đ. Lộc Anh","Nguyễn Đoàn Lộc Anh"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Tiếng Anh","deptOrder":29},{"id":"GV28","name":"Nguyễn T. Mỹ Duyên","fullName":"Nguyễn Thị Mỹ Duyên","username":"Duyenntm70","aliases":["Nguyễn T. Mỹ Duyên","Nguyễn Thị Mỹ Duyên"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Tiếng Anh","deptOrder":30},{"id":"GV27","name":"Nguyễn Thị Kim Thi","fullName":"Nguyễn Thị Kim Thi","username":"thintk5","aliases":["Nguyễn Thị Kim Thi"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Tiếng Anh","deptOrder":31},{"id":"GV30","name":"Nguyễn Thị Trâm","fullName":"Nguyễn Thị Trâm","username":"tramnt15","aliases":["Nguyễn Thị Trâm"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Tiếng Anh","deptOrder":32},{"id":"GV32","name":"Nguyễn Trà Mi","fullName":"Nguyễn Trà Mi","username":"mint3","aliases":["Nguyễn Trà Mi"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Tiếng Anh","deptOrder":33},{"id":"GV05","name":"Gianluigi Mazzilli","fullName":"Gianluigi Mazzilli","username":"gianluigim","aliases":["Gianluigi Mazzilli"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Tiếng Anh","deptOrder":34},{"id":"GV06","name":"Grechelle Balaba Sol","fullName":"Grechelle Balaba Solis","username":"GrechelleBS","aliases":["Grechelle Balaba Sol","Grechelle Balaba Solis"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Tiếng Anh","deptOrder":35},{"id":"GV03","name":"Dianne Rose Caratao","fullName":"Dianne Rose Caratao Navarro","username":"diannecaratao1495","aliases":["Dianne Rose Caratao","Dianne Rose Caratao Navarro","GVNN(QN)"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ Tiếng Anh","deptOrder":36},{"id":"GV38","name":"Phan Hữu Hà","fullName":"Phan Hữu Hà","username":"phanhuuha2001","aliases":["Phan Hữu Hà"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ GDQP - GDTC - Nghệ thuật","deptOrder":37},{"id":"GV47","name":"Đặng Xuân Khang","fullName":"Đặng Xuân Khang","username":"khangdx4","aliases":["Đặng Xuân Khang"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ GDQP - GDTC - Nghệ thuật","deptOrder":38},{"id":"GV12","name":"Hà Nam Ninh","fullName":"Hà Nam Ninh","username":"ninhhn","aliases":["Hà Nam Ninh"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ GDQP - GDTC - Nghệ thuật","deptOrder":39},{"id":"GV34","name":"Nguyễn Văn Bình","fullName":"Nguyễn Văn Bình","username":"binhnguyenvan1985","aliases":["Nguyễn Văn Bình"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ GDQP - GDTC - Nghệ thuật","deptOrder":40},{"id":"GV46","name":"Đinh Thị Thảo","fullName":"Đinh Thị Thảo","username":"thaodt66","aliases":["Đinh Thị Thảo"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ GDQP - GDTC - Nghệ thuật","deptOrder":41},{"id":"GV29","name":"Nguyễn Thị Trinh Ngu","fullName":"Nguyễn Thị Trinh Nguyên","username":"","aliases":["Nguyễn Thị Trinh Ngu","Nguyễn Thị Trinh Nguyên"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"Chưa có username FPT","dept":"Tổ GDQP - GDTC - Nghệ thuật","deptOrder":42},{"id":"GV07","name":"Hoàng Quốc Việt","fullName":"Hoàng Quốc Việt","username":"viethq17","aliases":["Hoàng Quốc Việt"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ GDQP - GDTC - Nghệ thuật","deptOrder":43},{"id":"GV17","name":"Lê Thị Yến Vi","fullName":"Lê Thị Yến Vi","username":"vilty2","aliases":["Lê Thị Yến Vi"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ GDQP - GDTC - Nghệ thuật","deptOrder":44},{"id":"GV33","name":"Nguyễn Viết Vũ","fullName":"Nguyễn Viết Vũ","username":"vunv34","aliases":["Nguyễn Viết Vũ"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ PDP - Wellbeing - HĐTN","deptOrder":45},{"id":"GV44","name":"Võ Hồng Kính","fullName":"Võ Hồng Kính","username":"kinhvh","aliases":["Võ Hồng Kính"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ PDP - Wellbeing - HĐTN","deptOrder":46},{"id":"GV14","name":"Lâm Thu Ngân","fullName":"Lâm Thu Ngân","username":"Nganlt40","aliases":["Lâm Thu Ngân"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"","dept":"Tổ PDP - Wellbeing - HĐTN","deptOrder":47},{"id":"GV40","name":"Phạm T. Thanh Tâm","fullName":"Phạm Thị Thanh Tâm","username":"","aliases":["Phạm T. Thanh Tâm","Phạm Thị Thanh Tâm"],"minPerDay":0,"maxPerDay":8,"maxSessions":10,"note":"Chưa có username FPT","dept":"Tổ PDP - Wellbeing - HĐTN","deptOrder":48}],"subjects":[{"name":"AI Project","codeTH":"","codeTHCS":"","codeTHPT":"daai","note":"THPT"},{"name":"Coding","codeTH":"","codeTHCS":"codi","codeTHPT":"","note":"THCS"},{"name":"Công nghệ","codeTH":"cngh1","codeTHCS":"cngh","codeTHPT":"","note":"TH: cngh1 / THCS: cngh"},{"name":"Dự án PDP","codeTH":"","codeTHCS":"","codeTHPT":"PDP","note":"10A1/10A2: dapdp1; 11A1: dapdp3"},{"name":"GDCD","codeTH":"","codeTHCS":"gdcd","codeTHPT":"","note":"THCS"},{"name":"GDKT-PL","codeTH":"","codeTHCS":"","codeTHPT":"gdktpl","note":"THPT"},{"name":"GDQP-AN","codeTH":"","codeTHCS":"","codeTHPT":"gdqpan","note":"THPT"},{"name":"GDTC","codeTH":"gdtc","codeTHCS":"gdtc","codeTHPT":"gdtc","note":"Viết tắt"},{"name":"Giáo dục công dân","codeTH":"","codeTHCS":"gdcd","codeTHPT":"","note":"Tên đầy đủ"},{"name":"Giáo dục thể chất","codeTH":"gdtc","codeTHCS":"gdtc","codeTHPT":"gdtc","note":"Cả 3 cấp"},{"name":"Hóa học","codeTH":"","codeTHCS":"","codeTHPT":"hhoc","note":"THPT"},{"name":"HĐTN","codeTH":"hdtn","codeTHCS":"hdtnhn","codeTHPT":"hdtnhn","note":"TH: hdtn / THCS-THPT: hdtnhn"},{"name":"HĐTN (TC TA)","codeTH":"","codeTHCS":"","codeTHPT":"hdtnhn","note":"THPT tự chọn Tiếng Anh"},{"name":"HĐTN (TC văn)","codeTH":"","codeTHCS":"","codeTHPT":"hdtnhn","note":"THPT tự chọn Văn"},{"name":"HĐTN-HN","codeTH":"hdtn","codeTHCS":"hdtnhn","codeTHPT":"hdtnhn","note":"HĐTN - Hướng nghiệp"},{"name":"HĐTN-HN(H)","codeTH":"hdtn","codeTHCS":"hdtnhn","codeTHPT":"hdtnhn","note":"HĐTN-HN(H)"},{"name":"HĐTN-HN(TC văn)","codeTH":"","codeTHCS":"","codeTHPT":"hdtnhn","note":"THPT tự chọn Văn"},{"name":"Khoa học tự nhiên","codeTH":"","codeTHCS":"khtn","codeTHPT":"","note":"Tên đầy đủ"},{"name":"KHTN","codeTH":"","codeTHCS":"khtn","codeTHPT":"","note":"THCS"},{"name":"LS & ĐL_ ĐL","codeTH":"","codeTHCS":"lsdl","codeTHPT":"","note":"THCS gộp Sử-Địa"},{"name":"LS & ĐL_LS","codeTH":"","codeTHCS":"lsdl","codeTHPT":"","note":"THCS gộp Sử-Địa"},{"name":"LS & ĐL_ĐL","codeTH":"","codeTHCS":"lsdl","codeTHPT":"","note":"Không dấu cách sau _"},{"name":"LS và ĐL_ ĐL","codeTH":"","codeTHCS":"lsdl","codeTHPT":"","note":"THCS gộp Sử-Địa"},{"name":"LS và ĐL_LS","codeTH":"","codeTHCS":"lsdl","codeTHPT":"","note":"THCS gộp Sử-Địa"},{"name":"LS và ĐL_ĐL","codeTH":"","codeTHCS":"lsdl","codeTHPT":"","note":"Không dấu cách sau _"},{"name":"Lịch Sử","codeTH":"","codeTHCS":"lsdl","codeTHPT":"lisu","note":"THPT: lisu"},{"name":"Lịch sử và Địa lí_Lịch sử","codeTH":"","codeTHCS":"lsdl","codeTHPT":"","note":"Tên đầy đủ"},{"name":"Lịch sử và Địa lí_Địa lí","codeTH":"","codeTHCS":"lsdl","codeTHPT":"","note":"Tên đầy đủ"},{"name":"Lịch sử và Địa lý_ Địa lí","codeTH":"","codeTHCS":"lsdl","codeTHPT":"","note":"Tên đầy đủ"},{"name":"Lịch sử và Địa lý_Lịch sử","codeTH":"","codeTHCS":"lsdl","codeTHPT":"","note":"Tên đầy đủ"},{"name":"Mĩ thuật","codeTH":"mthu1","codeTHCS":"nthu","codeTHPT":"","note":"TH: mthu1 / THCS: nthu"},{"name":"Mỹ thuật","codeTH":"mthu1","codeTHCS":"nthu","codeTHPT":"","note":"Khác vị trí dấu"},{"name":"Ngữ văn","codeTH":"","codeTHCS":"nvan","codeTHPT":"nvan","note":"THCS & THPT"},{"name":"Oxford English","codeTH":"OXFORD","codeTHCS":"OXFORD","codeTHPT":"OXFORD","note":"Tự lấy mã theo cột Mã Oxford"},{"name":"Oxford English (NN)","codeTH":"OXFORD","codeTHCS":"OXFORD","codeTHPT":"OXFORD","note":"GV nước ngoài"},{"name":"Oxford English (VN)","codeTH":"OXFORD","codeTHCS":"OXFORD","codeTHPT":"OXFORD","note":"GV Việt Nam"},{"name":"Robotics","codeTH":"robo","codeTHCS":"robo","codeTHPT":"robo","note":"Cả 3 cấp"},{"name":"Sinh học","codeTH":"","codeTHCS":"","codeTHPT":"shoc","note":"THPT"},{"name":"STEM","codeTH":"stem","codeTHCS":"","codeTHPT":"","note":"TH"},{"name":"Supplementary English","codeTH":"suen","codeTHCS":"suen","codeTHPT":"","note":"TH & THCS"},{"name":"TH - CN (TH)","codeTH":"thoc1","codeTHCS":"thoc","codeTHPT":"thoc","note":"TH: thoc1 / THCS-THPT: thoc"},{"name":"TH-CN (Công nghệ)","codeTH":"cngh1","codeTHCS":"cngh","codeTHPT":"","note":"Tên trên TKB Tiểu học"},{"name":"Tin học","codeTH":"thoc1","codeTHCS":"thoc","codeTHPT":"thoc","note":"TH: thoc1 / THCS-THPT: thoc"},{"name":"Tiếng Anh","codeTH":"tanh","codeTHCS":"tanh","codeTHPT":"tanh","note":"Cả 3 cấp"},{"name":"Tiếng Việt","codeTH":"TVIE","codeTHCS":"","codeTHPT":"","note":"TH"},{"name":"TN - XH","codeTH":"tnxh","codeTHCS":"","codeTHPT":"","note":"Chuẩn hóa chữ thường (file gốc trộn TNXH/tnxh)"},{"name":"Toán","codeTH":"toan","codeTHCS":"toan","codeTHPT":"toan","note":"Cả 3 cấp"},{"name":"Tự nhiên và xã hội","codeTH":"tnxh","codeTHCS":"","codeTHPT":"","note":"Tên đầy đủ"},{"name":"Văn hoá đọc","codeTH":"vhdo","codeTHCS":"","codeTHPT":"","note":"TH"},{"name":"Văn hóa đọc","codeTH":"vhdo","codeTHCS":"","codeTHPT":"","note":"Khác vị trí dấu"},{"name":"Vật lí","codeTH":"","codeTHCS":"","codeTHPT":"vali","note":"Chuẩn hóa chữ thường (file gốc trộn Vali/vali)"},{"name":"Vật lý","codeTH":"","codeTHCS":"","codeTHPT":"vali","note":"Khác vị trí dấu"},{"name":"Wellbeing","codeTH":"Well","codeTHCS":"","codeTHPT":"Well","note":"TH & THPT"},{"name":"Âm nhạc","codeTH":"ANHA1","codeTHCS":"nthu","codeTHPT":"","note":"TH: ANHA1 / THCS: nthu"},{"name":"Đạo đức","codeTH":"dduc","codeTHCS":"","codeTHPT":"","note":"Đã bổ sung mã dduc (Tiểu học)"},{"name":"Địa Lí","codeTH":"","codeTHCS":"lsdl","codeTHPT":"dili","note":"THPT: dili"}],"assignments":[{"id":"PC001","classId":"10A1","subject":"AI Project","teacher":"Bùi Thanh Tâm","periods":1,"blockSize":1},{"id":"PC002","classId":"10A1","subject":"Dự án PDP","teacher":"Võ Hồng Kính","periods":2,"blockSize":2},{"id":"PC003","classId":"10A1","subject":"GDQP-AN","teacher":"Phan Hữu Hà","periods":1,"blockSize":1},{"id":"PC004","classId":"10A1","subject":"Giáo dục thể chất","teacher":"Nguyễn Văn Bình","periods":2,"blockSize":2},{"id":"PC005","classId":"10A1","subject":"Hóa học","teacher":"Trần T.Trúc Quỳnh","periods":3,"blockSize":1},{"id":"PC006","classId":"10A1","subject":"HĐTN-HN","teacher":"Hoàng Quốc Việt","periods":1,"blockSize":1},{"id":"PC007","classId":"10A1","subject":"HĐTN-HN","teacher":"Lương Duy Gia Hân","periods":1,"blockSize":1},{"id":"PC008","classId":"10A1","subject":"HĐTN-HN","teacher":"Trần T.Thanh Nhi","periods":1,"blockSize":1},{"id":"PC009","classId":"10A1","subject":"HĐTN-HN(TC văn)","teacher":"Nguyễn Thị Cẩm Ly","periods":1,"blockSize":1},{"id":"PC010","classId":"10A1","subject":"Lịch Sử","teacher":"Phan Trùng Ngạn","periods":1,"blockSize":1},{"id":"PC011","classId":"10A1","subject":"Ngữ văn","teacher":"Nguyễn Thị Cẩm Ly","periods":4,"blockSize":1},{"id":"PC012","classId":"10A1","subject":"Robotics","teacher":"Bùi Thanh Tâm","periods":2,"blockSize":2},{"id":"PC013","classId":"10A1","subject":"Sinh học","teacher":"Lê Thị Thuỷ Trúc","periods":2,"blockSize":2},{"id":"PC014","classId":"10A1","subject":"Tin học","teacher":"Nguyễn A. Thu Uyên","periods":2,"blockSize":2},{"id":"PC015","classId":"10A1","subject":"Tiếng Anh","teacher":"Nguyễn Đ. Lộc Anh","periods":3,"blockSize":1},{"id":"PC016","classId":"10A1","subject":"Toán","teacher":"Trần T.Thanh Nhi","periods":5,"blockSize":1},{"id":"PC017","classId":"10A1","subject":"Vật lí","teacher":"Bùi Thanh Tâm","periods":3,"blockSize":1},{"id":"PC018","classId":"10A1","subject":"Wellbeing","teacher":"Võ Hồng Kính","periods":1,"blockSize":1},{"id":"PC019","classId":"10A2","subject":"AI Project","teacher":"Bùi Thanh Tâm","periods":1,"blockSize":1},{"id":"PC020","classId":"10A2","subject":"Dự án PDP","teacher":"Lâm Thu Ngân","periods":2,"blockSize":1},{"id":"PC021","classId":"10A2","subject":"GDKT-PL","teacher":"Lương Duy Gia Hân","periods":2,"blockSize":2},{"id":"PC022","classId":"10A2","subject":"GDQP-AN","teacher":"Phan Hữu Hà","periods":1,"blockSize":1},{"id":"PC023","classId":"10A2","subject":"Giáo dục thể chất","teacher":"Nguyễn Văn Bình","periods":2,"blockSize":2},{"id":"PC024","classId":"10A2","subject":"HĐTN (TC TA)","teacher":"Hoàng Quốc Việt","periods":1,"blockSize":1},{"id":"PC025","classId":"10A2","subject":"HĐTN (TC văn)","teacher":"Nguyễn Thị Cẩm Ly","periods":1,"blockSize":1},{"id":"PC026","classId":"10A2","subject":"HĐTN-HN","teacher":"Phạm T. Thanh Tâm","periods":2,"blockSize":1},{"id":"PC027","classId":"10A2","subject":"Lịch Sử","teacher":"Phan Trùng Ngạn","periods":2,"blockSize":1},{"id":"PC028","classId":"10A2","subject":"Ngữ văn","teacher":"Nguyễn Thị Cẩm Ly","periods":5,"blockSize":1},{"id":"PC029","classId":"10A2","subject":"Robotics","teacher":"Bùi Thanh Tâm","periods":2,"blockSize":2},{"id":"PC030","classId":"10A2","subject":"Tin học","teacher":"Nguyễn A. Thu Uyên","periods":2,"blockSize":2},{"id":"PC031","classId":"10A2","subject":"Tiếng Anh","teacher":"Huỳnh Thị Thu Hồng","periods":3,"blockSize":1},{"id":"PC032","classId":"10A2","subject":"Toán","teacher":"Trần T.Thanh Nhi","periods":4,"blockSize":2},{"id":"PC033","classId":"10A2","subject":"Vật lí","teacher":"Bùi Thanh Tâm","periods":2,"blockSize":2},{"id":"PC034","classId":"10A2","subject":"Wellbeing","teacher":"Nguyễn Viết Vũ","periods":1,"blockSize":1},{"id":"PC035","classId":"10A2","subject":"Địa Lí","teacher":"Dương T. Thu Nhung","periods":3,"blockSize":1},{"id":"PC036","classId":"10A_ELE","subject":"Oxford English (NN)","teacher":"Grechelle Balaba Sol","periods":2,"blockSize":2},{"id":"PC037","classId":"10A_ELE","subject":"Oxford English (VN)","teacher":"Nguyễn Đ. Lộc Anh","periods":2,"blockSize":2},{"id":"PC038","classId":"10A_PRE","subject":"Oxford English (VN)","teacher":"Huỳnh Thị Thu Hồng","periods":2,"blockSize":2},{"id":"PC039","classId":"11A1","subject":"AI Project","teacher":"Bùi Thanh Tâm","periods":1,"blockSize":1},{"id":"PC040","classId":"11A1","subject":"Dự án PDP","teacher":"Nguyễn Viết Vũ","periods":3,"blockSize":1},{"id":"PC041","classId":"11A1","subject":"GDQP-AN","teacher":"Phan Hữu Hà","periods":1,"blockSize":1},{"id":"PC042","classId":"11A1","subject":"Giáo dục thể chất","teacher":"Hà Nam Ninh","periods":2,"blockSize":2},{"id":"PC043","classId":"11A1","subject":"HĐTN (TC TA)","teacher":"Hoàng Quốc Việt","periods":1,"blockSize":1},{"id":"PC044","classId":"11A1","subject":"HĐTN (TC văn)","teacher":"Tưởng Tài Diệu Thư","periods":1,"blockSize":1},{"id":"PC045","classId":"11A1","subject":"HĐTN-HN","teacher":"Nguyễn Thị Trâm","periods":2,"blockSize":1},{"id":"PC046","classId":"11A1","subject":"Lịch Sử","teacher":"Phan Trùng Ngạn","periods":1,"blockSize":1},{"id":"PC047","classId":"11A1","subject":"Ngữ văn","teacher":"Tưởng Tài Diệu Thư","periods":4,"blockSize":2},{"id":"PC048","classId":"11A1","subject":"Oxford English","teacher":"Grechelle Balaba Sol","periods":2,"blockSize":2},{"id":"PC049","classId":"11A1","subject":"Oxford English (VN)","teacher":"Nguyễn Thị Trâm","periods":2,"blockSize":2},{"id":"PC050","classId":"11A1","subject":"Robotics","teacher":"Bùi Thanh Tâm","periods":2,"blockSize":2},{"id":"PC051","classId":"11A1","subject":"Tin học","teacher":"Nguyễn A. Thu Uyên","periods":2,"blockSize":2},{"id":"PC052","classId":"11A1","subject":"Tiếng Anh","teacher":"Nguyễn Thị Trâm","periods":3,"blockSize":1},{"id":"PC053","classId":"11A1","subject":"Toán","teacher":"Trần T.Thanh Nhi","periods":4,"blockSize":2},{"id":"PC054","classId":"11A1","subject":"Vật lí","teacher":"Bùi Thanh Tâm","periods":2,"blockSize":2},{"id":"PC055","classId":"11A1_TN","subject":"Hóa học","teacher":"Trần T.Trúc Quỳnh","periods":3,"blockSize":1},{"id":"PC056","classId":"11A1_TN","subject":"Sinh học","teacher":"Lê Thị Thuỷ Trúc","periods":2,"blockSize":2},{"id":"PC057","classId":"11A1_TN","subject":"Toán","teacher":"Trần T.Thanh Nhi","periods":1,"blockSize":1},{"id":"PC058","classId":"11A1_TN","subject":"Vật lí","teacher":"Bùi Thanh Tâm","periods":1,"blockSize":1},{"id":"PC059","classId":"11A1_XH","subject":"GDKT-PL","teacher":"Lương Duy Gia Hân","periods":2,"blockSize":2},{"id":"PC060","classId":"11A1_XH","subject":"Lịch Sử","teacher":"Phan Trùng Ngạn","periods":1,"blockSize":1},{"id":"PC061","classId":"11A1_XH","subject":"Ngữ văn","teacher":"Tưởng Tài Diệu Thư","periods":1,"blockSize":1},{"id":"PC062","classId":"11A1_XH","subject":"Địa Lí","teacher":"Dương T. Thu Nhung","periods":3,"blockSize":1},{"id":"PC063","classId":"1A1","subject":"Giáo dục thể chất","teacher":"Đặng Xuân Khang","periods":2,"blockSize":2},{"id":"PC064","classId":"1A1","subject":"HĐTN","teacher":"Nguyễn T. Ánh Hồng","periods":3,"blockSize":1},{"id":"PC065","classId":"1A1","subject":"Mĩ thuật","teacher":"Đinh Thị Thảo","periods":1,"blockSize":1},{"id":"PC066","classId":"1A1","subject":"Oxford English","teacher":"Dianne Rose Caratao","periods":2,"blockSize":2},{"id":"PC067","classId":"1A1","subject":"Oxford English","teacher":"Gianluigi Mazzilli","periods":4,"blockSize":2},{"id":"PC068","classId":"1A1","subject":"STEM","teacher":"Ngô Thị Huyền Ngân","periods":2,"blockSize":2},{"id":"PC069","classId":"1A1","subject":"Supplementary English","teacher":"Nguyễn Thị Kim Thi","periods":4,"blockSize":2},{"id":"PC070","classId":"1A1","subject":"TN - XH","teacher":"Đỗ Thuỵ Hà My","periods":2,"blockSize":1},{"id":"PC071","classId":"1A1","subject":"Tiếng Anh","teacher":"Nguyễn Thị Kim Thi","periods":2,"blockSize":2},{"id":"PC072","classId":"1A1","subject":"Tiếng Việt","teacher":"Nguyễn T. Ánh Hồng","periods":12,"blockSize":2},{"id":"PC073","classId":"1A1","subject":"Toán","teacher":"Nguyễn T. Ánh Hồng","periods":3,"blockSize":1},{"id":"PC074","classId":"1A1","subject":"Văn hoá đọc","teacher":"Nguyễn T. Ánh Hồng","periods":1,"blockSize":1},{"id":"PC075","classId":"1A1","subject":"Âm nhạc","teacher":"Lê Thị Yến Vi","periods":1,"blockSize":1},{"id":"PC076","classId":"1A1","subject":"Đạo đức","teacher":"Nguyễn T. Ánh Hồng","periods":1,"blockSize":1},{"id":"PC077","classId":"1A2","subject":"Giáo dục thể chất","teacher":"Đặng Xuân Khang","periods":2,"blockSize":2},{"id":"PC078","classId":"1A2","subject":"HĐTN","teacher":"Lê Hải Yến","periods":3,"blockSize":1},{"id":"PC079","classId":"1A2","subject":"Mĩ thuật","teacher":"Đinh Thị Thảo","periods":1,"blockSize":1},{"id":"PC080","classId":"1A2","subject":"Oxford English","teacher":"Dianne Rose Caratao","periods":2,"blockSize":2},{"id":"PC081","classId":"1A2","subject":"Oxford English","teacher":"Gianluigi Mazzilli","periods":4,"blockSize":2},{"id":"PC082","classId":"1A2","subject":"STEM","teacher":"Ngô Thị Huyền Ngân","periods":2,"blockSize":2},{"id":"PC083","classId":"1A2","subject":"Supplementary English","teacher":"Nguyễn Thị Kim Thi","periods":4,"blockSize":2},{"id":"PC084","classId":"1A2","subject":"TN - XH","teacher":"Đỗ Thuỵ Hà My","periods":2,"blockSize":1},{"id":"PC085","classId":"1A2","subject":"Tiếng Anh","teacher":"Nguyễn Thị Kim Thi","periods":2,"blockSize":2},{"id":"PC086","classId":"1A2","subject":"Tiếng Việt","teacher":"Lê Hải Yến","periods":12,"blockSize":1},{"id":"PC087","classId":"1A2","subject":"Toán","teacher":"Lê Hải Yến","periods":3,"blockSize":1},{"id":"PC088","classId":"1A2","subject":"Văn hoá đọc","teacher":"Lê Hải Yến","periods":1,"blockSize":1},{"id":"PC089","classId":"1A2","subject":"Âm nhạc","teacher":"Lê Thị Yến Vi","periods":1,"blockSize":1},{"id":"PC090","classId":"1A2","subject":"Đạo đức","teacher":"Lê Hải Yến","periods":1,"blockSize":1},{"id":"PC091","classId":"1A3","subject":"Giáo dục thể chất","teacher":"Hà Nam Ninh","periods":2,"blockSize":2},{"id":"PC092","classId":"1A3","subject":"HĐTN","teacher":"Văn Thị Bích Trâm","periods":3,"blockSize":1},{"id":"PC093","classId":"1A3","subject":"Mĩ thuật","teacher":"Đinh Thị Thảo","periods":1,"blockSize":1},{"id":"PC094","classId":"1A3","subject":"Oxford English","teacher":"Dianne Rose Caratao","periods":2,"blockSize":2},{"id":"PC095","classId":"1A3","subject":"Oxford English","teacher":"Gianluigi Mazzilli","periods":4,"blockSize":2},{"id":"PC096","classId":"1A3","subject":"STEM","teacher":"Ngô Thị Huyền Ngân","periods":2,"blockSize":2},{"id":"PC097","classId":"1A3","subject":"Supplementary English","teacher":"Nguyễn Trà Mi","periods":4,"blockSize":2},{"id":"PC098","classId":"1A3","subject":"TN - XH","teacher":"Đỗ Thuỵ Hà My","periods":2,"blockSize":1},{"id":"PC099","classId":"1A3","subject":"Tiếng Anh","teacher":"Nguyễn Trà Mi","periods":2,"blockSize":2},{"id":"PC100","classId":"1A3","subject":"Tiếng Việt","teacher":"Văn Thị Bích Trâm","periods":12,"blockSize":1},{"id":"PC101","classId":"1A3","subject":"Toán","teacher":"Văn Thị Bích Trâm","periods":3,"blockSize":1},{"id":"PC102","classId":"1A3","subject":"Văn hoá đọc","teacher":"Văn Thị Bích Trâm","periods":1,"blockSize":1},{"id":"PC103","classId":"1A3","subject":"Âm nhạc","teacher":"Lê Thị Yến Vi","periods":1,"blockSize":1},{"id":"PC104","classId":"1A3","subject":"Đạo đức","teacher":"Văn Thị Bích Trâm","periods":1,"blockSize":1},{"id":"PC105","classId":"2A1","subject":"Giáo dục thể chất","teacher":"Đặng Xuân Khang","periods":2,"blockSize":2},{"id":"PC106","classId":"2A1","subject":"HĐTN","teacher":"Hoàng S. Hương Lý","periods":3,"blockSize":1},{"id":"PC107","classId":"2A1","subject":"Mĩ thuật","teacher":"Đinh Thị Thảo","periods":1,"blockSize":1},{"id":"PC108","classId":"2A1","subject":"Oxford English","teacher":"Gianluigi Mazzilli","periods":4,"blockSize":2},{"id":"PC109","classId":"2A1","subject":"Oxford English","teacher":"Nguyễn T. Mỹ Duyên","periods":2,"blockSize":2},{"id":"PC110","classId":"2A1","subject":"Robotics","teacher":"Ngô Thị Huyền Ngân","periods":2,"blockSize":2},{"id":"PC111","classId":"2A1","subject":"STEM","teacher":"Huỳnh Thị Tiểu Linh","periods":2,"blockSize":2},{"id":"PC112","classId":"2A1","subject":"Supplementary English","teacher":"Nguyễn T. Mỹ Duyên","periods":2,"blockSize":2},{"id":"PC113","classId":"2A1","subject":"TN - XH","teacher":"Đỗ Thuỵ Hà My","periods":2,"blockSize":1},{"id":"PC114","classId":"2A1","subject":"Tiếng Anh","teacher":"Nguyễn T. Mỹ Duyên","periods":2,"blockSize":2},{"id":"PC115","classId":"2A1","subject":"Tiếng Việt","teacher":"Hoàng S. Hương Lý","periods":10,"blockSize":2},{"id":"PC116","classId":"2A1","subject":"Toán","teacher":"Hoàng S. Hương Lý","periods":5,"blockSize":1},{"id":"PC117","classId":"2A1","subject":"Văn hoá đọc","teacher":"Hoàng S. Hương Lý","periods":1,"blockSize":1},{"id":"PC118","classId":"2A1","subject":"Âm nhạc","teacher":"Lê Thị Yến Vi","periods":1,"blockSize":1},{"id":"PC119","classId":"2A1","subject":"Đạo đức","teacher":"Đỗ Thuỵ Hà My","periods":1,"blockSize":1},{"id":"PC120","classId":"2A2","subject":"Giáo dục thể chất","teacher":"Hà Nam Ninh","periods":2,"blockSize":2},{"id":"PC121","classId":"2A2","subject":"HĐTN","teacher":"Nguyễn Huỳnh Hương G","periods":3,"blockSize":1},{"id":"PC122","classId":"2A2","subject":"Mĩ thuật","teacher":"Đinh Thị Thảo","periods":1,"blockSize":1},{"id":"PC123","classId":"2A2","subject":"Oxford English","teacher":"Gianluigi Mazzilli","periods":4,"blockSize":2},{"id":"PC124","classId":"2A2","subject":"Oxford English","teacher":"Nguyễn T. Mỹ Duyên","periods":2,"blockSize":2},{"id":"PC125","classId":"2A2","subject":"Robotics","teacher":"Huỳnh Thị Tiểu Linh","periods":2,"blockSize":2},{"id":"PC126","classId":"2A2","subject":"STEM","teacher":"Huỳnh Thị Tiểu Linh","periods":2,"blockSize":2},{"id":"PC127","classId":"2A2","subject":"Supplementary English","teacher":"Nguyễn T. Mỹ Duyên","periods":2,"blockSize":2},{"id":"PC128","classId":"2A2","subject":"TN - XH","teacher":"Đỗ Thuỵ Hà My","periods":2,"blockSize":1},{"id":"PC129","classId":"2A2","subject":"Tiếng Anh","teacher":"Nguyễn T. Mỹ Duyên","periods":2,"blockSize":2},{"id":"PC130","classId":"2A2","subject":"Tiếng Việt","teacher":"Nguyễn Huỳnh Hương G","periods":10,"blockSize":1},{"id":"PC131","classId":"2A2","subject":"Toán","teacher":"Nguyễn Huỳnh Hương G","periods":5,"blockSize":1},{"id":"PC132","classId":"2A2","subject":"Văn hoá đọc","teacher":"Nguyễn Huỳnh Hương G","periods":1,"blockSize":1},{"id":"PC133","classId":"2A2","subject":"Âm nhạc","teacher":"Lê Thị Yến Vi","periods":1,"blockSize":1},{"id":"PC134","classId":"2A2","subject":"Đạo đức","teacher":"Đỗ Thuỵ Hà My","periods":1,"blockSize":1},{"id":"PC135","classId":"2A3","subject":"Giáo dục thể chất","teacher":"Đặng Xuân Khang","periods":2,"blockSize":2},{"id":"PC136","classId":"2A3","subject":"HĐTN","teacher":"Mai T. Mỹ Lệ","periods":3,"blockSize":1},{"id":"PC137","classId":"2A3","subject":"Mĩ thuật","teacher":"Đinh Thị Thảo","periods":1,"blockSize":1},{"id":"PC138","classId":"2A3","subject":"Oxford English","teacher":"Gianluigi Mazzilli","periods":4,"blockSize":2},{"id":"PC139","classId":"2A3","subject":"Oxford English","teacher":"Nguyễn Trà Mi","periods":2,"blockSize":2},{"id":"PC140","classId":"2A3","subject":"Robotics","teacher":"Huỳnh Thị Tiểu Linh","periods":2,"blockSize":2},{"id":"PC141","classId":"2A3","subject":"STEM","teacher":"Huỳnh Thị Tiểu Linh","periods":2,"blockSize":2},{"id":"PC142","classId":"2A3","subject":"Supplementary English","teacher":"Nguyễn Trà Mi","periods":2,"blockSize":2},{"id":"PC143","classId":"2A3","subject":"TN - XH","teacher":"Đỗ Thuỵ Hà My","periods":2,"blockSize":1},{"id":"PC144","classId":"2A3","subject":"Tiếng Anh","teacher":"Nguyễn Trà Mi","periods":2,"blockSize":2},{"id":"PC145","classId":"2A3","subject":"Tiếng Việt","teacher":"Mai T. Mỹ Lệ","periods":10,"blockSize":2},{"id":"PC146","classId":"2A3","subject":"Toán","teacher":"Mai T. Mỹ Lệ","periods":5,"blockSize":1},{"id":"PC147","classId":"2A3","subject":"Văn hoá đọc","teacher":"Mai T. Mỹ Lệ","periods":1,"blockSize":1},{"id":"PC148","classId":"2A3","subject":"Âm nhạc","teacher":"Lê Thị Yến Vi","periods":1,"blockSize":1},{"id":"PC149","classId":"2A3","subject":"Đạo đức","teacher":"Đỗ Thuỵ Hà My","periods":1,"blockSize":1},{"id":"PC150","classId":"3A1","subject":"Giáo dục thể chất","teacher":"Hà Nam Ninh","periods":2,"blockSize":2},{"id":"PC151","classId":"3A1","subject":"HĐTN","teacher":"Hồ Xuân Ni","periods":3,"blockSize":1},{"id":"PC152","classId":"3A1","subject":"Mĩ thuật","teacher":"Đinh Thị Thảo","periods":1,"blockSize":1},{"id":"PC153","classId":"3A1","subject":"Oxford English","teacher":"Dianne Rose Caratao","periods":2,"blockSize":2},{"id":"PC154","classId":"3A1","subject":"Oxford English","teacher":"Grechelle Balaba Sol","periods":4,"blockSize":2},{"id":"PC155","classId":"3A1","subject":"Supplementary English","teacher":"Nguyễn Thị Kim Thi","periods":2,"blockSize":2},{"id":"PC156","classId":"3A1","subject":"TH - CN (TH)","teacher":"Nguyễn A. Thu Uyên","periods":1,"blockSize":1},{"id":"PC157","classId":"3A1","subject":"TH-CN (Công nghệ)","teacher":"Ngô Thị Huyền Ngân","periods":1,"blockSize":1},{"id":"PC158","classId":"3A1","subject":"TN - XH","teacher":"Đỗ Thuỵ Hà My","periods":2,"blockSize":1},{"id":"PC159","classId":"3A1","subject":"Tiếng Anh","teacher":"Nguyễn Thị Kim Thi","periods":4,"blockSize":2},{"id":"PC160","classId":"3A1","subject":"Tiếng Việt","teacher":"Hồ Xuân Ni","periods":8,"blockSize":2},{"id":"PC161","classId":"3A1","subject":"Toán","teacher":"Hồ Xuân Ni","periods":6,"blockSize":2},{"id":"PC162","classId":"3A1","subject":"Văn hoá đọc","teacher":"Hồ Xuân Ni","periods":1,"blockSize":1},{"id":"PC163","classId":"3A1","subject":"Wellbeing","teacher":"Nguyễn Viết Vũ","periods":1,"blockSize":1},{"id":"PC164","classId":"3A1","subject":"Âm nhạc","teacher":"Lê Thị Yến Vi","periods":1,"blockSize":1},{"id":"PC165","classId":"3A1","subject":"Đạo đức","teacher":"Đỗ Thuỵ Hà My","periods":1,"blockSize":1},{"id":"PC166","classId":"3A2","subject":"Giáo dục thể chất","teacher":"Hà Nam Ninh","periods":2,"blockSize":2},{"id":"PC167","classId":"3A2","subject":"HĐTN","teacher":"Hoàng Thị Vân","periods":3,"blockSize":1},{"id":"PC168","classId":"3A2","subject":"Mĩ thuật","teacher":"Đinh Thị Thảo","periods":1,"blockSize":1},{"id":"PC169","classId":"3A2","subject":"Oxford English","teacher":"Dianne Rose Caratao","periods":2,"blockSize":2},{"id":"PC170","classId":"3A2","subject":"Oxford English","teacher":"Grechelle Balaba Sol","periods":4,"blockSize":2},{"id":"PC171","classId":"3A2","subject":"Supplementary English","teacher":"Huỳnh Thị Thu Hồng","periods":2,"blockSize":2},{"id":"PC172","classId":"3A2","subject":"TH - CN (TH)","teacher":"Nguyễn A. Thu Uyên","periods":1,"blockSize":1},{"id":"PC173","classId":"3A2","subject":"TH-CN (Công nghệ)","teacher":"Ngô Thị Huyền Ngân","periods":1,"blockSize":1},{"id":"PC174","classId":"3A2","subject":"TN - XH","teacher":"Đỗ Thuỵ Hà My","periods":2,"blockSize":1},{"id":"PC175","classId":"3A2","subject":"Tiếng Anh","teacher":"Huỳnh Thị Thu Hồng","periods":4,"blockSize":2},{"id":"PC176","classId":"3A2","subject":"Tiếng Việt","teacher":"Hoàng Thị Vân","periods":8,"blockSize":2},{"id":"PC177","classId":"3A2","subject":"Toán","teacher":"Hoàng Thị Vân","periods":6,"blockSize":1},{"id":"PC178","classId":"3A2","subject":"Văn hoá đọc","teacher":"Hoàng Thị Vân","periods":1,"blockSize":1},{"id":"PC179","classId":"3A2","subject":"Wellbeing","teacher":"Nguyễn Viết Vũ","periods":1,"blockSize":1},{"id":"PC180","classId":"3A2","subject":"Âm nhạc","teacher":"Lê Thị Yến Vi","periods":1,"blockSize":1},{"id":"PC181","classId":"3A2","subject":"Đạo đức","teacher":"Đỗ Thuỵ Hà My","periods":1,"blockSize":1},{"id":"PC182","classId":"6A1","subject":"Coding","teacher":"Huỳnh Thị Tiểu Linh","periods":2,"blockSize":2},{"id":"PC183","classId":"6A1","subject":"Công nghệ","teacher":"Lê Thị Thuỷ Trúc","periods":1,"blockSize":1},{"id":"PC184","classId":"6A1","subject":"GDCD","teacher":"Lương Duy Gia Hân","periods":1,"blockSize":1},{"id":"PC185","classId":"6A1","subject":"Giáo dục thể chất","teacher":"Hà Nam Ninh","periods":2,"blockSize":2},{"id":"PC186","classId":"6A1","subject":"HĐTN-HN","teacher":"Nguyễn Thị Hoàn","periods":2,"blockSize":1},{"id":"PC187","classId":"6A1","subject":"HĐTN-HN(H)","teacher":"Lương Duy Gia Hân","periods":1,"blockSize":1},{"id":"PC188","classId":"6A1","subject":"KHTN","teacher":"Lê Thị Thuỷ Trúc","periods":4,"blockSize":2},{"id":"PC189","classId":"6A1","subject":"LS & ĐL_LS","teacher":"Lương Ngọc Duyên","periods":2,"blockSize":1},{"id":"PC190","classId":"6A1","subject":"LS và ĐL_ ĐL","teacher":"Lương Ngọc Duyên","periods":1,"blockSize":1},{"id":"PC191","classId":"6A1","subject":"Ngữ văn","teacher":"Nguyễn Thị Hoàn","periods":5,"blockSize":1},{"id":"PC192","classId":"6A1","subject":"Oxford English","teacher":"Dianne Rose Caratao","periods":1,"blockSize":1},{"id":"PC193","classId":"6A1","subject":"Oxford English","teacher":"Gianluigi Mazzilli","periods":4,"blockSize":2},{"id":"PC194","classId":"6A1","subject":"Oxford English","teacher":"Nguyễn Thị Trâm","periods":1,"blockSize":1},{"id":"PC195","classId":"6A1","subject":"Supplementary English","teacher":"Nguyễn Thị Trâm","periods":1,"blockSize":1},{"id":"PC196","classId":"6A1","subject":"Tin học","teacher":"Nguyễn A. Thu Uyên","periods":1,"blockSize":1},{"id":"PC197","classId":"6A1","subject":"Tiếng Anh","teacher":"Nguyễn Thị Trâm","periods":3,"blockSize":1},{"id":"PC198","classId":"6A1","subject":"Toán","teacher":"Trần T.Thanh Nhi","periods":6,"blockSize":2},{"id":"PC199","classId":"6A1","subject":"Âm nhạc","teacher":"Nguyễn Thị Trinh Ngu","periods":2,"blockSize":1},{"id":"PC200","classId":"6A2","subject":"Coding","teacher":"Huỳnh Thị Tiểu Linh","periods":2,"blockSize":2},{"id":"PC201","classId":"6A2","subject":"Công nghệ","teacher":"Lê Thị Thuỷ Trúc","periods":1,"blockSize":1},{"id":"PC202","classId":"6A2","subject":"GDCD","teacher":"Lương Duy Gia Hân","periods":1,"blockSize":1},{"id":"PC203","classId":"6A2","subject":"Giáo dục thể chất","teacher":"Hà Nam Ninh","periods":2,"blockSize":2},{"id":"PC204","classId":"6A2","subject":"HĐTN-HN","teacher":"Nguyễn Anh Thoa","periods":3,"blockSize":1},{"id":"PC205","classId":"6A2","subject":"KHTN","teacher":"Nguyễn Anh Thoa","periods":4,"blockSize":2},{"id":"PC206","classId":"6A2","subject":"LS & ĐL_ ĐL","teacher":"Dương T. Thu Nhung","periods":1,"blockSize":1},{"id":"PC207","classId":"6A2","subject":"LS & ĐL_LS","teacher":"Lương Ngọc Duyên","periods":2,"blockSize":1},{"id":"PC208","classId":"6A2","subject":"Ngữ văn","teacher":"Nguyễn Thị Hoàn","periods":5,"blockSize":1},{"id":"PC209","classId":"6A2","subject":"Oxford English","teacher":"Dianne Rose Caratao","periods":1,"blockSize":1},{"id":"PC210","classId":"6A2","subject":"Oxford English","teacher":"Gianluigi Mazzilli","periods":4,"blockSize":2},{"id":"PC211","classId":"6A2","subject":"Oxford English","teacher":"Nguyễn T. Mỹ Duyên","periods":1,"blockSize":1},{"id":"PC212","classId":"6A2","subject":"Supplementary English","teacher":"Nguyễn T. Mỹ Duyên","periods":1,"blockSize":1},{"id":"PC213","classId":"6A2","subject":"Tin học","teacher":"Nguyễn A. Thu Uyên","periods":1,"blockSize":1},{"id":"PC214","classId":"6A2","subject":"Tiếng Anh","teacher":"Nguyễn T. Mỹ Duyên","periods":3,"blockSize":1},{"id":"PC215","classId":"6A2","subject":"Toán","teacher":"Nguyễn Thị Bảo Khanh","periods":6,"blockSize":2},{"id":"PC216","classId":"6A2","subject":"Âm nhạc","teacher":"Nguyễn Thị Trinh Ngu","periods":2,"blockSize":1},{"id":"PC217","classId":"7A1","subject":"Coding","teacher":"Ngô Thị Huyền Ngân","periods":2,"blockSize":2},{"id":"PC218","classId":"7A1","subject":"Công nghệ","teacher":"Trần T.Trúc Quỳnh","periods":1,"blockSize":1},{"id":"PC219","classId":"7A1","subject":"GDCD","teacher":"Lương Duy Gia Hân","periods":1,"blockSize":1},{"id":"PC220","classId":"7A1","subject":"Giáo dục thể chất","teacher":"Nguyễn Văn Bình","periods":2,"blockSize":2},{"id":"PC221","classId":"7A1","subject":"HĐTN-HN","teacher":"Nguyễn A. Thu Uyên","periods":3,"blockSize":1},{"id":"PC222","classId":"7A1","subject":"KHTN","teacher":"Nguyễn Anh Thoa","periods":4,"blockSize":2},{"id":"PC223","classId":"7A1","subject":"LS & ĐL_ ĐL","teacher":"Dương T. Thu Nhung","periods":2,"blockSize":1},{"id":"PC224","classId":"7A1","subject":"LS & ĐL_LS","teacher":"Lương Ngọc Duyên","periods":1,"blockSize":1},{"id":"PC225","classId":"7A1","subject":"Ngữ văn","teacher":"Tưởng Tài Diệu Thư","periods":5,"blockSize":1},{"id":"PC226","classId":"7A1","subject":"Oxford English","teacher":"Grechelle Balaba Sol","periods":5,"blockSize":1},{"id":"PC227","classId":"7A1","subject":"Oxford English","teacher":"Nguyễn Đ. Lộc Anh","periods":1,"blockSize":1},{"id":"PC228","classId":"7A1","subject":"Supplementary English","teacher":"Nguyễn Đ. Lộc Anh","periods":1,"blockSize":1},{"id":"PC229","classId":"7A1","subject":"Tin học","teacher":"Nguyễn A. Thu Uyên","periods":1,"blockSize":1},{"id":"PC230","classId":"7A1","subject":"Tiếng Anh","teacher":"Nguyễn Đ. Lộc Anh","periods":3,"blockSize":1},{"id":"PC231","classId":"7A1","subject":"Toán","teacher":"Nguyễn Đào Như Ngọc","periods":6,"blockSize":2},{"id":"PC232","classId":"7A1","subject":"Âm nhạc","teacher":"Nguyễn Thị Trinh Ngu","periods":2,"blockSize":1},{"id":"PC233","classId":"7A2","subject":"Coding","teacher":"Ngô Thị Huyền Ngân","periods":2,"blockSize":2},{"id":"PC234","classId":"7A2","subject":"Công nghệ","teacher":"Trần T.Trúc Quỳnh","periods":1,"blockSize":1},{"id":"PC235","classId":"7A2","subject":"GDCD","teacher":"Lương Duy Gia Hân","periods":1,"blockSize":1},{"id":"PC236","classId":"7A2","subject":"Giáo dục thể chất","teacher":"Nguyễn Văn Bình","periods":2,"blockSize":2},{"id":"PC237","classId":"7A2","subject":"HĐTN-HN","teacher":"Nguyễn Trà Mi","periods":3,"blockSize":1},{"id":"PC238","classId":"7A2","subject":"KHTN","teacher":"Nguyễn Anh Thoa","periods":4,"blockSize":2},{"id":"PC239","classId":"7A2","subject":"LS & ĐL_ ĐL","teacher":"Lương Ngọc Duyên","periods":2,"blockSize":1},{"id":"PC240","classId":"7A2","subject":"LS & ĐL_LS","teacher":"Lương Ngọc Duyên","periods":1,"blockSize":1},{"id":"PC241","classId":"7A2","subject":"Ngữ văn","teacher":"Tưởng Tài Diệu Thư","periods":5,"blockSize":1},{"id":"PC242","classId":"7A2","subject":"Oxford English","teacher":"Dianne Rose Caratao","periods":2,"blockSize":2},{"id":"PC243","classId":"7A2","subject":"Oxford English","teacher":"Grechelle Balaba Sol","periods":3,"blockSize":1},{"id":"PC244","classId":"7A2","subject":"Oxford English","teacher":"Nguyễn Trà Mi","periods":1,"blockSize":1},{"id":"PC245","classId":"7A2","subject":"Supplementary English","teacher":"Nguyễn Trà Mi","periods":1,"blockSize":1},{"id":"PC246","classId":"7A2","subject":"Tin học","teacher":"Nguyễn A. Thu Uyên","periods":1,"blockSize":1},{"id":"PC247","classId":"7A2","subject":"Tiếng Anh","teacher":"Nguyễn Trà Mi","periods":3,"blockSize":1},{"id":"PC248","classId":"7A2","subject":"Toán","teacher":"Nguyễn Thị Bảo Khanh","periods":6,"blockSize":2},{"id":"PC249","classId":"7A2","subject":"Âm nhạc","teacher":"Nguyễn Thị Trinh Ngu","periods":2,"blockSize":1},{"id":"PC250","classId":"7A3","subject":"Coding","teacher":"Bùi Thanh Tâm","periods":2,"blockSize":2},{"id":"PC251","classId":"7A3","subject":"Công nghệ","teacher":"Trần T.Trúc Quỳnh","periods":1,"blockSize":1},{"id":"PC252","classId":"7A3","subject":"GDCD","teacher":"Lương Duy Gia Hân","periods":1,"blockSize":1},{"id":"PC253","classId":"7A3","subject":"Giáo dục thể chất","teacher":"Nguyễn Văn Bình","periods":2,"blockSize":2},{"id":"PC254","classId":"7A3","subject":"HĐTN-HN","teacher":"Bùi Thanh Tâm","periods":3,"blockSize":1},{"id":"PC255","classId":"7A3","subject":"KHTN","teacher":"Lê Thị Thuỷ Trúc","periods":4,"blockSize":2},{"id":"PC256","classId":"7A3","subject":"LS và ĐL_ ĐL","teacher":"Dương T. Thu Nhung","periods":2,"blockSize":1},{"id":"PC257","classId":"7A3","subject":"LS và ĐL_LS","teacher":"Cao V. Thế","periods":1,"blockSize":1},{"id":"PC258","classId":"7A3","subject":"Ngữ văn","teacher":"Nguyễn Thị Hoàn","periods":5,"blockSize":1},{"id":"PC259","classId":"7A3","subject":"Oxford English","teacher":"Dianne Rose Caratao","periods":1,"blockSize":1},{"id":"PC260","classId":"7A3","subject":"Oxford English","teacher":"Gianluigi Mazzilli","periods":4,"blockSize":2},{"id":"PC261","classId":"7A3","subject":"Oxford English (VN)","teacher":"Huỳnh Thị Thu Hồng","periods":1,"blockSize":1},{"id":"PC262","classId":"7A3","subject":"Supplementary English","teacher":"Huỳnh Thị Thu Hồng","periods":1,"blockSize":1},{"id":"PC263","classId":"7A3","subject":"Tin học","teacher":"Nguyễn A. Thu Uyên","periods":1,"blockSize":1},{"id":"PC264","classId":"7A3","subject":"Tiếng Anh","teacher":"Huỳnh Thị Thu Hồng","periods":3,"blockSize":1},{"id":"PC265","classId":"7A3","subject":"Toán","teacher":"Nguyễn Đào Như Ngọc","periods":6,"blockSize":2},{"id":"PC266","classId":"7A3","subject":"Âm nhạc","teacher":"Nguyễn Thị Trinh Ngu","periods":2,"blockSize":1},{"id":"PC267","classId":"8A1","subject":"Coding","teacher":"Huỳnh Thị Tiểu Linh","periods":1,"blockSize":1},{"id":"PC268","classId":"8A1","subject":"Công nghệ","teacher":"Nguyễn Anh Thoa","periods":1,"blockSize":1},{"id":"PC269","classId":"8A1","subject":"GDCD","teacher":"Lương Duy Gia Hân","periods":1,"blockSize":1},{"id":"PC270","classId":"8A1","subject":"Giáo dục thể chất","teacher":"Hà Nam Ninh","periods":2,"blockSize":2},{"id":"PC271","classId":"8A1","subject":"HĐTN-HN","teacher":"Nguyễn Đ. Lộc Anh","periods":3,"blockSize":1},{"id":"PC272","classId":"8A1","subject":"KHTN","teacher":"Trần T.Trúc Quỳnh","periods":4,"blockSize":2},{"id":"PC273","classId":"8A1","subject":"LS và ĐL_ ĐL","teacher":"Dương T. Thu Nhung","periods":1,"blockSize":1},{"id":"PC274","classId":"8A1","subject":"LS và ĐL_LS","teacher":"Cao V. Thế","periods":2,"blockSize":1},{"id":"PC275","classId":"8A1","subject":"Mĩ thuật","teacher":"Đinh Thị Thảo","periods":1,"blockSize":1},{"id":"PC276","classId":"8A1","subject":"Ngữ văn","teacher":"Nguyễn Thị Hoàn","periods":5,"blockSize":1},{"id":"PC277","classId":"8A1","subject":"Oxford English","teacher":"Grechelle Balaba Sol","periods":5,"blockSize":1},{"id":"PC278","classId":"8A1","subject":"Oxford English","teacher":"Nguyễn Đ. Lộc Anh","periods":1,"blockSize":1},{"id":"PC279","classId":"8A1","subject":"Robotics","teacher":"Ngô Thị Huyền Ngân","periods":1,"blockSize":1},{"id":"PC280","classId":"8A1","subject":"Supplementary English","teacher":"Nguyễn Đ. Lộc Anh","periods":1,"blockSize":1},{"id":"PC281","classId":"8A1","subject":"Tin học","teacher":"Nguyễn A. Thu Uyên","periods":1,"blockSize":1},{"id":"PC282","classId":"8A1","subject":"Tiếng Anh","teacher":"Nguyễn Đ. Lộc Anh","periods":3,"blockSize":1},{"id":"PC283","classId":"8A1","subject":"Toán","teacher":"Nguyễn Thị Bảo Khanh","periods":6,"blockSize":2},{"id":"PC284","classId":"8A1","subject":"Âm nhạc","teacher":"Hoàng Quốc Việt","periods":1,"blockSize":1},{"id":"PC285","classId":"8A2","subject":"Coding","teacher":"Huỳnh Thị Tiểu Linh","periods":1,"blockSize":1},{"id":"PC286","classId":"8A2","subject":"Công nghệ","teacher":"Nguyễn Anh Thoa","periods":1,"blockSize":1},{"id":"PC287","classId":"8A2","subject":"GDCD","teacher":"Lương Duy Gia Hân","periods":1,"blockSize":1},{"id":"PC288","classId":"8A2","subject":"Giáo dục thể chất","teacher":"Hà Nam Ninh","periods":2,"blockSize":2},{"id":"PC289","classId":"8A2","subject":"HĐTN-HN","teacher":"Dương T. Thu Nhung","periods":3,"blockSize":1},{"id":"PC290","classId":"8A2","subject":"KHTN","teacher":"Trần T.Trúc Quỳnh","periods":4,"blockSize":2},{"id":"PC291","classId":"8A2","subject":"LS và ĐL_ ĐL","teacher":"Dương T. Thu Nhung","periods":1,"blockSize":1},{"id":"PC292","classId":"8A2","subject":"LS và ĐL_LS","teacher":"Lương Ngọc Duyên","periods":2,"blockSize":1},{"id":"PC293","classId":"8A2","subject":"Mĩ thuật","teacher":"Đinh Thị Thảo","periods":1,"blockSize":1},{"id":"PC294","classId":"8A2","subject":"Ngữ văn","teacher":"Tưởng Tài Diệu Thư","periods":5,"blockSize":1},{"id":"PC295","classId":"8A2","subject":"Oxford English","teacher":"Dianne Rose Caratao","periods":2,"blockSize":2},{"id":"PC296","classId":"8A2","subject":"Oxford English","teacher":"Grechelle Balaba Sol","periods":3,"blockSize":1},{"id":"PC297","classId":"8A2","subject":"Oxford English","teacher":"Nguyễn Thị Trâm","periods":1,"blockSize":1},{"id":"PC298","classId":"8A2","subject":"Robotics","teacher":"Ngô Thị Huyền Ngân","periods":1,"blockSize":1},{"id":"PC299","classId":"8A2","subject":"Supplementary English","teacher":"Nguyễn Thị Trâm","periods":1,"blockSize":1},{"id":"PC300","classId":"8A2","subject":"Tin học","teacher":"Nguyễn A. Thu Uyên","periods":1,"blockSize":1},{"id":"PC301","classId":"8A2","subject":"Tiếng Anh","teacher":"Nguyễn Thị Trâm","periods":3,"blockSize":1},{"id":"PC302","classId":"8A2","subject":"Toán","teacher":"Nguyễn Đào Như Ngọc","periods":6,"blockSize":2},{"id":"PC303","classId":"8A2","subject":"Âm nhạc","teacher":"Hoàng Quốc Việt","periods":1,"blockSize":1}],"constraints":{"fixedSlots":[],"classOffSlots":[],"teacherBusySlots":[],"subjectRules":[]},"timetable":[{"d":2,"s":"S","p":1,"c":"1A1","sub":"HĐTN","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":2,"s":"S","p":1,"c":"1A2","sub":"HĐTN","t":"Lê Hải Yến","locked":false,"ph":false},{"d":2,"s":"S","p":1,"c":"1A3","sub":"HĐTN","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":2,"s":"S","p":1,"c":"2A1","sub":"HĐTN","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":2,"s":"S","p":1,"c":"2A2","sub":"HĐTN","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":2,"s":"S","p":1,"c":"2A3","sub":"HĐTN","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":2,"s":"S","p":1,"c":"3A1","sub":"HĐTN","t":"Hồ Xuân Ni","locked":false,"ph":false},{"d":2,"s":"S","p":1,"c":"3A2","sub":"HĐTN","t":"Hoàng Thị Vân","locked":false,"ph":false},{"d":2,"s":"S","p":1,"c":"6A1","sub":"HĐTN-HN","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":2,"s":"S","p":1,"c":"6A2","sub":"HĐTN-HN","t":"Nguyễn Anh Thoa","locked":false,"ph":false},{"d":2,"s":"S","p":1,"c":"7A1","sub":"HĐTN-HN","t":"Nguyễn A. Thu Uyên","locked":false,"ph":false},{"d":2,"s":"S","p":1,"c":"7A2","sub":"HĐTN-HN","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":2,"s":"S","p":1,"c":"7A3","sub":"HĐTN-HN","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":2,"s":"S","p":1,"c":"8A1","sub":"HĐTN-HN","t":"Nguyễn Đ. Lộc Anh","locked":false,"ph":false},{"d":2,"s":"S","p":1,"c":"8A2","sub":"HĐTN-HN","t":"Dương T. Thu Nhung","locked":false,"ph":false},{"d":2,"s":"S","p":1,"c":"10A1","sub":"HĐTN-HN","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":2,"s":"S","p":1,"c":"10A2","sub":"HĐTN-HN","t":"Phạm T. Thanh Tâm","locked":false,"ph":false},{"d":2,"s":"S","p":1,"c":"11A1","sub":"HĐTN-HN","t":"Nguyễn Thị Trâm","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"1A1","sub":"Mĩ thuật","t":"Đinh Thị Thảo","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"1A2","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"1A3","sub":"Văn hoá đọc","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"2A1","sub":"Tiếng Anh","t":"Nguyễn T. Mỹ Duyên","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"2A2","sub":"TN - XH","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"2A3","sub":"Tiếng Việt","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"3A1","sub":"TH-CN (Công nghệ)","t":"Ngô Thị Huyền Ngân","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"3A2","sub":"Giáo dục thể chất","t":"Hà Nam Ninh","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"6A1","sub":"LS & ĐL_LS","t":"Lương Ngọc Duyên","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"6A2","sub":"Âm nhạc","t":"Nguyễn Thị Trinh Ngu","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"7A1","sub":"Giáo dục thể chất","t":"Nguyễn Văn Bình","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"7A2","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"7A3","sub":"Oxford English","t":"Dianne Rose Caratao","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"8A1","sub":"LS và ĐL_ ĐL","t":"Dương T. Thu Nhung","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"8A2","sub":"Tiếng Anh","t":"Nguyễn Thị Trâm","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"10A1","sub":"Vật lí","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"10A2","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"11A1","sub":"Học phân ban","t":"","locked":true,"ph":true},{"d":2,"s":"S","p":2,"c":"11A1_TN","sub":"Hóa học","t":"Trần T.Trúc Quỳnh","locked":false,"ph":false},{"d":2,"s":"S","p":2,"c":"11A1_XH","sub":"Lịch Sử","t":"Phan Trùng Ngạn","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"1A1","sub":"TN - XH","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"1A2","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"1A3","sub":"Supplementary English","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"2A1","sub":"Tiếng Anh","t":"Nguyễn T. Mỹ Duyên","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"2A2","sub":"Tiếng Việt","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"2A3","sub":"Tiếng Việt","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"3A1","sub":"Tiếng Anh","t":"Nguyễn Thị Kim Thi","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"3A2","sub":"Giáo dục thể chất","t":"Hà Nam Ninh","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"6A1","sub":"Âm nhạc","t":"Nguyễn Thị Trinh Ngu","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"6A2","sub":"Oxford English","t":"Dianne Rose Caratao","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"7A1","sub":"Giáo dục thể chất","t":"Nguyễn Văn Bình","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"7A2","sub":"LS & ĐL_ ĐL","t":"Lương Ngọc Duyên","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"7A3","sub":"KHTN","t":"Lê Thị Thuỷ Trúc","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"8A1","sub":"Mĩ thuật","t":"Đinh Thị Thảo","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"8A2","sub":"Robotics","t":"Ngô Thị Huyền Ngân","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"10A1","sub":"Lịch Sử","t":"Phan Trùng Ngạn","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"10A2","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"11A1","sub":"Học phân ban","t":"","locked":true,"ph":true},{"d":2,"s":"S","p":3,"c":"11A1_TN","sub":"Hóa học","t":"Trần T.Trúc Quỳnh","locked":false,"ph":false},{"d":2,"s":"S","p":3,"c":"11A1_XH","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"1A1","sub":"Toán","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"1A2","sub":"Tiếng Việt","t":"Lê Hải Yến","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"1A3","sub":"Supplementary English","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"2A1","sub":"TN - XH","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"2A2","sub":"Tiếng Việt","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"2A3","sub":"Toán","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"3A1","sub":"Tiếng Anh","t":"Nguyễn Thị Kim Thi","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"3A2","sub":"Toán","t":"Hoàng Thị Vân","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"6A1","sub":"Oxford English","t":"Dianne Rose Caratao","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"6A2","sub":"LS & ĐL_LS","t":"Lương Ngọc Duyên","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"7A1","sub":"Âm nhạc","t":"Nguyễn Thị Trinh Ngu","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"7A2","sub":"Tin học","t":"Nguyễn A. Thu Uyên","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"7A3","sub":"KHTN","t":"Lê Thị Thuỷ Trúc","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"8A1","sub":"Coding","t":"Huỳnh Thị Tiểu Linh","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"8A2","sub":"Mĩ thuật","t":"Đinh Thị Thảo","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"10A1","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"10A2","sub":"Lịch Sử","t":"Phan Trùng Ngạn","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"11A1","sub":"Học phân ban","t":"","locked":true,"ph":true},{"d":2,"s":"S","p":4,"c":"11A1_TN","sub":"Vật lí","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":2,"s":"S","p":4,"c":"11A1_XH","sub":"Địa Lí","t":"Dương T. Thu Nhung","locked":false,"ph":false},{"d":2,"s":"C","p":1,"c":"1A1","sub":"Tiếng Việt","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":2,"s":"C","p":1,"c":"1A2","sub":"Toán","t":"Lê Hải Yến","locked":false,"ph":false},{"d":2,"s":"C","p":1,"c":"1A3","sub":"Tiếng Việt","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":2,"s":"C","p":1,"c":"2A1","sub":"Tiếng Việt","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":2,"s":"C","p":1,"c":"2A2","sub":"Oxford English","t":"Nguyễn T. Mỹ Duyên","locked":false,"ph":false},{"d":2,"s":"C","p":1,"c":"2A3","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":2,"s":"C","p":1,"c":"3A1","sub":"Tiếng Việt","t":"Hồ Xuân Ni","locked":false,"ph":false},{"d":2,"s":"C","p":1,"c":"3A2","sub":"Oxford English","t":"Dianne Rose Caratao","locked":false,"ph":false},{"d":2,"s":"C","p":1,"c":"6A1","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":2,"s":"C","p":1,"c":"6A2","sub":"KHTN","t":"Nguyễn Anh Thoa","locked":false,"ph":false},{"d":2,"s":"C","p":1,"c":"7A1","sub":"Tiếng Anh","t":"Nguyễn Đ. Lộc Anh","locked":false,"ph":false},{"d":2,"s":"C","p":1,"c":"7A2","sub":"Giáo dục thể chất","t":"Nguyễn Văn Bình","locked":false,"ph":false},{"d":2,"s":"C","p":1,"c":"7A3","sub":"Toán","t":"Nguyễn Đào Như Ngọc","locked":false,"ph":false},{"d":2,"s":"C","p":1,"c":"8A1","sub":"KHTN","t":"Trần T.Trúc Quỳnh","locked":false,"ph":false},{"d":2,"s":"C","p":1,"c":"8A2","sub":"Coding","t":"Huỳnh Thị Tiểu Linh","locked":false,"ph":false},{"d":2,"s":"C","p":1,"c":"10A1","sub":"Sinh học","t":"Lê Thị Thuỷ Trúc","locked":false,"ph":false},{"d":2,"s":"C","p":1,"c":"10A2","sub":"Tiếng Anh","t":"Huỳnh Thị Thu Hồng","locked":false,"ph":false},{"d":2,"s":"C","p":1,"c":"11A1","sub":"Tiếng Anh","t":"Nguyễn Thị Trâm","locked":false,"ph":false},{"d":2,"s":"C","p":2,"c":"1A1","sub":"Tiếng Việt","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":2,"s":"C","p":2,"c":"1A2","sub":"Mĩ thuật","t":"Đinh Thị Thảo","locked":false,"ph":false},{"d":2,"s":"C","p":2,"c":"1A3","sub":"Tiếng Việt","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":2,"s":"C","p":2,"c":"2A1","sub":"Tiếng Việt","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":2,"s":"C","p":2,"c":"2A2","sub":"Oxford English","t":"Nguyễn T. Mỹ Duyên","locked":false,"ph":false},{"d":2,"s":"C","p":2,"c":"2A3","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":2,"s":"C","p":2,"c":"3A1","sub":"Tiếng Việt","t":"Hồ Xuân Ni","locked":false,"ph":false},{"d":2,"s":"C","p":2,"c":"3A2","sub":"Oxford English","t":"Dianne Rose Caratao","locked":false,"ph":false},{"d":2,"s":"C","p":2,"c":"6A1","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":2,"s":"C","p":2,"c":"6A2","sub":"KHTN","t":"Nguyễn Anh Thoa","locked":false,"ph":false},{"d":2,"s":"C","p":2,"c":"7A1","sub":"Oxford English","t":"Nguyễn Đ. Lộc Anh","locked":false,"ph":false},{"d":2,"s":"C","p":2,"c":"7A2","sub":"Giáo dục thể chất","t":"Nguyễn Văn Bình","locked":false,"ph":false},{"d":2,"s":"C","p":2,"c":"7A3","sub":"Toán","t":"Nguyễn Đào Như Ngọc","locked":false,"ph":false},{"d":2,"s":"C","p":2,"c":"8A1","sub":"KHTN","t":"Trần T.Trúc Quỳnh","locked":false,"ph":false},{"d":2,"s":"C","p":2,"c":"8A2","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":2,"s":"C","p":2,"c":"10A1","sub":"Sinh học","t":"Lê Thị Thuỷ Trúc","locked":false,"ph":false},{"d":2,"s":"C","p":2,"c":"10A2","sub":"GDQP-AN","t":"Phan Hữu Hà","locked":false,"ph":false},{"d":2,"s":"C","p":2,"c":"11A1","sub":"Vật lí","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":2,"s":"C","p":3,"c":"1A1","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":2,"s":"C","p":3,"c":"1A2","sub":"Tiếng Anh","t":"Nguyễn Thị Kim Thi","locked":false,"ph":false},{"d":2,"s":"C","p":3,"c":"1A3","sub":"Mĩ thuật","t":"Đinh Thị Thảo","locked":false,"ph":false},{"d":2,"s":"C","p":3,"c":"2A1","sub":"Supplementary English","t":"Nguyễn T. Mỹ Duyên","locked":false,"ph":false},{"d":2,"s":"C","p":3,"c":"2A2","sub":"Giáo dục thể chất","t":"Hà Nam Ninh","locked":false,"ph":false},{"d":2,"s":"C","p":3,"c":"2A3","sub":"STEM","t":"Huỳnh Thị Tiểu Linh","locked":false,"ph":false},{"d":2,"s":"C","p":3,"c":"3A1","sub":"Oxford English","t":"Dianne Rose Caratao","locked":false,"ph":false},{"d":2,"s":"C","p":3,"c":"3A2","sub":"Wellbeing","t":"Nguyễn Viết Vũ","locked":false,"ph":false},{"d":2,"s":"C","p":3,"c":"6A1","sub":"Công nghệ","t":"Lê Thị Thuỷ Trúc","locked":false,"ph":false},{"d":2,"s":"C","p":3,"c":"6A2","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":2,"s":"C","p":3,"c":"7A1","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":2,"s":"C","p":3,"c":"7A2","sub":"Tiếng Anh","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":2,"s":"C","p":3,"c":"7A3","sub":"Giáo dục thể chất","t":"Nguyễn Văn Bình","locked":false,"ph":false},{"d":2,"s":"C","p":3,"c":"8A1","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":2,"s":"C","p":3,"c":"8A2","sub":"Toán","t":"Nguyễn Đào Như Ngọc","locked":false,"ph":false},{"d":2,"s":"C","p":3,"c":"10A1","sub":"GDQP-AN","t":"Phan Hữu Hà","locked":false,"ph":false},{"d":2,"s":"C","p":3,"c":"10A2","sub":"Địa Lí","t":"Dương T. Thu Nhung","locked":false,"ph":false},{"d":2,"s":"C","p":3,"c":"11A1","sub":"Vật lí","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":2,"s":"C","p":4,"c":"1A1","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":2,"s":"C","p":4,"c":"1A2","sub":"Tiếng Anh","t":"Nguyễn Thị Kim Thi","locked":false,"ph":false},{"d":2,"s":"C","p":4,"c":"1A3","sub":"TN - XH","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":2,"s":"C","p":4,"c":"2A1","sub":"Supplementary English","t":"Nguyễn T. Mỹ Duyên","locked":false,"ph":false},{"d":2,"s":"C","p":4,"c":"2A2","sub":"Giáo dục thể chất","t":"Hà Nam Ninh","locked":false,"ph":false},{"d":2,"s":"C","p":4,"c":"2A3","sub":"STEM","t":"Huỳnh Thị Tiểu Linh","locked":false,"ph":false},{"d":2,"s":"C","p":4,"c":"3A1","sub":"Oxford English","t":"Dianne Rose Caratao","locked":false,"ph":false},{"d":2,"s":"C","p":4,"c":"3A2","sub":"Mĩ thuật","t":"Đinh Thị Thảo","locked":false,"ph":false},{"d":2,"s":"C","p":4,"c":"6A1","sub":"GDCD","t":"Lương Duy Gia Hân","locked":false,"ph":false},{"d":2,"s":"C","p":4,"c":"6A2","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":2,"s":"C","p":4,"c":"7A1","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":2,"s":"C","p":4,"c":"7A2","sub":"Tiếng Anh","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":2,"s":"C","p":4,"c":"7A3","sub":"Giáo dục thể chất","t":"Nguyễn Văn Bình","locked":false,"ph":false},{"d":2,"s":"C","p":4,"c":"8A1","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":2,"s":"C","p":4,"c":"8A2","sub":"Toán","t":"Nguyễn Đào Như Ngọc","locked":false,"ph":false},{"d":2,"s":"C","p":4,"c":"10A1","sub":"AI Project","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":2,"s":"C","p":4,"c":"10A2","sub":"Địa Lí","t":"Dương T. Thu Nhung","locked":false,"ph":false},{"d":2,"s":"C","p":4,"c":"11A1","sub":"GDQP-AN","t":"Phan Hữu Hà","locked":false,"ph":false},{"d":3,"s":"S","p":1,"c":"1A1","sub":"TN - XH","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":3,"s":"S","p":1,"c":"1A2","sub":"Tiếng Việt","t":"Lê Hải Yến","locked":false,"ph":false},{"d":3,"s":"S","p":1,"c":"1A3","sub":"Tiếng Việt","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":3,"s":"S","p":1,"c":"2A1","sub":"Giáo dục thể chất","t":"Đặng Xuân Khang","locked":false,"ph":false},{"d":3,"s":"S","p":1,"c":"2A2","sub":"Toán","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":3,"s":"S","p":1,"c":"2A3","sub":"Âm nhạc","t":"Lê Thị Yến Vi","locked":false,"ph":false},{"d":3,"s":"S","p":1,"c":"3A1","sub":"Giáo dục thể chất","t":"Hà Nam Ninh","locked":false,"ph":false},{"d":3,"s":"S","p":1,"c":"3A2","sub":"Tiếng Việt","t":"Hoàng Thị Vân","locked":false,"ph":false},{"d":3,"s":"S","p":1,"c":"6A1","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":3,"s":"S","p":1,"c":"6A2","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":3,"s":"S","p":1,"c":"7A1","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":3,"s":"S","p":1,"c":"7A2","sub":"Oxford English","t":"Dianne Rose Caratao","locked":false,"ph":false},{"d":3,"s":"S","p":1,"c":"7A3","sub":"Toán","t":"Nguyễn Đào Như Ngọc","locked":false,"ph":false},{"d":3,"s":"S","p":1,"c":"8A1","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":3,"s":"S","p":1,"c":"8A2","sub":"KHTN","t":"Trần T.Trúc Quỳnh","locked":false,"ph":false},{"d":3,"s":"S","p":1,"c":"10A1","sub":"Ngữ văn","t":"Nguyễn Thị Cẩm Ly","locked":false,"ph":false},{"d":3,"s":"S","p":1,"c":"10A2","sub":"Tin học","t":"Nguyễn A. Thu Uyên","locked":false,"ph":false},{"d":3,"s":"S","p":1,"c":"11A1","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":3,"s":"S","p":2,"c":"1A1","sub":"Văn hoá đọc","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":3,"s":"S","p":2,"c":"1A2","sub":"Âm nhạc","t":"Lê Thị Yến Vi","locked":false,"ph":false},{"d":3,"s":"S","p":2,"c":"1A3","sub":"Tiếng Việt","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":3,"s":"S","p":2,"c":"2A1","sub":"Giáo dục thể chất","t":"Đặng Xuân Khang","locked":false,"ph":false},{"d":3,"s":"S","p":2,"c":"2A2","sub":"Toán","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":3,"s":"S","p":2,"c":"2A3","sub":"Đạo đức","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":3,"s":"S","p":2,"c":"3A1","sub":"Giáo dục thể chất","t":"Hà Nam Ninh","locked":false,"ph":false},{"d":3,"s":"S","p":2,"c":"3A2","sub":"Tiếng Việt","t":"Hoàng Thị Vân","locked":false,"ph":false},{"d":3,"s":"S","p":2,"c":"6A1","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":3,"s":"S","p":2,"c":"6A2","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":3,"s":"S","p":2,"c":"7A1","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":3,"s":"S","p":2,"c":"7A2","sub":"Oxford English","t":"Dianne Rose Caratao","locked":false,"ph":false},{"d":3,"s":"S","p":2,"c":"7A3","sub":"Toán","t":"Nguyễn Đào Như Ngọc","locked":false,"ph":false},{"d":3,"s":"S","p":2,"c":"8A1","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":3,"s":"S","p":2,"c":"8A2","sub":"KHTN","t":"Trần T.Trúc Quỳnh","locked":false,"ph":false},{"d":3,"s":"S","p":2,"c":"10A1","sub":"HĐTN-HN(TC văn)","t":"Nguyễn Thị Cẩm Ly","locked":false,"ph":false},{"d":3,"s":"S","p":2,"c":"10A2","sub":"Tin học","t":"Nguyễn A. Thu Uyên","locked":false,"ph":false},{"d":3,"s":"S","p":2,"c":"11A1","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":3,"s":"S","p":3,"c":"1A1","sub":"Tiếng Việt","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":3,"s":"S","p":3,"c":"1A2","sub":"Giáo dục thể chất","t":"Đặng Xuân Khang","locked":false,"ph":false},{"d":3,"s":"S","p":3,"c":"1A3","sub":"Toán","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":3,"s":"S","p":3,"c":"2A1","sub":"Tiếng Việt","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":3,"s":"S","p":3,"c":"2A2","sub":"Âm nhạc","t":"Lê Thị Yến Vi","locked":false,"ph":false},{"d":3,"s":"S","p":3,"c":"2A3","sub":"Robotics","t":"Huỳnh Thị Tiểu Linh","locked":false,"ph":false},{"d":3,"s":"S","p":3,"c":"3A1","sub":"Tiếng Việt","t":"Hồ Xuân Ni","locked":false,"ph":false},{"d":3,"s":"S","p":3,"c":"3A2","sub":"Văn hoá đọc","t":"Hoàng Thị Vân","locked":false,"ph":false},{"d":3,"s":"S","p":3,"c":"6A1","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":3,"s":"S","p":3,"c":"6A2","sub":"Toán","t":"Nguyễn Thị Bảo Khanh","locked":false,"ph":false},{"d":3,"s":"S","p":3,"c":"7A1","sub":"KHTN","t":"Nguyễn Anh Thoa","locked":false,"ph":false},{"d":3,"s":"S","p":3,"c":"7A2","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":3,"s":"S","p":3,"c":"7A3","sub":"Công nghệ","t":"Trần T.Trúc Quỳnh","locked":false,"ph":false},{"d":3,"s":"S","p":3,"c":"8A1","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":3,"s":"S","p":3,"c":"8A2","sub":"Oxford English","t":"Dianne Rose Caratao","locked":false,"ph":false},{"d":3,"s":"S","p":3,"c":"10A1","sub":"Tiếng Anh","t":"Nguyễn Đ. Lộc Anh","locked":false,"ph":false},{"d":3,"s":"S","p":3,"c":"10A2","sub":"Ngữ văn","t":"Nguyễn Thị Cẩm Ly","locked":false,"ph":false},{"d":3,"s":"S","p":3,"c":"11A1","sub":"Tin học","t":"Nguyễn A. Thu Uyên","locked":false,"ph":false},{"d":3,"s":"S","p":4,"c":"1A1","sub":"Tiếng Việt","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":3,"s":"S","p":4,"c":"1A2","sub":"Giáo dục thể chất","t":"Đặng Xuân Khang","locked":false,"ph":false},{"d":3,"s":"S","p":4,"c":"1A3","sub":"Âm nhạc","t":"Lê Thị Yến Vi","locked":false,"ph":false},{"d":3,"s":"S","p":4,"c":"2A1","sub":"Tiếng Việt","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":3,"s":"S","p":4,"c":"2A2","sub":"Tiếng Việt","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":3,"s":"S","p":4,"c":"2A3","sub":"Robotics","t":"Huỳnh Thị Tiểu Linh","locked":false,"ph":false},{"d":3,"s":"S","p":4,"c":"3A1","sub":"Tiếng Việt","t":"Hồ Xuân Ni","locked":false,"ph":false},{"d":3,"s":"S","p":4,"c":"3A2","sub":"TN - XH","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":3,"s":"S","p":4,"c":"6A1","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":3,"s":"S","p":4,"c":"6A2","sub":"Toán","t":"Nguyễn Thị Bảo Khanh","locked":false,"ph":false},{"d":3,"s":"S","p":4,"c":"7A1","sub":"KHTN","t":"Nguyễn Anh Thoa","locked":false,"ph":false},{"d":3,"s":"S","p":4,"c":"7A2","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":3,"s":"S","p":4,"c":"7A3","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":3,"s":"S","p":4,"c":"8A1","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":3,"s":"S","p":4,"c":"8A2","sub":"Oxford English","t":"Dianne Rose Caratao","locked":false,"ph":false},{"d":3,"s":"S","p":4,"c":"10A1","sub":"Tiếng Anh","t":"Nguyễn Đ. Lộc Anh","locked":false,"ph":false},{"d":3,"s":"S","p":4,"c":"10A2","sub":"Ngữ văn","t":"Nguyễn Thị Cẩm Ly","locked":false,"ph":false},{"d":3,"s":"S","p":4,"c":"11A1","sub":"Tin học","t":"Nguyễn A. Thu Uyên","locked":false,"ph":false},{"d":3,"s":"C","p":1,"c":"1A1","sub":"Giáo dục thể chất","t":"Đặng Xuân Khang","locked":false,"ph":false},{"d":3,"s":"C","p":1,"c":"1A2","sub":"Tiếng Việt","t":"Lê Hải Yến","locked":false,"ph":false},{"d":3,"s":"C","p":1,"c":"1A3","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":3,"s":"C","p":1,"c":"2A1","sub":"Toán","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":3,"s":"C","p":1,"c":"2A2","sub":"Tiếng Việt","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":3,"s":"C","p":1,"c":"2A3","sub":"Tiếng Việt","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":3,"s":"C","p":1,"c":"3A1","sub":"Supplementary English","t":"Nguyễn Thị Kim Thi","locked":false,"ph":false},{"d":3,"s":"C","p":1,"c":"3A2","sub":"Toán","t":"Hoàng Thị Vân","locked":false,"ph":false},{"d":3,"s":"C","p":1,"c":"6A1","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":3,"s":"C","p":1,"c":"6A2","sub":"Tiếng Anh","t":"Nguyễn T. Mỹ Duyên","locked":false,"ph":false},{"d":3,"s":"C","p":1,"c":"7A1","sub":"LS & ĐL_LS","t":"Lương Ngọc Duyên","locked":false,"ph":false},{"d":3,"s":"C","p":1,"c":"7A2","sub":"Tiếng Anh","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":3,"s":"C","p":1,"c":"7A3","sub":"LS và ĐL_ ĐL","t":"Dương T. Thu Nhung","locked":false,"ph":false},{"d":3,"s":"C","p":1,"c":"8A1","sub":"Tiếng Anh","t":"Nguyễn Đ. Lộc Anh","locked":false,"ph":false},{"d":3,"s":"C","p":1,"c":"8A2","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":3,"s":"C","p":1,"c":"10A1","sub":"Hóa học","t":"Trần T.Trúc Quỳnh","locked":false,"ph":false},{"d":3,"s":"C","p":1,"c":"10A2","sub":"GDKT-PL","t":"Lương Duy Gia Hân","locked":false,"ph":false},{"d":3,"s":"C","p":1,"c":"11A1","sub":"Tiếng Anh","t":"Nguyễn Thị Trâm","locked":false,"ph":false},{"d":3,"s":"C","p":2,"c":"1A1","sub":"Giáo dục thể chất","t":"Đặng Xuân Khang","locked":false,"ph":false},{"d":3,"s":"C","p":2,"c":"1A2","sub":"Tiếng Việt","t":"Lê Hải Yến","locked":false,"ph":false},{"d":3,"s":"C","p":2,"c":"1A3","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":3,"s":"C","p":2,"c":"2A1","sub":"Đạo đức","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":3,"s":"C","p":2,"c":"2A2","sub":"Tiếng Việt","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":3,"s":"C","p":2,"c":"2A3","sub":"Tiếng Việt","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":3,"s":"C","p":2,"c":"3A1","sub":"Supplementary English","t":"Nguyễn Thị Kim Thi","locked":false,"ph":false},{"d":3,"s":"C","p":2,"c":"3A2","sub":"Toán","t":"Hoàng Thị Vân","locked":false,"ph":false},{"d":3,"s":"C","p":2,"c":"6A1","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":3,"s":"C","p":2,"c":"6A2","sub":"Supplementary English","t":"Nguyễn T. Mỹ Duyên","locked":false,"ph":false},{"d":3,"s":"C","p":2,"c":"7A1","sub":"Supplementary English","t":"Nguyễn Đ. Lộc Anh","locked":false,"ph":false},{"d":3,"s":"C","p":2,"c":"7A2","sub":"LS & ĐL_LS","t":"Lương Ngọc Duyên","locked":false,"ph":false},{"d":3,"s":"C","p":2,"c":"7A3","sub":"Tin học","t":"Nguyễn A. Thu Uyên","locked":false,"ph":false},{"d":3,"s":"C","p":2,"c":"8A1","sub":"Công nghệ","t":"Nguyễn Anh Thoa","locked":false,"ph":false},{"d":3,"s":"C","p":2,"c":"8A2","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":3,"s":"C","p":2,"c":"10A1","sub":"Hóa học","t":"Trần T.Trúc Quỳnh","locked":false,"ph":false},{"d":3,"s":"C","p":2,"c":"10A2","sub":"GDKT-PL","t":"Lương Duy Gia Hân","locked":false,"ph":false},{"d":3,"s":"C","p":2,"c":"11A1","sub":"Tiếng Anh","t":"Nguyễn Thị Trâm","locked":false,"ph":false},{"d":3,"s":"C","p":3,"c":"1A1","sub":"Toán","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":3,"s":"C","p":3,"c":"1A2","sub":"Supplementary English","t":"Nguyễn Thị Kim Thi","locked":false,"ph":false},{"d":3,"s":"C","p":3,"c":"1A3","sub":"Tiếng Việt","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":3,"s":"C","p":3,"c":"2A1","sub":"Tiếng Việt","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":3,"s":"C","p":3,"c":"2A2","sub":"STEM","t":"Huỳnh Thị Tiểu Linh","locked":false,"ph":false},{"d":3,"s":"C","p":3,"c":"2A3","sub":"Giáo dục thể chất","t":"Đặng Xuân Khang","locked":false,"ph":false},{"d":3,"s":"C","p":3,"c":"3A1","sub":"Toán","t":"Hồ Xuân Ni","locked":false,"ph":false},{"d":3,"s":"C","p":3,"c":"3A2","sub":"TH-CN (Công nghệ)","t":"Ngô Thị Huyền Ngân","locked":false,"ph":false},{"d":3,"s":"C","p":3,"c":"6A1","sub":"Tin học","t":"Nguyễn A. Thu Uyên","locked":false,"ph":false},{"d":3,"s":"C","p":3,"c":"6A2","sub":"LS & ĐL_ ĐL","t":"Dương T. Thu Nhung","locked":false,"ph":false},{"d":3,"s":"C","p":3,"c":"7A1","sub":"Toán","t":"Nguyễn Đào Như Ngọc","locked":false,"ph":false},{"d":3,"s":"C","p":3,"c":"7A2","sub":"Toán","t":"Nguyễn Thị Bảo Khanh","locked":false,"ph":false},{"d":3,"s":"C","p":3,"c":"7A3","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":3,"s":"C","p":3,"c":"8A1","sub":"LS và ĐL_LS","t":"Cao V. Thế","locked":false,"ph":false},{"d":3,"s":"C","p":3,"c":"8A2","sub":"LS và ĐL_LS","t":"Lương Ngọc Duyên","locked":false,"ph":false},{"d":3,"s":"C","p":3,"c":"10A1","sub":"Oxford English","t":"","locked":true,"ph":true},{"d":3,"s":"C","p":3,"c":"10A2","sub":"Oxford English","t":"","locked":true,"ph":true},{"d":3,"s":"C","p":3,"c":"11A1","sub":"Dự án PDP","t":"Nguyễn Viết Vũ","locked":false,"ph":false},{"d":3,"s":"C","p":3,"c":"10A_ELE","sub":"Oxford English (NN)","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":3,"s":"C","p":4,"c":"1A1","sub":"Đạo đức","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":3,"s":"C","p":4,"c":"1A2","sub":"Supplementary English","t":"Nguyễn Thị Kim Thi","locked":false,"ph":false},{"d":3,"s":"C","p":4,"c":"1A3","sub":"Tiếng Việt","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":3,"s":"C","p":4,"c":"2A1","sub":"Tiếng Việt","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":3,"s":"C","p":4,"c":"2A2","sub":"STEM","t":"Huỳnh Thị Tiểu Linh","locked":false,"ph":false},{"d":3,"s":"C","p":4,"c":"2A3","sub":"Giáo dục thể chất","t":"Đặng Xuân Khang","locked":false,"ph":false},{"d":3,"s":"C","p":4,"c":"3A1","sub":"Toán","t":"Hồ Xuân Ni","locked":false,"ph":false},{"d":3,"s":"C","p":4,"c":"3A2","sub":"Đạo đức","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":3,"s":"C","p":4,"c":"6A1","sub":"LS & ĐL_LS","t":"Lương Ngọc Duyên","locked":false,"ph":false},{"d":3,"s":"C","p":4,"c":"6A2","sub":"Công nghệ","t":"Lê Thị Thuỷ Trúc","locked":false,"ph":false},{"d":3,"s":"C","p":4,"c":"7A1","sub":"Toán","t":"Nguyễn Đào Như Ngọc","locked":false,"ph":false},{"d":3,"s":"C","p":4,"c":"7A2","sub":"Toán","t":"Nguyễn Thị Bảo Khanh","locked":false,"ph":false},{"d":3,"s":"C","p":4,"c":"7A3","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":3,"s":"C","p":4,"c":"8A1","sub":"Tin học","t":"Nguyễn A. Thu Uyên","locked":false,"ph":false},{"d":3,"s":"C","p":4,"c":"8A2","sub":"Công nghệ","t":"Nguyễn Anh Thoa","locked":false,"ph":false},{"d":3,"s":"C","p":4,"c":"10A1","sub":"Oxford English","t":"","locked":true,"ph":true},{"d":3,"s":"C","p":4,"c":"10A2","sub":"Oxford English","t":"","locked":true,"ph":true},{"d":3,"s":"C","p":4,"c":"11A1","sub":"Dự án PDP","t":"Nguyễn Viết Vũ","locked":false,"ph":false},{"d":3,"s":"C","p":4,"c":"10A_ELE","sub":"Oxford English (NN)","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":4,"s":"S","p":1,"c":"1A1","sub":"Âm nhạc","t":"Lê Thị Yến Vi","locked":false,"ph":false},{"d":4,"s":"S","p":1,"c":"1A2","sub":"STEM","t":"Ngô Thị Huyền Ngân","locked":false,"ph":false},{"d":4,"s":"S","p":1,"c":"1A3","sub":"Oxford English","t":"Dianne Rose Caratao","locked":false,"ph":false},{"d":4,"s":"S","p":1,"c":"2A1","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":4,"s":"S","p":1,"c":"2A2","sub":"Mĩ thuật","t":"Đinh Thị Thảo","locked":false,"ph":false},{"d":4,"s":"S","p":1,"c":"2A3","sub":"TN - XH","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":4,"s":"S","p":1,"c":"3A1","sub":"TH - CN (TH)","t":"Nguyễn A. Thu Uyên","locked":false,"ph":false},{"d":4,"s":"S","p":1,"c":"3A2","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":4,"s":"S","p":1,"c":"6A1","sub":"KHTN","t":"Lê Thị Thuỷ Trúc","locked":false,"ph":false},{"d":4,"s":"S","p":1,"c":"6A2","sub":"Giáo dục thể chất","t":"Hà Nam Ninh","locked":false,"ph":false},{"d":4,"s":"S","p":1,"c":"7A1","sub":"GDCD","t":"Lương Duy Gia Hân","locked":false,"ph":false},{"d":4,"s":"S","p":1,"c":"7A2","sub":"Toán","t":"Nguyễn Thị Bảo Khanh","locked":false,"ph":false},{"d":4,"s":"S","p":1,"c":"7A3","sub":"Tiếng Anh","t":"Huỳnh Thị Thu Hồng","locked":false,"ph":false},{"d":4,"s":"S","p":1,"c":"8A1","sub":"KHTN","t":"Trần T.Trúc Quỳnh","locked":false,"ph":false},{"d":4,"s":"S","p":1,"c":"8A2","sub":"Toán","t":"Nguyễn Đào Như Ngọc","locked":false,"ph":false},{"d":4,"s":"S","p":1,"c":"10A1","sub":"Giáo dục thể chất","t":"Nguyễn Văn Bình","locked":false,"ph":false},{"d":4,"s":"S","p":1,"c":"10A2","sub":"Dự án PDP","t":"Lâm Thu Ngân","locked":false,"ph":false},{"d":4,"s":"S","p":1,"c":"11A1","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":4,"s":"S","p":2,"c":"1A1","sub":"Toán","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":4,"s":"S","p":2,"c":"1A2","sub":"STEM","t":"Ngô Thị Huyền Ngân","locked":false,"ph":false},{"d":4,"s":"S","p":2,"c":"1A3","sub":"Oxford English","t":"Dianne Rose Caratao","locked":false,"ph":false},{"d":4,"s":"S","p":2,"c":"2A1","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":4,"s":"S","p":2,"c":"2A2","sub":"Toán","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":4,"s":"S","p":2,"c":"2A3","sub":"Mĩ thuật","t":"Đinh Thị Thảo","locked":false,"ph":false},{"d":4,"s":"S","p":2,"c":"3A1","sub":"Âm nhạc","t":"Lê Thị Yến Vi","locked":false,"ph":false},{"d":4,"s":"S","p":2,"c":"3A2","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":4,"s":"S","p":2,"c":"6A1","sub":"KHTN","t":"Lê Thị Thuỷ Trúc","locked":false,"ph":false},{"d":4,"s":"S","p":2,"c":"6A2","sub":"Giáo dục thể chất","t":"Hà Nam Ninh","locked":false,"ph":false},{"d":4,"s":"S","p":2,"c":"7A1","sub":"LS & ĐL_ ĐL","t":"Dương T. Thu Nhung","locked":false,"ph":false},{"d":4,"s":"S","p":2,"c":"7A2","sub":"Toán","t":"Nguyễn Thị Bảo Khanh","locked":false,"ph":false},{"d":4,"s":"S","p":2,"c":"7A3","sub":"Tiếng Anh","t":"Huỳnh Thị Thu Hồng","locked":false,"ph":false},{"d":4,"s":"S","p":2,"c":"8A1","sub":"KHTN","t":"Trần T.Trúc Quỳnh","locked":false,"ph":false},{"d":4,"s":"S","p":2,"c":"8A2","sub":"Toán","t":"Nguyễn Đào Như Ngọc","locked":false,"ph":false},{"d":4,"s":"S","p":2,"c":"10A1","sub":"Giáo dục thể chất","t":"Nguyễn Văn Bình","locked":false,"ph":false},{"d":4,"s":"S","p":2,"c":"10A2","sub":"AI Project","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":4,"s":"S","p":2,"c":"11A1","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":4,"s":"S","p":3,"c":"1A1","sub":"Oxford English","t":"Dianne Rose Caratao","locked":false,"ph":false},{"d":4,"s":"S","p":3,"c":"1A2","sub":"Toán","t":"Lê Hải Yến","locked":false,"ph":false},{"d":4,"s":"S","p":3,"c":"1A3","sub":"Tiếng Việt","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":4,"s":"S","p":3,"c":"2A1","sub":"Mĩ thuật","t":"Đinh Thị Thảo","locked":false,"ph":false},{"d":4,"s":"S","p":3,"c":"2A2","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":4,"s":"S","p":3,"c":"2A3","sub":"Supplementary English","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":4,"s":"S","p":3,"c":"3A1","sub":"Văn hoá đọc","t":"Hồ Xuân Ni","locked":false,"ph":false},{"d":4,"s":"S","p":3,"c":"3A2","sub":"Âm nhạc","t":"Lê Thị Yến Vi","locked":false,"ph":false},{"d":4,"s":"S","p":3,"c":"6A1","sub":"Tiếng Anh","t":"Nguyễn Thị Trâm","locked":false,"ph":false},{"d":4,"s":"S","p":3,"c":"6A2","sub":"Tiếng Anh","t":"Nguyễn T. Mỹ Duyên","locked":false,"ph":false},{"d":4,"s":"S","p":3,"c":"7A1","sub":"Tiếng Anh","t":"Nguyễn Đ. Lộc Anh","locked":false,"ph":false},{"d":4,"s":"S","p":3,"c":"7A2","sub":"Coding","t":"Ngô Thị Huyền Ngân","locked":false,"ph":false},{"d":4,"s":"S","p":3,"c":"7A3","sub":"Coding","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":4,"s":"S","p":3,"c":"8A1","sub":"Toán","t":"Nguyễn Thị Bảo Khanh","locked":false,"ph":false},{"d":4,"s":"S","p":3,"c":"8A2","sub":"Giáo dục thể chất","t":"Hà Nam Ninh","locked":false,"ph":false},{"d":4,"s":"S","p":3,"c":"10A1","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":4,"s":"S","p":3,"c":"10A2","sub":"Giáo dục thể chất","t":"Nguyễn Văn Bình","locked":false,"ph":false},{"d":4,"s":"S","p":3,"c":"11A1","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":4,"s":"S","p":4,"c":"1A1","sub":"Oxford English","t":"Dianne Rose Caratao","locked":false,"ph":false},{"d":4,"s":"S","p":4,"c":"1A2","sub":"TN - XH","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":4,"s":"S","p":4,"c":"1A3","sub":"Tiếng Việt","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":4,"s":"S","p":4,"c":"2A1","sub":"Âm nhạc","t":"Lê Thị Yến Vi","locked":false,"ph":false},{"d":4,"s":"S","p":4,"c":"2A2","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":4,"s":"S","p":4,"c":"2A3","sub":"Supplementary English","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":4,"s":"S","p":4,"c":"3A1","sub":"Mĩ thuật","t":"Đinh Thị Thảo","locked":false,"ph":false},{"d":4,"s":"S","p":4,"c":"3A2","sub":"TH - CN (TH)","t":"Nguyễn A. Thu Uyên","locked":false,"ph":false},{"d":4,"s":"S","p":4,"c":"6A1","sub":"Tiếng Anh","t":"Nguyễn Thị Trâm","locked":false,"ph":false},{"d":4,"s":"S","p":4,"c":"6A2","sub":"Tiếng Anh","t":"Nguyễn T. Mỹ Duyên","locked":false,"ph":false},{"d":4,"s":"S","p":4,"c":"7A1","sub":"Tiếng Anh","t":"Nguyễn Đ. Lộc Anh","locked":false,"ph":false},{"d":4,"s":"S","p":4,"c":"7A2","sub":"Coding","t":"Ngô Thị Huyền Ngân","locked":false,"ph":false},{"d":4,"s":"S","p":4,"c":"7A3","sub":"Coding","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":4,"s":"S","p":4,"c":"8A1","sub":"Toán","t":"Nguyễn Thị Bảo Khanh","locked":false,"ph":false},{"d":4,"s":"S","p":4,"c":"8A2","sub":"Giáo dục thể chất","t":"Hà Nam Ninh","locked":false,"ph":false},{"d":4,"s":"S","p":4,"c":"10A1","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":4,"s":"S","p":4,"c":"10A2","sub":"Giáo dục thể chất","t":"Nguyễn Văn Bình","locked":false,"ph":false},{"d":4,"s":"S","p":4,"c":"11A1","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"1A1","sub":"Supplementary English","t":"Nguyễn Thị Kim Thi","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"1A2","sub":"Oxford English","t":"Dianne Rose Caratao","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"1A3","sub":"Tiếng Anh","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"2A1","sub":"STEM","t":"Huỳnh Thị Tiểu Linh","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"2A2","sub":"Tiếng Anh","t":"Nguyễn T. Mỹ Duyên","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"2A3","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"3A1","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"3A2","sub":"Tiếng Anh","t":"Huỳnh Thị Thu Hồng","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"6A1","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"6A2","sub":"Toán","t":"Nguyễn Thị Bảo Khanh","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"7A1","sub":"Tin học","t":"Nguyễn A. Thu Uyên","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"7A2","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"7A3","sub":"GDCD","t":"Lương Duy Gia Hân","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"8A1","sub":"Robotics","t":"Ngô Thị Huyền Ngân","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"8A2","sub":"Supplementary English","t":"Nguyễn Thị Trâm","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"10A1","sub":"Wellbeing","t":"Võ Hồng Kính","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"10A2","sub":"Vật lí","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"11A1","sub":"Học phân ban","t":"","locked":true,"ph":true},{"d":4,"s":"C","p":1,"c":"11A1_TN","sub":"Hóa học","t":"Trần T.Trúc Quỳnh","locked":false,"ph":false},{"d":4,"s":"C","p":1,"c":"11A1_XH","sub":"Địa Lí","t":"Dương T. Thu Nhung","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"1A1","sub":"Supplementary English","t":"Nguyễn Thị Kim Thi","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"1A2","sub":"Oxford English","t":"Dianne Rose Caratao","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"1A3","sub":"Tiếng Anh","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"2A1","sub":"STEM","t":"Huỳnh Thị Tiểu Linh","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"2A2","sub":"Tiếng Anh","t":"Nguyễn T. Mỹ Duyên","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"2A3","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"3A1","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"3A2","sub":"Tiếng Anh","t":"Huỳnh Thị Thu Hồng","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"6A1","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"6A2","sub":"Toán","t":"Nguyễn Thị Bảo Khanh","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"7A1","sub":"Coding","t":"Ngô Thị Huyền Ngân","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"7A2","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"7A3","sub":"LS và ĐL_LS","t":"Cao V. Thế","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"8A1","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"8A2","sub":"Oxford English","t":"Nguyễn Thị Trâm","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"10A1","sub":"Ngữ văn","t":"Nguyễn Thị Cẩm Ly","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"10A2","sub":"Vật lí","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"11A1","sub":"Học phân ban","t":"","locked":true,"ph":true},{"d":4,"s":"C","p":2,"c":"11A1_TN","sub":"Sinh học","t":"Lê Thị Thuỷ Trúc","locked":false,"ph":false},{"d":4,"s":"C","p":2,"c":"11A1_XH","sub":"Địa Lí","t":"Dương T. Thu Nhung","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"1A1","sub":"Tiếng Việt","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"1A2","sub":"Tiếng Việt","t":"Lê Hải Yến","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"1A3","sub":"Đạo đức","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"2A1","sub":"Toán","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"2A2","sub":"Tiếng Việt","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"2A3","sub":"Tiếng Việt","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"3A1","sub":"TN - XH","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"3A2","sub":"Tiếng Việt","t":"Hoàng Thị Vân","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"6A1","sub":"Coding","t":"Huỳnh Thị Tiểu Linh","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"6A2","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"7A1","sub":"Coding","t":"Ngô Thị Huyền Ngân","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"7A2","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"7A3","sub":"Toán","t":"Nguyễn Đào Như Ngọc","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"8A1","sub":"Tiếng Anh","t":"Nguyễn Đ. Lộc Anh","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"8A2","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"10A1","sub":"Dự án PDP","t":"Võ Hồng Kính","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"10A2","sub":"HĐTN (TC văn)","t":"Nguyễn Thị Cẩm Ly","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"11A1","sub":"Học phân ban","t":"","locked":true,"ph":true},{"d":4,"s":"C","p":3,"c":"11A1_TN","sub":"Sinh học","t":"Lê Thị Thuỷ Trúc","locked":false,"ph":false},{"d":4,"s":"C","p":3,"c":"11A1_XH","sub":"GDKT-PL","t":"Lương Duy Gia Hân","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"1A1","sub":"Tiếng Việt","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"1A2","sub":"Tiếng Việt","t":"Lê Hải Yến","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"1A3","sub":"Tiếng Việt","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"2A1","sub":"Toán","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"2A2","sub":"TN - XH","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"2A3","sub":"Tiếng Việt","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"3A1","sub":"Wellbeing","t":"Nguyễn Viết Vũ","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"3A2","sub":"Tiếng Việt","t":"Hoàng Thị Vân","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"6A1","sub":"Coding","t":"Huỳnh Thị Tiểu Linh","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"6A2","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"7A1","sub":"Công nghệ","t":"Trần T.Trúc Quỳnh","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"7A2","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"7A3","sub":"Toán","t":"Nguyễn Đào Như Ngọc","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"8A1","sub":"Tiếng Anh","t":"Nguyễn Đ. Lộc Anh","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"8A2","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"10A1","sub":"Dự án PDP","t":"Võ Hồng Kính","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"10A2","sub":"Ngữ văn","t":"Nguyễn Thị Cẩm Ly","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"11A1","sub":"Học phân ban","t":"","locked":true,"ph":true},{"d":4,"s":"C","p":4,"c":"11A1_TN","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":4,"s":"C","p":4,"c":"11A1_XH","sub":"GDKT-PL","t":"Lương Duy Gia Hân","locked":false,"ph":false},{"d":5,"s":"S","p":1,"c":"1A1","sub":"Tiếng Việt","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":5,"s":"S","p":1,"c":"1A2","sub":"Tiếng Việt","t":"Lê Hải Yến","locked":false,"ph":false},{"d":5,"s":"S","p":1,"c":"1A3","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":5,"s":"S","p":1,"c":"2A1","sub":"Toán","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":5,"s":"S","p":1,"c":"2A2","sub":"Văn hoá đọc","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":5,"s":"S","p":1,"c":"2A3","sub":"TN - XH","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":5,"s":"S","p":1,"c":"3A1","sub":"Tiếng Anh","t":"Nguyễn Thị Kim Thi","locked":false,"ph":false},{"d":5,"s":"S","p":1,"c":"3A2","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":5,"s":"S","p":1,"c":"6A1","sub":"Giáo dục thể chất","t":"Hà Nam Ninh","locked":false,"ph":false},{"d":5,"s":"S","p":1,"c":"6A2","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":5,"s":"S","p":1,"c":"7A1","sub":"Âm nhạc","t":"Nguyễn Thị Trinh Ngu","locked":false,"ph":false},{"d":5,"s":"S","p":1,"c":"7A2","sub":"Oxford English","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":5,"s":"S","p":1,"c":"7A3","sub":"HĐTN-HN","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":5,"s":"S","p":1,"c":"8A1","sub":"Toán","t":"Nguyễn Thị Bảo Khanh","locked":false,"ph":false},{"d":5,"s":"S","p":1,"c":"8A2","sub":"GDCD","t":"Lương Duy Gia Hân","locked":false,"ph":false},{"d":5,"s":"S","p":1,"c":"10A1","sub":"HĐTN-HN","t":"Hoàng Quốc Việt","locked":false,"ph":false},{"d":5,"s":"S","p":1,"c":"10A2","sub":"Địa Lí","t":"Dương T. Thu Nhung","locked":false,"ph":false},{"d":5,"s":"S","p":1,"c":"11A1","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":5,"s":"S","p":2,"c":"1A1","sub":"Tiếng Việt","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":5,"s":"S","p":2,"c":"1A2","sub":"Tiếng Việt","t":"Lê Hải Yến","locked":false,"ph":false},{"d":5,"s":"S","p":2,"c":"1A3","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":5,"s":"S","p":2,"c":"2A1","sub":"Toán","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":5,"s":"S","p":2,"c":"2A2","sub":"Đạo đức","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":5,"s":"S","p":2,"c":"2A3","sub":"Toán","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":5,"s":"S","p":2,"c":"3A1","sub":"Tiếng Anh","t":"Nguyễn Thị Kim Thi","locked":false,"ph":false},{"d":5,"s":"S","p":2,"c":"3A2","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":5,"s":"S","p":2,"c":"6A1","sub":"Giáo dục thể chất","t":"Hà Nam Ninh","locked":false,"ph":false},{"d":5,"s":"S","p":2,"c":"6A2","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":5,"s":"S","p":2,"c":"7A1","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":5,"s":"S","p":2,"c":"7A2","sub":"Supplementary English","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":5,"s":"S","p":2,"c":"7A3","sub":"Âm nhạc","t":"Nguyễn Thị Trinh Ngu","locked":false,"ph":false},{"d":5,"s":"S","p":2,"c":"8A1","sub":"Toán","t":"Nguyễn Thị Bảo Khanh","locked":false,"ph":false},{"d":5,"s":"S","p":2,"c":"8A2","sub":"Tiếng Anh","t":"Nguyễn Thị Trâm","locked":false,"ph":false},{"d":5,"s":"S","p":2,"c":"10A1","sub":"Tin học","t":"Nguyễn A. Thu Uyên","locked":false,"ph":false},{"d":5,"s":"S","p":2,"c":"10A2","sub":"HĐTN (TC TA)","t":"Hoàng Quốc Việt","locked":false,"ph":false},{"d":5,"s":"S","p":2,"c":"11A1","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":5,"s":"S","p":3,"c":"1A1","sub":"STEM","t":"Ngô Thị Huyền Ngân","locked":false,"ph":false},{"d":5,"s":"S","p":3,"c":"1A2","sub":"Văn hoá đọc","t":"Lê Hải Yến","locked":false,"ph":false},{"d":5,"s":"S","p":3,"c":"1A3","sub":"Tiếng Việt","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":5,"s":"S","p":3,"c":"2A1","sub":"Oxford English","t":"Nguyễn T. Mỹ Duyên","locked":false,"ph":false},{"d":5,"s":"S","p":3,"c":"2A2","sub":"Tiếng Việt","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":5,"s":"S","p":3,"c":"2A3","sub":"Toán","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":5,"s":"S","p":3,"c":"3A1","sub":"Toán","t":"Hồ Xuân Ni","locked":false,"ph":false},{"d":5,"s":"S","p":3,"c":"3A2","sub":"Tiếng Việt","t":"Hoàng Thị Vân","locked":false,"ph":false},{"d":5,"s":"S","p":3,"c":"6A1","sub":"KHTN","t":"Lê Thị Thuỷ Trúc","locked":false,"ph":false},{"d":5,"s":"S","p":3,"c":"6A2","sub":"Coding","t":"Huỳnh Thị Tiểu Linh","locked":false,"ph":false},{"d":5,"s":"S","p":3,"c":"7A1","sub":"KHTN","t":"Nguyễn Anh Thoa","locked":false,"ph":false},{"d":5,"s":"S","p":3,"c":"7A2","sub":"Âm nhạc","t":"Nguyễn Thị Trinh Ngu","locked":false,"ph":false},{"d":5,"s":"S","p":3,"c":"7A3","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":5,"s":"S","p":3,"c":"8A1","sub":"GDCD","t":"Lương Duy Gia Hân","locked":false,"ph":false},{"d":5,"s":"S","p":3,"c":"8A2","sub":"Tiếng Anh","t":"Nguyễn Thị Trâm","locked":false,"ph":false},{"d":5,"s":"S","p":3,"c":"10A1","sub":"Tin học","t":"Nguyễn A. Thu Uyên","locked":false,"ph":false},{"d":5,"s":"S","p":3,"c":"10A2","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":5,"s":"S","p":3,"c":"11A1","sub":"HĐTN (TC TA)","t":"Hoàng Quốc Việt","locked":false,"ph":false},{"d":5,"s":"S","p":4,"c":"1A1","sub":"STEM","t":"Ngô Thị Huyền Ngân","locked":false,"ph":false},{"d":5,"s":"S","p":4,"c":"1A2","sub":"TN - XH","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":5,"s":"S","p":4,"c":"1A3","sub":"Tiếng Việt","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":5,"s":"S","p":4,"c":"2A1","sub":"Oxford English","t":"Nguyễn T. Mỹ Duyên","locked":false,"ph":false},{"d":5,"s":"S","p":4,"c":"2A2","sub":"Tiếng Việt","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":5,"s":"S","p":4,"c":"2A3","sub":"Văn hoá đọc","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":5,"s":"S","p":4,"c":"3A1","sub":"Toán","t":"Hồ Xuân Ni","locked":false,"ph":false},{"d":5,"s":"S","p":4,"c":"3A2","sub":"Tiếng Việt","t":"Hoàng Thị Vân","locked":false,"ph":false},{"d":5,"s":"S","p":4,"c":"6A1","sub":"KHTN","t":"Lê Thị Thuỷ Trúc","locked":false,"ph":false},{"d":5,"s":"S","p":4,"c":"6A2","sub":"Coding","t":"Huỳnh Thị Tiểu Linh","locked":false,"ph":false},{"d":5,"s":"S","p":4,"c":"7A1","sub":"KHTN","t":"Nguyễn Anh Thoa","locked":false,"ph":false},{"d":5,"s":"S","p":4,"c":"7A2","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":5,"s":"S","p":4,"c":"7A3","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":5,"s":"S","p":4,"c":"8A1","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":5,"s":"S","p":4,"c":"8A2","sub":"Âm nhạc","t":"Hoàng Quốc Việt","locked":false,"ph":false},{"d":5,"s":"S","p":4,"c":"10A1","sub":"Hóa học","t":"Trần T.Trúc Quỳnh","locked":false,"ph":false},{"d":5,"s":"S","p":4,"c":"10A2","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":5,"s":"S","p":4,"c":"11A1","sub":"AI Project","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":5,"s":"C","p":1,"c":"1A1","sub":"Tiếng Việt","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":5,"s":"C","p":1,"c":"1A2","sub":"Tiếng Việt","t":"Lê Hải Yến","locked":false,"ph":false},{"d":5,"s":"C","p":1,"c":"1A3","sub":"STEM","t":"Ngô Thị Huyền Ngân","locked":false,"ph":false},{"d":5,"s":"C","p":1,"c":"2A1","sub":"Tiếng Việt","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":5,"s":"C","p":1,"c":"2A2","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":5,"s":"C","p":1,"c":"2A3","sub":"Tiếng Việt","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":5,"s":"C","p":1,"c":"3A1","sub":"Tiếng Việt","t":"Hồ Xuân Ni","locked":false,"ph":false},{"d":5,"s":"C","p":1,"c":"3A2","sub":"Supplementary English","t":"Huỳnh Thị Thu Hồng","locked":false,"ph":false},{"d":5,"s":"C","p":1,"c":"6A1","sub":"Supplementary English","t":"Nguyễn Thị Trâm","locked":false,"ph":false},{"d":5,"s":"C","p":1,"c":"6A2","sub":"Toán","t":"Nguyễn Thị Bảo Khanh","locked":false,"ph":false},{"d":5,"s":"C","p":1,"c":"7A1","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":5,"s":"C","p":1,"c":"7A2","sub":"KHTN","t":"Nguyễn Anh Thoa","locked":false,"ph":false},{"d":5,"s":"C","p":1,"c":"7A3","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":5,"s":"C","p":1,"c":"8A1","sub":"Âm nhạc","t":"Hoàng Quốc Việt","locked":false,"ph":false},{"d":5,"s":"C","p":1,"c":"8A2","sub":"LS và ĐL_ ĐL","t":"Dương T. Thu Nhung","locked":false,"ph":false},{"d":5,"s":"C","p":1,"c":"10A1","sub":"Vật lí","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":5,"s":"C","p":1,"c":"10A2","sub":"Lịch Sử","t":"Phan Trùng Ngạn","locked":false,"ph":false},{"d":5,"s":"C","p":1,"c":"11A1","sub":"Dự án PDP","t":"Nguyễn Viết Vũ","locked":false,"ph":false},{"d":5,"s":"C","p":2,"c":"1A1","sub":"Tiếng Việt","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":5,"s":"C","p":2,"c":"1A2","sub":"Tiếng Việt","t":"Lê Hải Yến","locked":false,"ph":false},{"d":5,"s":"C","p":2,"c":"1A3","sub":"STEM","t":"Ngô Thị Huyền Ngân","locked":false,"ph":false},{"d":5,"s":"C","p":2,"c":"2A1","sub":"Tiếng Việt","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":5,"s":"C","p":2,"c":"2A2","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":5,"s":"C","p":2,"c":"2A3","sub":"Tiếng Việt","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":5,"s":"C","p":2,"c":"3A1","sub":"Tiếng Việt","t":"Hồ Xuân Ni","locked":false,"ph":false},{"d":5,"s":"C","p":2,"c":"3A2","sub":"Supplementary English","t":"Huỳnh Thị Thu Hồng","locked":false,"ph":false},{"d":5,"s":"C","p":2,"c":"6A1","sub":"Oxford English","t":"Nguyễn Thị Trâm","locked":false,"ph":false},{"d":5,"s":"C","p":2,"c":"6A2","sub":"Toán","t":"Nguyễn Thị Bảo Khanh","locked":false,"ph":false},{"d":5,"s":"C","p":2,"c":"7A1","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":5,"s":"C","p":2,"c":"7A2","sub":"KHTN","t":"Nguyễn Anh Thoa","locked":false,"ph":false},{"d":5,"s":"C","p":2,"c":"7A3","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":5,"s":"C","p":2,"c":"8A1","sub":"LS và ĐL_LS","t":"Cao V. Thế","locked":false,"ph":false},{"d":5,"s":"C","p":2,"c":"8A2","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":5,"s":"C","p":2,"c":"10A1","sub":"Vật lí","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":5,"s":"C","p":2,"c":"10A2","sub":"Wellbeing","t":"Nguyễn Viết Vũ","locked":false,"ph":false},{"d":5,"s":"C","p":2,"c":"11A1","sub":"Lịch Sử","t":"Phan Trùng Ngạn","locked":false,"ph":false},{"d":5,"s":"C","p":3,"c":"1A1","sub":"Tiếng Anh","t":"Nguyễn Thị Kim Thi","locked":false,"ph":false},{"d":5,"s":"C","p":3,"c":"1A2","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":5,"s":"C","p":3,"c":"1A3","sub":"Giáo dục thể chất","t":"Hà Nam Ninh","locked":false,"ph":false},{"d":5,"s":"C","p":3,"c":"2A1","sub":"Robotics","t":"Ngô Thị Huyền Ngân","locked":false,"ph":false},{"d":5,"s":"C","p":3,"c":"2A2","sub":"Toán","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":5,"s":"C","p":3,"c":"2A3","sub":"Tiếng Anh","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":5,"s":"C","p":3,"c":"3A1","sub":"Đạo đức","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":5,"s":"C","p":3,"c":"3A2","sub":"Toán","t":"Hoàng Thị Vân","locked":false,"ph":false},{"d":5,"s":"C","p":3,"c":"6A1","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":5,"s":"C","p":3,"c":"6A2","sub":"GDCD","t":"Lương Duy Gia Hân","locked":false,"ph":false},{"d":5,"s":"C","p":3,"c":"7A1","sub":"Toán","t":"Nguyễn Đào Như Ngọc","locked":false,"ph":false},{"d":5,"s":"C","p":3,"c":"7A2","sub":"Toán","t":"Nguyễn Thị Bảo Khanh","locked":false,"ph":false},{"d":5,"s":"C","p":3,"c":"7A3","sub":"KHTN","t":"Lê Thị Thuỷ Trúc","locked":false,"ph":false},{"d":5,"s":"C","p":3,"c":"8A1","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":5,"s":"C","p":3,"c":"8A2","sub":"KHTN","t":"Trần T.Trúc Quỳnh","locked":false,"ph":false},{"d":5,"s":"C","p":3,"c":"10A1","sub":"Oxford English","t":"","locked":true,"ph":true},{"d":5,"s":"C","p":3,"c":"10A2","sub":"Oxford English","t":"","locked":true,"ph":true},{"d":5,"s":"C","p":3,"c":"11A1","sub":"Robotics","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":5,"s":"C","p":3,"c":"10A_ELE","sub":"Oxford English (VN)","t":"Nguyễn Đ. Lộc Anh","locked":false,"ph":false},{"d":5,"s":"C","p":3,"c":"10A_PRE","sub":"Oxford English (VN)","t":"Huỳnh Thị Thu Hồng","locked":false,"ph":false},{"d":5,"s":"C","p":4,"c":"1A1","sub":"Tiếng Anh","t":"Nguyễn Thị Kim Thi","locked":false,"ph":false},{"d":5,"s":"C","p":4,"c":"1A2","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":5,"s":"C","p":4,"c":"1A3","sub":"Giáo dục thể chất","t":"Hà Nam Ninh","locked":false,"ph":false},{"d":5,"s":"C","p":4,"c":"2A1","sub":"Robotics","t":"Ngô Thị Huyền Ngân","locked":false,"ph":false},{"d":5,"s":"C","p":4,"c":"2A2","sub":"Toán","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":5,"s":"C","p":4,"c":"2A3","sub":"Tiếng Anh","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":5,"s":"C","p":4,"c":"3A1","sub":"TN - XH","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":5,"s":"C","p":4,"c":"3A2","sub":"Toán","t":"Hoàng Thị Vân","locked":false,"ph":false},{"d":5,"s":"C","p":4,"c":"6A1","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":5,"s":"C","p":4,"c":"6A2","sub":"Tin học","t":"Nguyễn A. Thu Uyên","locked":false,"ph":false},{"d":5,"s":"C","p":4,"c":"7A1","sub":"Toán","t":"Nguyễn Đào Như Ngọc","locked":false,"ph":false},{"d":5,"s":"C","p":4,"c":"7A2","sub":"Toán","t":"Nguyễn Thị Bảo Khanh","locked":false,"ph":false},{"d":5,"s":"C","p":4,"c":"7A3","sub":"KHTN","t":"Lê Thị Thuỷ Trúc","locked":false,"ph":false},{"d":5,"s":"C","p":4,"c":"8A1","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":5,"s":"C","p":4,"c":"8A2","sub":"KHTN","t":"Trần T.Trúc Quỳnh","locked":false,"ph":false},{"d":5,"s":"C","p":4,"c":"10A1","sub":"Oxford English","t":"","locked":true,"ph":true},{"d":5,"s":"C","p":4,"c":"10A2","sub":"Oxford English","t":"","locked":true,"ph":true},{"d":5,"s":"C","p":4,"c":"11A1","sub":"Robotics","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":5,"s":"C","p":4,"c":"10A_ELE","sub":"Oxford English (VN)","t":"Nguyễn Đ. Lộc Anh","locked":false,"ph":false},{"d":5,"s":"C","p":4,"c":"10A_PRE","sub":"Oxford English (VN)","t":"Huỳnh Thị Thu Hồng","locked":false,"ph":false},{"d":6,"s":"S","p":1,"c":"1A1","sub":"Tiếng Việt","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":6,"s":"S","p":1,"c":"1A2","sub":"Supplementary English","t":"Nguyễn Thị Kim Thi","locked":false,"ph":false},{"d":6,"s":"S","p":1,"c":"1A3","sub":"Supplementary English","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":6,"s":"S","p":1,"c":"2A1","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":6,"s":"S","p":1,"c":"2A2","sub":"Robotics","t":"Huỳnh Thị Tiểu Linh","locked":false,"ph":false},{"d":6,"s":"S","p":1,"c":"2A3","sub":"Tiếng Việt","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":6,"s":"S","p":1,"c":"3A1","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":6,"s":"S","p":1,"c":"3A2","sub":"Tiếng Anh","t":"Huỳnh Thị Thu Hồng","locked":false,"ph":false},{"d":6,"s":"S","p":1,"c":"6A1","sub":"Tiếng Anh","t":"Nguyễn Thị Trâm","locked":false,"ph":false},{"d":6,"s":"S","p":1,"c":"6A2","sub":"Oxford English","t":"Nguyễn T. Mỹ Duyên","locked":false,"ph":false},{"d":6,"s":"S","p":1,"c":"7A1","sub":"Toán","t":"Nguyễn Đào Như Ngọc","locked":false,"ph":false},{"d":6,"s":"S","p":1,"c":"7A2","sub":"Âm nhạc","t":"Nguyễn Thị Trinh Ngu","locked":false,"ph":false},{"d":6,"s":"S","p":1,"c":"7A3","sub":"LS và ĐL_ ĐL","t":"Dương T. Thu Nhung","locked":false,"ph":false},{"d":6,"s":"S","p":1,"c":"8A1","sub":"Oxford English","t":"Nguyễn Đ. Lộc Anh","locked":false,"ph":false},{"d":6,"s":"S","p":1,"c":"8A2","sub":"LS và ĐL_LS","t":"Lương Ngọc Duyên","locked":false,"ph":false},{"d":6,"s":"S","p":1,"c":"10A1","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":6,"s":"S","p":1,"c":"10A2","sub":"Ngữ văn","t":"Nguyễn Thị Cẩm Ly","locked":false,"ph":false},{"d":6,"s":"S","p":1,"c":"11A1","sub":"Giáo dục thể chất","t":"Hà Nam Ninh","locked":false,"ph":false},{"d":6,"s":"S","p":2,"c":"1A1","sub":"Tiếng Việt","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":6,"s":"S","p":2,"c":"1A2","sub":"Supplementary English","t":"Nguyễn Thị Kim Thi","locked":false,"ph":false},{"d":6,"s":"S","p":2,"c":"1A3","sub":"Supplementary English","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":6,"s":"S","p":2,"c":"2A1","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":6,"s":"S","p":2,"c":"2A2","sub":"Robotics","t":"Huỳnh Thị Tiểu Linh","locked":false,"ph":false},{"d":6,"s":"S","p":2,"c":"2A3","sub":"Tiếng Việt","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":6,"s":"S","p":2,"c":"3A1","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":6,"s":"S","p":2,"c":"3A2","sub":"Tiếng Anh","t":"Huỳnh Thị Thu Hồng","locked":false,"ph":false},{"d":6,"s":"S","p":2,"c":"6A1","sub":"LS và ĐL_ ĐL","t":"Lương Ngọc Duyên","locked":false,"ph":false},{"d":6,"s":"S","p":2,"c":"6A2","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":6,"s":"S","p":2,"c":"7A1","sub":"Toán","t":"Nguyễn Đào Như Ngọc","locked":false,"ph":false},{"d":6,"s":"S","p":2,"c":"7A2","sub":"KHTN","t":"Nguyễn Anh Thoa","locked":false,"ph":false},{"d":6,"s":"S","p":2,"c":"7A3","sub":"Âm nhạc","t":"Nguyễn Thị Trinh Ngu","locked":false,"ph":false},{"d":6,"s":"S","p":2,"c":"8A1","sub":"Supplementary English","t":"Nguyễn Đ. Lộc Anh","locked":false,"ph":false},{"d":6,"s":"S","p":2,"c":"8A2","sub":"Tin học","t":"Nguyễn A. Thu Uyên","locked":false,"ph":false},{"d":6,"s":"S","p":2,"c":"10A1","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":6,"s":"S","p":2,"c":"10A2","sub":"Ngữ văn","t":"Nguyễn Thị Cẩm Ly","locked":false,"ph":false},{"d":6,"s":"S","p":2,"c":"11A1","sub":"Giáo dục thể chất","t":"Hà Nam Ninh","locked":false,"ph":false},{"d":6,"s":"S","p":3,"c":"1A1","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":6,"s":"S","p":3,"c":"1A2","sub":"Toán","t":"Lê Hải Yến","locked":false,"ph":false},{"d":6,"s":"S","p":3,"c":"1A3","sub":"TN - XH","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":6,"s":"S","p":3,"c":"2A1","sub":"Tiếng Việt","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":6,"s":"S","p":3,"c":"2A2","sub":"Tiếng Việt","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":6,"s":"S","p":3,"c":"2A3","sub":"Oxford English","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":6,"s":"S","p":3,"c":"3A1","sub":"Toán","t":"Hồ Xuân Ni","locked":false,"ph":false},{"d":6,"s":"S","p":3,"c":"3A2","sub":"Tiếng Việt","t":"Hoàng Thị Vân","locked":false,"ph":false},{"d":6,"s":"S","p":3,"c":"6A1","sub":"Âm nhạc","t":"Nguyễn Thị Trinh Ngu","locked":false,"ph":false},{"d":6,"s":"S","p":3,"c":"6A2","sub":"LS & ĐL_LS","t":"Lương Ngọc Duyên","locked":false,"ph":false},{"d":6,"s":"S","p":3,"c":"7A1","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":6,"s":"S","p":3,"c":"7A2","sub":"KHTN","t":"Nguyễn Anh Thoa","locked":false,"ph":false},{"d":6,"s":"S","p":3,"c":"7A3","sub":"Tiếng Anh","t":"Huỳnh Thị Thu Hồng","locked":false,"ph":false},{"d":6,"s":"S","p":3,"c":"8A1","sub":"Toán","t":"Nguyễn Thị Bảo Khanh","locked":false,"ph":false},{"d":6,"s":"S","p":3,"c":"8A2","sub":"Toán","t":"Nguyễn Đào Như Ngọc","locked":false,"ph":false},{"d":6,"s":"S","p":3,"c":"10A1","sub":"Ngữ văn","t":"Nguyễn Thị Cẩm Ly","locked":false,"ph":false},{"d":6,"s":"S","p":3,"c":"10A2","sub":"Robotics","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":6,"s":"S","p":3,"c":"11A1","sub":"Oxford English (VN)","t":"Nguyễn Thị Trâm","locked":false,"ph":false},{"d":6,"s":"S","p":4,"c":"1A1","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":6,"s":"S","p":4,"c":"1A2","sub":"Đạo đức","t":"Lê Hải Yến","locked":false,"ph":false},{"d":6,"s":"S","p":4,"c":"1A3","sub":"Tiếng Việt","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":6,"s":"S","p":4,"c":"2A1","sub":"Tiếng Việt","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":6,"s":"S","p":4,"c":"2A2","sub":"Tiếng Việt","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":6,"s":"S","p":4,"c":"2A3","sub":"Oxford English","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":6,"s":"S","p":4,"c":"3A1","sub":"Toán","t":"Hồ Xuân Ni","locked":false,"ph":false},{"d":6,"s":"S","p":4,"c":"3A2","sub":"Tiếng Việt","t":"Hoàng Thị Vân","locked":false,"ph":false},{"d":6,"s":"S","p":4,"c":"6A1","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":6,"s":"S","p":4,"c":"6A2","sub":"Âm nhạc","t":"Nguyễn Thị Trinh Ngu","locked":false,"ph":false},{"d":6,"s":"S","p":4,"c":"7A1","sub":"LS & ĐL_ ĐL","t":"Dương T. Thu Nhung","locked":false,"ph":false},{"d":6,"s":"S","p":4,"c":"7A2","sub":"LS & ĐL_ ĐL","t":"Lương Ngọc Duyên","locked":false,"ph":false},{"d":6,"s":"S","p":4,"c":"7A3","sub":"Oxford English (VN)","t":"Huỳnh Thị Thu Hồng","locked":false,"ph":false},{"d":6,"s":"S","p":4,"c":"8A1","sub":"Toán","t":"Nguyễn Thị Bảo Khanh","locked":false,"ph":false},{"d":6,"s":"S","p":4,"c":"8A2","sub":"Toán","t":"Nguyễn Đào Như Ngọc","locked":false,"ph":false},{"d":6,"s":"S","p":4,"c":"10A1","sub":"Ngữ văn","t":"Nguyễn Thị Cẩm Ly","locked":false,"ph":false},{"d":6,"s":"S","p":4,"c":"10A2","sub":"Robotics","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":6,"s":"S","p":4,"c":"11A1","sub":"Oxford English (VN)","t":"Nguyễn Thị Trâm","locked":false,"ph":false},{"d":6,"s":"C","p":1,"c":"1A1","sub":"Supplementary English","t":"Nguyễn Thị Kim Thi","locked":false,"ph":false},{"d":6,"s":"C","p":1,"c":"1A2","sub":"Tiếng Việt","t":"Lê Hải Yến","locked":false,"ph":false},{"d":6,"s":"C","p":1,"c":"1A3","sub":"Toán","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":6,"s":"C","p":1,"c":"2A1","sub":"Văn hoá đọc","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":6,"s":"C","p":1,"c":"2A2","sub":"Supplementary English","t":"Nguyễn T. Mỹ Duyên","locked":false,"ph":false},{"d":6,"s":"C","p":1,"c":"2A3","sub":"Toán","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":6,"s":"C","p":1,"c":"3A1","sub":"Tiếng Việt","t":"Hồ Xuân Ni","locked":false,"ph":false},{"d":6,"s":"C","p":1,"c":"3A2","sub":"TN - XH","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":6,"s":"C","p":1,"c":"6A1","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":6,"s":"C","p":1,"c":"6A2","sub":"KHTN","t":"Nguyễn Anh Thoa","locked":false,"ph":false},{"d":6,"s":"C","p":1,"c":"7A1","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":6,"s":"C","p":1,"c":"7A2","sub":"GDCD","t":"Lương Duy Gia Hân","locked":false,"ph":false},{"d":6,"s":"C","p":1,"c":"7A3","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":6,"s":"C","p":1,"c":"8A1","sub":"Giáo dục thể chất","t":"Hà Nam Ninh","locked":false,"ph":false},{"d":6,"s":"C","p":1,"c":"8A2","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":6,"s":"C","p":1,"c":"10A1","sub":"Tiếng Anh","t":"Nguyễn Đ. Lộc Anh","locked":false,"ph":false},{"d":6,"s":"C","p":1,"c":"10A2","sub":"Tiếng Anh","t":"Huỳnh Thị Thu Hồng","locked":false,"ph":false},{"d":6,"s":"C","p":1,"c":"11A1","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":6,"s":"C","p":2,"c":"1A1","sub":"Supplementary English","t":"Nguyễn Thị Kim Thi","locked":false,"ph":false},{"d":6,"s":"C","p":2,"c":"1A2","sub":"Tiếng Việt","t":"Lê Hải Yến","locked":false,"ph":false},{"d":6,"s":"C","p":2,"c":"1A3","sub":"Toán","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":6,"s":"C","p":2,"c":"2A1","sub":"TN - XH","t":"Đỗ Thuỵ Hà My","locked":false,"ph":false},{"d":6,"s":"C","p":2,"c":"2A2","sub":"Supplementary English","t":"Nguyễn T. Mỹ Duyên","locked":false,"ph":false},{"d":6,"s":"C","p":2,"c":"2A3","sub":"Toán","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":6,"s":"C","p":2,"c":"3A1","sub":"Tiếng Việt","t":"Hồ Xuân Ni","locked":false,"ph":false},{"d":6,"s":"C","p":2,"c":"3A2","sub":"Toán","t":"Hoàng Thị Vân","locked":false,"ph":false},{"d":6,"s":"C","p":2,"c":"6A1","sub":"Oxford English","t":"Gianluigi Mazzilli","locked":false,"ph":false},{"d":6,"s":"C","p":2,"c":"6A2","sub":"KHTN","t":"Nguyễn Anh Thoa","locked":false,"ph":false},{"d":6,"s":"C","p":2,"c":"7A1","sub":"Ngữ văn","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":6,"s":"C","p":2,"c":"7A2","sub":"Công nghệ","t":"Trần T.Trúc Quỳnh","locked":false,"ph":false},{"d":6,"s":"C","p":2,"c":"7A3","sub":"Ngữ văn","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":6,"s":"C","p":2,"c":"8A1","sub":"Giáo dục thể chất","t":"Hà Nam Ninh","locked":false,"ph":false},{"d":6,"s":"C","p":2,"c":"8A2","sub":"Oxford English","t":"Grechelle Balaba Sol","locked":false,"ph":false},{"d":6,"s":"C","p":2,"c":"10A1","sub":"Robotics","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":6,"s":"C","p":2,"c":"10A2","sub":"Tiếng Anh","t":"Huỳnh Thị Thu Hồng","locked":false,"ph":false},{"d":6,"s":"C","p":2,"c":"11A1","sub":"Toán","t":"Trần T.Thanh Nhi","locked":false,"ph":false},{"d":6,"s":"C","p":3,"c":"1A1","sub":"HĐTN","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":6,"s":"C","p":3,"c":"1A2","sub":"HĐTN","t":"Lê Hải Yến","locked":false,"ph":false},{"d":6,"s":"C","p":3,"c":"1A3","sub":"HĐTN","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":6,"s":"C","p":3,"c":"2A1","sub":"HĐTN","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":6,"s":"C","p":3,"c":"2A2","sub":"HĐTN","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":6,"s":"C","p":3,"c":"2A3","sub":"HĐTN","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":6,"s":"C","p":3,"c":"3A1","sub":"HĐTN","t":"Hồ Xuân Ni","locked":false,"ph":false},{"d":6,"s":"C","p":3,"c":"3A2","sub":"HĐTN","t":"Hoàng Thị Vân","locked":false,"ph":false},{"d":6,"s":"C","p":3,"c":"6A1","sub":"HĐTN-HN(H)","t":"Lương Duy Gia Hân","locked":false,"ph":false},{"d":6,"s":"C","p":3,"c":"6A2","sub":"HĐTN-HN","t":"Nguyễn Anh Thoa","locked":false,"ph":false},{"d":6,"s":"C","p":3,"c":"7A1","sub":"HĐTN-HN","t":"Nguyễn A. Thu Uyên","locked":false,"ph":false},{"d":6,"s":"C","p":3,"c":"7A2","sub":"HĐTN-HN","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":6,"s":"C","p":3,"c":"7A3","sub":"Supplementary English","t":"Huỳnh Thị Thu Hồng","locked":false,"ph":false},{"d":6,"s":"C","p":3,"c":"8A1","sub":"HĐTN-HN","t":"Nguyễn Đ. Lộc Anh","locked":false,"ph":false},{"d":6,"s":"C","p":3,"c":"8A2","sub":"HĐTN-HN","t":"Dương T. Thu Nhung","locked":false,"ph":false},{"d":6,"s":"C","p":3,"c":"10A1","sub":"Robotics","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":6,"s":"C","p":3,"c":"10A2","sub":"Dự án PDP","t":"Lâm Thu Ngân","locked":false,"ph":false},{"d":6,"s":"C","p":3,"c":"11A1","sub":"HĐTN (TC văn)","t":"Tưởng Tài Diệu Thư","locked":false,"ph":false},{"d":6,"s":"C","p":4,"c":"1A1","sub":"HĐTN","t":"Nguyễn T. Ánh Hồng","locked":false,"ph":false},{"d":6,"s":"C","p":4,"c":"1A2","sub":"HĐTN","t":"Lê Hải Yến","locked":false,"ph":false},{"d":6,"s":"C","p":4,"c":"1A3","sub":"HĐTN","t":"Văn Thị Bích Trâm","locked":false,"ph":false},{"d":6,"s":"C","p":4,"c":"2A1","sub":"HĐTN","t":"Hoàng S. Hương Lý","locked":false,"ph":false},{"d":6,"s":"C","p":4,"c":"2A2","sub":"HĐTN","t":"Nguyễn Huỳnh Hương G","locked":false,"ph":false},{"d":6,"s":"C","p":4,"c":"2A3","sub":"HĐTN","t":"Mai T. Mỹ Lệ","locked":false,"ph":false},{"d":6,"s":"C","p":4,"c":"3A1","sub":"HĐTN","t":"Hồ Xuân Ni","locked":false,"ph":false},{"d":6,"s":"C","p":4,"c":"3A2","sub":"HĐTN","t":"Hoàng Thị Vân","locked":false,"ph":false},{"d":6,"s":"C","p":4,"c":"6A1","sub":"HĐTN-HN","t":"Nguyễn Thị Hoàn","locked":false,"ph":false},{"d":6,"s":"C","p":4,"c":"6A2","sub":"HĐTN-HN","t":"Nguyễn Anh Thoa","locked":false,"ph":false},{"d":6,"s":"C","p":4,"c":"7A1","sub":"HĐTN-HN","t":"Nguyễn A. Thu Uyên","locked":false,"ph":false},{"d":6,"s":"C","p":4,"c":"7A2","sub":"HĐTN-HN","t":"Nguyễn Trà Mi","locked":false,"ph":false},{"d":6,"s":"C","p":4,"c":"7A3","sub":"HĐTN-HN","t":"Bùi Thanh Tâm","locked":false,"ph":false},{"d":6,"s":"C","p":4,"c":"8A1","sub":"HĐTN-HN","t":"Nguyễn Đ. Lộc Anh","locked":false,"ph":false},{"d":6,"s":"C","p":4,"c":"8A2","sub":"HĐTN-HN","t":"Dương T. Thu Nhung","locked":false,"ph":false},{"d":6,"s":"C","p":4,"c":"10A1","sub":"HĐTN-HN","t":"Lương Duy Gia Hân","locked":false,"ph":false},{"d":6,"s":"C","p":4,"c":"10A2","sub":"HĐTN-HN","t":"Phạm T. Thanh Tâm","locked":false,"ph":false},{"d":6,"s":"C","p":4,"c":"11A1","sub":"HĐTN-HN","t":"Nguyễn Thị Trâm","locked":false,"ph":false}]};
+    /* ============================================================
+       0. CẤU HÌNH SUPABASE CLOUD (Điền sẵn 2 dòng này trước khi đưa lên link!)
+          CHỈ dán anon / publishable key — TUYỆT ĐỐI KHÔNG dán service_role key!
+       ============================================================ */
+    const DEFAULT_CLOUD_CONFIG = {
+      supabaseUrl: 'https://qvtzllhbonaqrrafrwjc.supabase.co',
+      anonKey: 'sb_publishable_IGwNbl-ywFe2rpAZnGWR8A_-sWadnPn',
+      rowId: 'main'
+    };
+
+    /* ============================================================
+       1. KHUNG DỮ LIỆU RỖNG (ĐÃ GỠ TOÀN BỘ DỮ LIỆU GỐC ĐỂ AN TOÀN KHI ĐĂNG PUBLIC)
+          Dữ liệu thật chỉ tải từ Supabase sau khi đăng nhập thành công.
+       ============================================================ */
+    const SEED_DATA = {"meta": {"mondayDate": "2026-12-28", "applyDate": "28/12/2026 đến 01/01/2027", "termTHCS": "Học kỳ 1 - Niên khóa 2026-2027", "termNum": 1, "yearStart": 2026, "yearEnd": 2027, "paidFlag": "x", "includeSaturday": false, "periodsPerSession": 4, "keepZeroPccm": true, "updatedAt": ""}, "classes": [], "teachers": [], "subjects": [{"name": "AI Project", "codeTH": "", "codeTHCS": "", "codeTHPT": "daai", "note": "THPT"}, {"name": "Coding", "codeTH": "", "codeTHCS": "codi", "codeTHPT": "", "note": "THCS"}, {"name": "Công nghệ", "codeTH": "cngh1", "codeTHCS": "cngh", "codeTHPT": "", "note": "TH: cngh1 / THCS: cngh"}, {"name": "Dự án PDP", "codeTH": "", "codeTHCS": "", "codeTHPT": "PDP", "note": "10A1/10A2: dapdp1; 11A1: dapdp3"}, {"name": "GDCD", "codeTH": "", "codeTHCS": "gdcd", "codeTHPT": "", "note": "THCS"}, {"name": "GDKT-PL", "codeTH": "", "codeTHCS": "", "codeTHPT": "gdktpl", "note": "THPT"}, {"name": "GDQP-AN", "codeTH": "", "codeTHCS": "", "codeTHPT": "gdqpan", "note": "THPT"}, {"name": "GDTC", "codeTH": "gdtc", "codeTHCS": "gdtc", "codeTHPT": "gdtc", "note": "Viết tắt"}, {"name": "Giáo dục công dân", "codeTH": "", "codeTHCS": "gdcd", "codeTHPT": "", "note": "Tên đầy đủ"}, {"name": "Giáo dục thể chất", "codeTH": "gdtc", "codeTHCS": "gdtc", "codeTHPT": "gdtc", "note": "Cả 3 cấp"}, {"name": "Hóa học", "codeTH": "", "codeTHCS": "", "codeTHPT": "hhoc", "note": "THPT"}, {"name": "HĐTN", "codeTH": "hdtn", "codeTHCS": "hdtnhn", "codeTHPT": "hdtnhn", "note": "TH: hdtn / THCS-THPT: hdtnhn"}, {"name": "HĐTN (TC TA)", "codeTH": "", "codeTHCS": "", "codeTHPT": "hdtnhn", "note": "THPT tự chọn Tiếng Anh"}, {"name": "HĐTN (TC văn)", "codeTH": "", "codeTHCS": "", "codeTHPT": "hdtnhn", "note": "THPT tự chọn Văn"}, {"name": "HĐTN-HN", "codeTH": "hdtn", "codeTHCS": "hdtnhn", "codeTHPT": "hdtnhn", "note": "HĐTN - Hướng nghiệp"}, {"name": "HĐTN-HN(H)", "codeTH": "hdtn", "codeTHCS": "hdtnhn", "codeTHPT": "hdtnhn", "note": "HĐTN-HN(H)"}, {"name": "HĐTN-HN(TC văn)", "codeTH": "", "codeTHCS": "", "codeTHPT": "hdtnhn", "note": "THPT tự chọn Văn"}, {"name": "Khoa học tự nhiên", "codeTH": "", "codeTHCS": "khtn", "codeTHPT": "", "note": "Tên đầy đủ"}, {"name": "KHTN", "codeTH": "", "codeTHCS": "khtn", "codeTHPT": "", "note": "THCS"}, {"name": "LS & ĐL_ ĐL", "codeTH": "", "codeTHCS": "lsdl", "codeTHPT": "", "note": "THCS gộp Sử-Địa"}, {"name": "LS & ĐL_LS", "codeTH": "", "codeTHCS": "lsdl", "codeTHPT": "", "note": "THCS gộp Sử-Địa"}, {"name": "LS & ĐL_ĐL", "codeTH": "", "codeTHCS": "lsdl", "codeTHPT": "", "note": "Không dấu cách sau _"}, {"name": "LS và ĐL_ ĐL", "codeTH": "", "codeTHCS": "lsdl", "codeTHPT": "", "note": "THCS gộp Sử-Địa"}, {"name": "LS và ĐL_LS", "codeTH": "", "codeTHCS": "lsdl", "codeTHPT": "", "note": "THCS gộp Sử-Địa"}, {"name": "LS và ĐL_ĐL", "codeTH": "", "codeTHCS": "lsdl", "codeTHPT": "", "note": "Không dấu cách sau _"}, {"name": "Lịch Sử", "codeTH": "", "codeTHCS": "lsdl", "codeTHPT": "lisu", "note": "THPT: lisu"}, {"name": "Lịch sử và Địa lí_Lịch sử", "codeTH": "", "codeTHCS": "lsdl", "codeTHPT": "", "note": "Tên đầy đủ"}, {"name": "Lịch sử và Địa lí_Địa lí", "codeTH": "", "codeTHCS": "lsdl", "codeTHPT": "", "note": "Tên đầy đủ"}, {"name": "Lịch sử và Địa lý_ Địa lí", "codeTH": "", "codeTHCS": "lsdl", "codeTHPT": "", "note": "Tên đầy đủ"}, {"name": "Lịch sử và Địa lý_Lịch sử", "codeTH": "", "codeTHCS": "lsdl", "codeTHPT": "", "note": "Tên đầy đủ"}, {"name": "Mĩ thuật", "codeTH": "mthu1", "codeTHCS": "nthu", "codeTHPT": "", "note": "TH: mthu1 / THCS: nthu"}, {"name": "Mỹ thuật", "codeTH": "mthu1", "codeTHCS": "nthu", "codeTHPT": "", "note": "Khác vị trí dấu"}, {"name": "Ngữ văn", "codeTH": "", "codeTHCS": "nvan", "codeTHPT": "nvan", "note": "THCS & THPT"}, {"name": "Oxford English", "codeTH": "OXFORD", "codeTHCS": "OXFORD", "codeTHPT": "OXFORD", "note": "Tự lấy mã theo cột Mã Oxford"}, {"name": "Oxford English (NN)", "codeTH": "OXFORD", "codeTHCS": "OXFORD", "codeTHPT": "OXFORD", "note": "GV nước ngoài"}, {"name": "Oxford English (VN)", "codeTH": "OXFORD", "codeTHCS": "OXFORD", "codeTHPT": "OXFORD", "note": "GV Việt Nam"}, {"name": "Robotics", "codeTH": "robo", "codeTHCS": "robo", "codeTHPT": "robo", "note": "Cả 3 cấp"}, {"name": "Sinh học", "codeTH": "", "codeTHCS": "", "codeTHPT": "shoc", "note": "THPT"}, {"name": "STEM", "codeTH": "stem", "codeTHCS": "", "codeTHPT": "", "note": "TH"}, {"name": "Supplementary English", "codeTH": "suen", "codeTHCS": "suen", "codeTHPT": "", "note": "TH & THCS"}, {"name": "TH - CN (TH)", "codeTH": "thoc1", "codeTHCS": "thoc", "codeTHPT": "thoc", "note": "TH: thoc1 / THCS-THPT: thoc"}, {"name": "TH-CN (Công nghệ)", "codeTH": "cngh1", "codeTHCS": "cngh", "codeTHPT": "", "note": "Tên trên TKB Tiểu học"}, {"name": "Tin học", "codeTH": "thoc1", "codeTHCS": "thoc", "codeTHPT": "thoc", "note": "TH: thoc1 / THCS-THPT: thoc"}, {"name": "Tiếng Anh", "codeTH": "tanh", "codeTHCS": "tanh", "codeTHPT": "tanh", "note": "Cả 3 cấp"}, {"name": "Tiếng Việt", "codeTH": "TVIE", "codeTHCS": "", "codeTHPT": "", "note": "TH"}, {"name": "TN - XH", "codeTH": "tnxh", "codeTHCS": "", "codeTHPT": "", "note": "Chuẩn hóa chữ thường (file gốc trộn TNXH/tnxh)"}, {"name": "Toán", "codeTH": "toan", "codeTHCS": "toan", "codeTHPT": "toan", "note": "Cả 3 cấp"}, {"name": "Tự nhiên và xã hội", "codeTH": "tnxh", "codeTHCS": "", "codeTHPT": "", "note": "Tên đầy đủ"}, {"name": "Văn hoá đọc", "codeTH": "vhdo", "codeTHCS": "", "codeTHPT": "", "note": "TH"}, {"name": "Văn hóa đọc", "codeTH": "vhdo", "codeTHCS": "", "codeTHPT": "", "note": "Khác vị trí dấu"}, {"name": "Vật lí", "codeTH": "", "codeTHCS": "", "codeTHPT": "vali", "note": "Chuẩn hóa chữ thường (file gốc trộn Vali/vali)"}, {"name": "Vật lý", "codeTH": "", "codeTHCS": "", "codeTHPT": "vali", "note": "Khác vị trí dấu"}, {"name": "Wellbeing", "codeTH": "Well", "codeTHCS": "", "codeTHPT": "Well", "note": "TH & THPT"}, {"name": "Âm nhạc", "codeTH": "ANHA1", "codeTHCS": "nthu", "codeTHPT": "", "note": "TH: ANHA1 / THCS: nthu"}, {"name": "Đạo đức", "codeTH": "dduc", "codeTHCS": "", "codeTHPT": "", "note": "Đã bổ sung mã dduc (Tiểu học)"}, {"name": "Địa Lí", "codeTH": "", "codeTHCS": "lsdl", "codeTHPT": "dili", "note": "THPT: dili"}], "assignments": [], "constraints": {"fixedSlots": [], "classOffSlots": [], "teacherBusySlots": [], "subjectRules": []}, "timetable": [], "history": []};
 
     /* ============================================================
        2. KHUNG GIỜ CHUẨN THEO PHÚT THỰC TẾ (C1: 35p • C2/3: 45p)
@@ -1382,9 +1551,9 @@
     const DAY_NAME = { 2: 'Thứ 2', 3: 'Thứ 3', 4: 'Thứ 4', 5: 'Thứ 5', 6: 'Thứ 6', 7: 'Thứ 7' };
     const DEFAULT_DEPTS = ["Tổ Tiểu học", "Tổ Toán - KHTN - Tin - CN", "Tổ Ngữ văn - KHXH", "Tổ Tiếng Anh", "Tổ GDQP - GDTC - Nghệ thuật", "Tổ PDP - Wellbeing - HĐTN"];
     const OLD_V2_DEFAULT_DEPTS = new Set(["Tổ Toán - Tin - CN", "Tổ KHTN", "Tổ Ngữ văn", "Tổ KHXH", "Tổ Nghệ thuật-GDTC-QP", "Tổ PDP-Wellbeing-HĐTN"]);
-    const DEFAULT_TEACHER_DEPT = {"Đỗ Thuỵ Hà My": "Tổ Tiểu học", "Hồ Xuân Ni": "Tổ Tiểu học", "Hoàng S. Hương Lý": "Tổ Tiểu học", "Hoàng Thị Vân": "Tổ Tiểu học", "Lê Hải Yến": "Tổ Tiểu học", "Mai T. Mỹ Lệ": "Tổ Tiểu học", "Nguyễn Huỳnh Hương G": "Tổ Tiểu học", "Nguyễn T. Ánh Hồng": "Tổ Tiểu học", "Văn Thị Bích Trâm": "Tổ Tiểu học", "Nguyễn Đào Như Ngọc": "Tổ Toán - KHTN - Tin - CN", "Nguyễn Thị Bảo Khanh": "Tổ Toán - KHTN - Tin - CN", "Trần T.Thanh Nhi": "Tổ Toán - KHTN - Tin - CN", "Bùi Thanh Tâm": "Tổ Toán - KHTN - Tin - CN", "Trần T.Trúc Quỳnh": "Tổ Toán - KHTN - Tin - CN", "Lê Thị Thuỷ Trúc": "Tổ Toán - KHTN - Tin - CN", "Nguyễn Anh Thoa": "Tổ Toán - KHTN - Tin - CN", "Nguyễn A. Thu Uyên": "Tổ Toán - KHTN - Tin - CN", "Huỳnh Thị Tiểu Linh": "Tổ Toán - KHTN - Tin - CN", "Ngô Thị Huyền Ngân": "Tổ Toán - KHTN - Tin - CN", "Nguyễn Thị Cẩm Ly": "Tổ Ngữ văn - KHXH", "Nguyễn Thị Hoàn": "Tổ Ngữ văn - KHXH", "Tưởng Tài Diệu Thư": "Tổ Ngữ văn - KHXH", "Phan Trùng Ngạn": "Tổ Ngữ văn - KHXH", "Dương T. Thu Nhung": "Tổ Ngữ văn - KHXH", "Lương Duy Gia Hân": "Tổ Ngữ văn - KHXH", "Lương Ngọc Duyên": "Tổ Ngữ văn - KHXH", "Cao V. Thế": "Tổ Ngữ văn - KHXH", "Huỳnh Thị Thu Hồng": "Tổ Tiếng Anh", "Nguyễn Đ. Lộc Anh": "Tổ Tiếng Anh", "Nguyễn T. Mỹ Duyên": "Tổ Tiếng Anh", "Nguyễn Thị Kim Thi": "Tổ Tiếng Anh", "Nguyễn Thị Trâm": "Tổ Tiếng Anh", "Nguyễn Trà Mi": "Tổ Tiếng Anh", "Gianluigi Mazzilli": "Tổ Tiếng Anh", "Grechelle Balaba Sol": "Tổ Tiếng Anh", "Dianne Rose Caratao": "Tổ Tiếng Anh", "Phan Hữu Hà": "Tổ GDQP - GDTC - Nghệ thuật", "Đặng Xuân Khang": "Tổ GDQP - GDTC - Nghệ thuật", "Hà Nam Ninh": "Tổ GDQP - GDTC - Nghệ thuật", "Nguyễn Văn Bình": "Tổ GDQP - GDTC - Nghệ thuật", "Đinh Thị Thảo": "Tổ GDQP - GDTC - Nghệ thuật", "Nguyễn Thị Trinh Ngu": "Tổ GDQP - GDTC - Nghệ thuật", "Hoàng Quốc Việt": "Tổ GDQP - GDTC - Nghệ thuật", "Lê Thị Yến Vi": "Tổ GDQP - GDTC - Nghệ thuật", "Nguyễn Viết Vũ": "Tổ PDP - Wellbeing - HĐTN", "Võ Hồng Kính": "Tổ PDP - Wellbeing - HĐTN", "Lâm Thu Ngân": "Tổ PDP - Wellbeing - HĐTN", "Phạm T. Thanh Tâm": "Tổ PDP - Wellbeing - HĐTN"};
-    const DEFAULT_TEACHER_ORDER = {"Đỗ Thuỵ Hà My": 1, "Hồ Xuân Ni": 2, "Hoàng S. Hương Lý": 3, "Hoàng Thị Vân": 4, "Lê Hải Yến": 5, "Mai T. Mỹ Lệ": 6, "Nguyễn Huỳnh Hương G": 7, "Nguyễn T. Ánh Hồng": 8, "Văn Thị Bích Trâm": 9, "Nguyễn Đào Như Ngọc": 10, "Nguyễn Thị Bảo Khanh": 11, "Trần T.Thanh Nhi": 12, "Bùi Thanh Tâm": 13, "Trần T.Trúc Quỳnh": 14, "Lê Thị Thuỷ Trúc": 15, "Nguyễn Anh Thoa": 16, "Nguyễn A. Thu Uyên": 17, "Huỳnh Thị Tiểu Linh": 18, "Ngô Thị Huyền Ngân": 19, "Nguyễn Thị Cẩm Ly": 20, "Nguyễn Thị Hoàn": 21, "Tưởng Tài Diệu Thư": 22, "Phan Trùng Ngạn": 23, "Dương T. Thu Nhung": 24, "Lương Duy Gia Hân": 25, "Lương Ngọc Duyên": 26, "Cao V. Thế": 27, "Huỳnh Thị Thu Hồng": 28, "Nguyễn Đ. Lộc Anh": 29, "Nguyễn T. Mỹ Duyên": 30, "Nguyễn Thị Kim Thi": 31, "Nguyễn Thị Trâm": 32, "Nguyễn Trà Mi": 33, "Gianluigi Mazzilli": 34, "Grechelle Balaba Sol": 35, "Dianne Rose Caratao": 36, "Phan Hữu Hà": 37, "Đặng Xuân Khang": 38, "Hà Nam Ninh": 39, "Nguyễn Văn Bình": 40, "Đinh Thị Thảo": 41, "Nguyễn Thị Trinh Ngu": 42, "Hoàng Quốc Việt": 43, "Lê Thị Yến Vi": 44, "Nguyễn Viết Vũ": 45, "Võ Hồng Kính": 46, "Lâm Thu Ngân": 47, "Phạm T. Thanh Tâm": 48};
-    const DEFAULT_FULLNAME_FIX = {"Đỗ Thuỵ Hà My": "Đỗ Thuỵ Hà My", "Hồ Xuân Ni": "Hồ Xuân Ni", "Hoàng S. Hương Lý": "Hoàng Song Hương Lý", "Hoàng Thị Vân": "Hoàng Thị Vân", "Lê Hải Yến": "Lê Hải Yến", "Mai T. Mỹ Lệ": "Mai Thị Mỹ Lệ", "Nguyễn Huỳnh Hương G": "Nguyễn Huỳnh Hương Giang", "Nguyễn T. Ánh Hồng": "Nguyễn Thị Ánh Hồng", "Văn Thị Bích Trâm": "Văn Thị Bích Trâm", "Nguyễn Đào Như Ngọc": "Nguyễn Đào Như Ngọc", "Nguyễn Thị Bảo Khanh": "Nguyễn Thị Bảo Khanh", "Trần T.Thanh Nhi": "Trần Thị Thanh Nhi", "Bùi Thanh Tâm": "Bùi Thanh Tâm", "Trần T.Trúc Quỳnh": "Trần Thị Trúc Quỳnh", "Lê Thị Thuỷ Trúc": "Lê Thị Thuỷ Trúc", "Nguyễn Anh Thoa": "Nguyễn Anh Thoa", "Nguyễn A. Thu Uyên": "Nguyễn An Thu Uyên", "Huỳnh Thị Tiểu Linh": "Huỳnh Thị Tiểu Linh", "Ngô Thị Huyền Ngân": "Ngô Thị Huyền Ngân", "Nguyễn Thị Cẩm Ly": "Nguyễn Thị Cẩm Ly", "Nguyễn Thị Hoàn": "Nguyễn Thị Hoàn", "Tưởng Tài Diệu Thư": "Tưởng Tài Diệu Thư", "Phan Trùng Ngạn": "Phan Trùng Ngạn", "Dương T. Thu Nhung": "Dương Thị Thu Nhung", "Lương Duy Gia Hân": "Lương Duy Gia Hân", "Lương Ngọc Duyên": "Lương Ngọc Duyên", "Cao V. Thế": "Cao Văn Thế", "Huỳnh Thị Thu Hồng": "Huỳnh Thị Thu Hồng", "Nguyễn Đ. Lộc Anh": "Nguyễn Đoàn Lộc Anh", "Nguyễn T. Mỹ Duyên": "Nguyễn Thị Mỹ Duyên", "Nguyễn Thị Kim Thi": "Nguyễn Thị Kim Thi", "Nguyễn Thị Trâm": "Nguyễn Thị Trâm", "Nguyễn Trà Mi": "Nguyễn Trà Mi", "Gianluigi Mazzilli": "Gianluigi Mazzilli", "Grechelle Balaba Sol": "Grechelle Balaba Solis", "Dianne Rose Caratao": "Dianne Rose Caratao Navarro", "Phan Hữu Hà": "Phan Hữu Hà", "Đặng Xuân Khang": "Đặng Xuân Khang", "Hà Nam Ninh": "Hà Nam Ninh", "Nguyễn Văn Bình": "Nguyễn Văn Bình", "Đinh Thị Thảo": "Đinh Thị Thảo", "Nguyễn Thị Trinh Ngu": "Nguyễn Thị Trinh Nguyên", "Hoàng Quốc Việt": "Hoàng Quốc Việt", "Lê Thị Yến Vi": "Lê Thị Yến Vi", "Nguyễn Viết Vũ": "Nguyễn Viết Vũ", "Võ Hồng Kính": "Võ Hồng Kính", "Lâm Thu Ngân": "Lâm Thu Ngân", "Phạm T. Thanh Tâm": "Phạm Thị Thanh Tâm"};
+    const DEFAULT_TEACHER_DEPT = {};
+    const DEFAULT_TEACHER_ORDER = {};
+    const DEFAULT_FULLNAME_FIX = {};
     const DEPT_PALETTE = {"Tổ Tiểu học": {"sheet": "To_Tieu_Hoc", "dark": "FFB45309", "mid": "FFFEF3C7", "soft": "FFFFFBEB"}, "Tổ Toán - KHTN - Tin - CN": {"sheet": "To_Toan_KHTN_Tin_CN", "dark": "FF0F766E", "mid": "FFCCFBF1", "soft": "FFF0FDFA"}, "Tổ Ngữ văn - KHXH": {"sheet": "To_Ngu_Van_KHXH", "dark": "FF6D28D9", "mid": "FFEDE9FE", "soft": "FFF5F3FF"}, "Tổ Tiếng Anh": {"sheet": "To_Tieng_Anh", "dark": "FF1D4ED8", "mid": "FFDBEAFE", "soft": "FFEFF6FF"}, "Tổ GDQP - GDTC - Nghệ thuật": {"sheet": "To_GDQP_GDTC_NT", "dark": "FF334155", "mid": "FFE2E8F0", "soft": "FFF8FAFC"}, "Tổ PDP - Wellbeing - HĐTN": {"sheet": "To_PDP_WB_HDTN", "dark": "FFC2410C", "mid": "FFFFEDD5", "soft": "FFFFF7ED"}};
     function getDeptOrder() {
       const S = getViewState();
@@ -1470,38 +1639,406 @@
     }
 
     /* ============================================================
-       3. TẦNG LƯU TRỮ DATA_STORE ADAPTER (LocalStorage ↔ Paid API Server)
+       3. TẦNG LƯU TRỮ DATA_STORE + XÁC THỰC SUPABASE (Cách B)
+          - Token đăng nhập chỉ lưu trong sessionStorage (đóng tab -> bắt đăng nhập lại!)
+          - Dữ liệu TKB lưu trong Postgres (public.tkb_state) có cột version chống ghi đè
+          - Phân quyền thực thi ở cả UI lẫn Row Level Security (RLS) phía máy chủ
        ============================================================ */
+    const CLOUD = {
+      SESSION_KEY: 'fpt_xeptkb_sb_session_v1',
+      accessToken: '',
+      refreshToken: '',
+      userId: '',
+      email: '',
+      role: '',            // 'admin' | 'editor' | 'viewer'
+      displayName: '',
+      version: 0,
+      hasRemoteRow: false,
+      updatedAt: '',
+      updatedByEmail: '',
+      saving: false,
+      dirty: false,
+      conflict: false,
+      remoteAhead: null,   // { version, updatedByEmail, updatedAt }
+      saveTimer: null,
+      lastError: ''
+    };
+
+    const ROLE_LABEL = { admin: 'Admin', editor: 'Sửa', viewer: 'Chỉ xem' };
+
+    function isServiceRoleKey(k) {
+      const s = String(k || '').trim();
+      if (/service_role/i.test(s) || /^sb_secret_/i.test(s)) return true;
+      const parts = s.split('.');
+      if (parts.length === 3) {
+        try {
+          const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+          const pad = b64 + '='.repeat((4 - b64.length % 4) % 4);
+          const payload = JSON.parse(atob(pad));
+          if (payload && payload.role === 'service_role') return true;
+        } catch {}
+      }
+      return false;
+    }
+    function saveSessionToTab() {
+      try {
+        if (CLOUD.accessToken) {
+          sessionStorage.setItem(CLOUD.SESSION_KEY, JSON.stringify({
+            accessToken: CLOUD.accessToken,
+            refreshToken: CLOUD.refreshToken,
+            userId: CLOUD.userId,
+            email: CLOUD.email
+          }));
+        } else {
+          sessionStorage.removeItem(CLOUD.SESSION_KEY);
+        }
+      } catch {}
+    }
+    function loadSessionFromTab() {
+      try {
+        const raw = sessionStorage.getItem(CLOUD.SESSION_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch { return null; }
+    }
+    function clearCloudSession() {
+      clearTimeout(CLOUD.saveTimer);
+      CLOUD.accessToken = '';
+      CLOUD.refreshToken = '';
+      CLOUD.userId = '';
+      CLOUD.email = '';
+      CLOUD.role = '';
+      CLOUD.displayName = '';
+      CLOUD.version = 0;
+      CLOUD.hasRemoteRow = false;
+      CLOUD.updatedAt = '';
+      CLOUD.updatedByEmail = '';
+      CLOUD.saving = false;
+      CLOUD.dirty = false;
+      CLOUD.conflict = false;
+      CLOUD.remoteAhead = null;
+      CLOUD.lastError = '';
+      saveSessionToTab();
+    }
+
     const DATA_STORE = {
-      CONFIG_KEY: 'fpt_xeptkb_store_cfg_v1',
+      CONFIG_KEY: 'fpt_xeptkb_store_cfg_v2',
       STATE_KEY: 'fpt_xeptkb_state_v1',
       getConfig() {
+        const hasDef = !!(DEFAULT_CLOUD_CONFIG.supabaseUrl && DEFAULT_CLOUD_CONFIG.anonKey);
         try {
           const c = JSON.parse(localStorage.getItem(this.CONFIG_KEY) || '{}');
-          return { mode: c.mode === 'api' ? 'api' : 'local', apiUrl: String(c.apiUrl || '').replace(/\/+$/, '') };
-        } catch { return { mode: 'local', apiUrl: '' }; }
+          const mode = (c.mode === 'local' || c.mode === 'api' || c.mode === 'supabase') ? c.mode : 'supabase';
+          const apiUrl = String(c.apiUrl || DEFAULT_CLOUD_CONFIG.supabaseUrl || '').replace(/\/+$/, '');
+          const anonKey = String(c.anonKey || DEFAULT_CLOUD_CONFIG.anonKey || '').trim();
+          const rowId = String(c.rowId || DEFAULT_CLOUD_CONFIG.rowId || 'main').trim() || 'main';
+          return { mode, apiUrl, anonKey, rowId, hasDefault: hasDef };
+        } catch {
+          return {
+            mode: 'supabase',
+            apiUrl: String(DEFAULT_CLOUD_CONFIG.supabaseUrl || '').replace(/\/+$/, ''),
+            anonKey: String(DEFAULT_CLOUD_CONFIG.anonKey || '').trim(),
+            rowId: String(DEFAULT_CLOUD_CONFIG.rowId || 'main').trim() || 'main',
+            hasDefault: hasDef
+          };
+        }
       },
-      setConfig(mode, apiUrl) {
-        localStorage.setItem(this.CONFIG_KEY, JSON.stringify({ mode, apiUrl: String(apiUrl || '').replace(/\/+$/, '') }));
+      setConfig(cfg) {
+        const clean = {
+          mode: (cfg.mode === 'local' || cfg.mode === 'api') ? cfg.mode : 'supabase',
+          apiUrl: String(cfg.apiUrl || '').replace(/\/+$/, ''),
+          anonKey: String(cfg.anonKey || '').trim(),
+          rowId: String(cfg.rowId || 'main').trim() || 'main'
+        };
+        localStorage.setItem(this.CONFIG_KEY, JSON.stringify(clean));
         updateStoreBadge();
       },
-      async load() {
-        const cfg = this.getConfig();
-        if (cfg.mode === 'api' && cfg.apiUrl) {
-          const res = await fetch(`${cfg.apiUrl}/tkb/state`, { credentials: 'include' });
-          if (!res.ok) throw new Error(`API HTTP ${res.status}`);
-          return res.json();
-        }
+      async loadLocal() {
         try {
           const raw = localStorage.getItem(this.STATE_KEY);
           if (raw) return JSON.parse(raw);
         } catch {}
         return null;
       },
-      async save(stateObj) {
+      saveLocal(stateObj) {
         stateObj.meta.updatedAt = new Date().toISOString();
+        try {
+          localStorage.setItem(this.STATE_KEY, JSON.stringify(stateObj));
+        } catch (err) {
+          throw new Error('Bộ nhớ trình duyệt đầy — hãy xóa bớt tuần cũ hoặc tải sao lưu .json!');
+        }
+        return { ok: true };
+      },
+      async sbRefreshToken() {
         const cfg = this.getConfig();
+        if (!cfg.apiUrl || !cfg.anonKey || !CLOUD.refreshToken) return false;
+        const res = await fetch(`${cfg.apiUrl}/auth/v1/token?grant_type=refresh_token`, {
+          method: 'POST',
+          headers: { 'apikey': cfg.anonKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: CLOUD.refreshToken })
+        });
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (!data.access_token) return false;
+        CLOUD.accessToken = data.access_token;
+        CLOUD.refreshToken = data.refresh_token || CLOUD.refreshToken;
+        if (data.user) {
+          CLOUD.userId = data.user.id || CLOUD.userId;
+          CLOUD.email = data.user.email || CLOUD.email;
+        }
+        saveSessionToTab();
+        return true;
+      },
+      async sbFetch(path, options = {}, retried = false) {
+        const cfg = this.getConfig();
+        if (!cfg.apiUrl || !cfg.anonKey) throw new Error('Chưa cấu hình Supabase URL và Anon Key.');
+        const headers = Object.assign({
+          'apikey': cfg.anonKey,
+          'Content-Type': 'application/json'
+        }, options.headers || {});
+        if (CLOUD.accessToken && !headers['Authorization']) {
+          headers['Authorization'] = `Bearer ${CLOUD.accessToken}`;
+        }
+        const res = await fetch(`${cfg.apiUrl}${path}`, Object.assign({}, options, { headers }));
+        if (res.status === 401 && !retried && CLOUD.refreshToken && !path.startsWith('/auth/v1/token')) {
+          const ok = await this.sbRefreshToken();
+          if (ok) return this.sbFetch(path, options, true);
+          forceSignOutToGate('Phiên đăng nhập đã hết hạn — vui lòng đăng nhập lại.');
+          throw new Error('Phiên đăng nhập đã hết hạn.');
+        }
+        return res;
+      },
+      async sbSignIn(email, password) {
+        const cfg = this.getConfig();
+        if (!cfg.apiUrl || !cfg.anonKey) throw new Error('Chưa điền Supabase Project URL và Anon Key (mở mục "Cấu hình kết nối Supabase" bên dưới).');
+        const res = await fetch(`${cfg.apiUrl}/auth/v1/token?grant_type=password`, {
+          method: 'POST',
+          headers: { 'apikey': cfg.anonKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: String(email || '').trim(), password: String(password || '') })
+        });
+        let data = {};
+        try { data = await res.json(); } catch {}
+        if (!res.ok) {
+          const rawMsg = data.error_description || data.msg || data.message || `HTTP ${res.status}`;
+          if (/invalid login credentials/i.test(rawMsg)) throw new Error('Sai email hoặc mật khẩu.');
+          if (/email not confirmed/i.test(rawMsg)) throw new Error('Email chưa được xác nhận trên Supabase (hãy bật "Confirm email" tắt hoặc xác nhận thủ công trong Authentication -> Users).');
+          throw new Error('Đăng nhập thất bại: ' + rawMsg);
+        }
+        CLOUD.accessToken = data.access_token;
+        CLOUD.refreshToken = data.refresh_token || '';
+        CLOUD.userId = data.user ? data.user.id : '';
+        CLOUD.email = data.user ? data.user.email : String(email || '').trim();
+        saveSessionToTab();
+        await this.sbLoadMemberRole();
+        return CLOUD.role;
+      },
+      async sbVerifySession() {
+        const res = await this.sbFetch('/auth/v1/user', { method: 'GET' });
+        if (!res.ok) return false;
+        const user = await res.json();
+        CLOUD.userId = user.id || CLOUD.userId;
+        CLOUD.email = user.email || CLOUD.email;
+        saveSessionToTab();
+        await this.sbLoadMemberRole();
+        return true;
+      },
+      async sbLoadMemberRole() {
+        const res = await this.sbFetch(`/rest/v1/tkb_members?user_id=eq.${encodeURIComponent(CLOUD.userId)}&select=role,email,display_name`);
+        if (!res.ok) {
+          const txt = await res.text().catch(() => '');
+          throw new Error(`Không kiểm tra được quyền truy cập (HTTP ${res.status}). Kiểm tra đã chạy file supabase_setup.sql chưa.${txt ? ' ' + txt.slice(0, 120) : ''}`);
+        }
+        const rows = await res.json();
+        if (!Array.isArray(rows) || !rows.length) {
+          await this.sbSignOutSilent();
+          throw new Error(`Tài khoản ${CLOUD.email} chưa được cấp quyền trong bảng tkb_members. Liên hệ Admin chạy lệnh SQL cấp quyền.`);
+        }
+        CLOUD.role = rows[0].role;
+        CLOUD.displayName = rows[0].display_name || '';
+        return CLOUD.role;
+      },
+      async sbSignOutSilent() {
+        try {
+          if (CLOUD.accessToken) {
+            const cfg = this.getConfig();
+            if (cfg.apiUrl && cfg.anonKey) {
+              await fetch(`${cfg.apiUrl}/auth/v1/logout`, {
+                method: 'POST',
+                headers: { 'apikey': cfg.anonKey, 'Authorization': `Bearer ${CLOUD.accessToken}` }
+              });
+            }
+          }
+        } catch {}
+        clearCloudSession();
+      },
+      async sbChangePassword(newPassword) {
+        if (!newPassword || newPassword.length < 6) throw new Error('Mật khẩu mới cần tối thiểu 6 ký tự.');
+        const res = await this.sbFetch('/auth/v1/user', {
+          method: 'PUT',
+          body: JSON.stringify({ password: newPassword })
+        });
+        if (!res.ok) {
+          let d = {};
+          try { d = await res.json(); } catch {}
+          throw new Error(d.msg || d.message || d.error_description || `HTTP ${res.status}`);
+        }
+        return true;
+      },
+      async sbLoadState() {
+        const cfg = this.getConfig();
+        const res = await this.sbFetch(`/rest/v1/tkb_state?id=eq.${encodeURIComponent(cfg.rowId)}&select=id,payload,version,updated_at,updated_by_email`);
+        if (!res.ok) throw new Error(`Không tải được dữ liệu Cloud (HTTP ${res.status})`);
+        const rows = await res.json();
+        if (!Array.isArray(rows) || !rows.length) {
+          CLOUD.hasRemoteRow = false;
+          CLOUD.version = 0;
+          CLOUD.updatedAt = '';
+          CLOUD.updatedByEmail = '';
+          CLOUD.remoteAhead = null;
+          CLOUD.conflict = false;
+          return null;
+        }
+        const row = rows[0];
+        CLOUD.hasRemoteRow = true;
+        CLOUD.version = Number(row.version) || 1;
+        CLOUD.updatedAt = row.updated_at || '';
+        CLOUD.updatedByEmail = row.updated_by_email || '';
+        CLOUD.remoteAhead = null;
+        CLOUD.conflict = false;
+        CLOUD.dirty = false;
+        CLOUD.lastError = '';
+        return row.payload;
+      },
+      async sbPeekRemoteVersion() {
+        const cfg = this.getConfig();
+        if (cfg.mode !== 'supabase' || !CLOUD.accessToken || CLOUD.saving || !CLOUD.hasRemoteRow) return;
+        try {
+          const res = await this.sbFetch(`/rest/v1/tkb_state?id=eq.${encodeURIComponent(cfg.rowId)}&select=version,updated_at,updated_by_email`);
+          if (!res.ok) return;
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length && Number(rows[0].version) > CLOUD.version) {
+            CLOUD.remoteAhead = {
+              version: Number(rows[0].version),
+              updatedAt: rows[0].updated_at || '',
+              updatedByEmail: rows[0].updated_by_email || 'máy khác'
+            };
+            updateCloudUI();
+          }
+        } catch {}
+      },
+      async sbSaveState(stateObj, forceOverwrite = false) {
+        if (CLOUD.role === 'viewer') return { ok: false, reason: 'viewer' };
+        const cfg = this.getConfig();
+        stateObj.meta.updatedAt = new Date().toISOString();
+        CLOUD.saving = true;
+        CLOUD.lastError = '';
+        updateCloudUI();
+
+        try {
+          if (forceOverwrite && CLOUD.hasRemoteRow) {
+            const curRes = await this.sbFetch(`/rest/v1/tkb_state?id=eq.${encodeURIComponent(cfg.rowId)}&select=version`);
+            if (curRes.ok) {
+              const curRows = await curRes.json();
+              if (Array.isArray(curRows) && curRows.length) CLOUD.version = Number(curRows[0].version) || CLOUD.version;
+              else CLOUD.hasRemoteRow = false;
+            }
+          }
+
+          if (!CLOUD.hasRemoteRow) {
+            const res = await this.sbFetch('/rest/v1/tkb_state', {
+              method: 'POST',
+              headers: { 'Prefer': 'return=representation' },
+              body: JSON.stringify({
+                id: cfg.rowId,
+                payload: stateObj,
+                version: 1
+              })
+            });
+            if (res.status === 409) {
+              CLOUD.hasRemoteRow = true;
+              CLOUD.conflict = true;
+              CLOUD.saving = false;
+              CLOUD.lastError = 'Dữ liệu vừa được tạo ở máy khác';
+              updateCloudUI();
+              return { ok: false, conflict: true };
+            }
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const rows = await res.json();
+            const r = rows[0] || {};
+            CLOUD.hasRemoteRow = true;
+            CLOUD.version = Number(r.version) || 1;
+            CLOUD.updatedAt = r.updated_at || new Date().toISOString();
+            CLOUD.updatedByEmail = r.updated_by_email || CLOUD.email;
+            CLOUD.dirty = false;
+            CLOUD.conflict = false;
+            CLOUD.remoteAhead = null;
+            CLOUD.saving = false;
+            updateCloudUI();
+            return { ok: true, version: CLOUD.version };
+          }
+
+          const nextVer = CLOUD.version + 1;
+          const res = await this.sbFetch(`/rest/v1/tkb_state?id=eq.${encodeURIComponent(cfg.rowId)}&version=eq.${CLOUD.version}`, {
+            method: 'PATCH',
+            headers: { 'Prefer': 'return=representation' },
+            body: JSON.stringify({
+              payload: stateObj,
+              version: nextVer
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const rows = await res.json();
+          if (!Array.isArray(rows) || !rows.length) {
+            CLOUD.conflict = true;
+            CLOUD.saving = false;
+            CLOUD.lastError = 'Máy khác đã lưu phiên bản mới hơn!';
+            await this.sbPeekRemoteVersion();
+            updateCloudUI();
+            showToast('Xung đột phiên bản: máy khác vừa lưu TKB mới — hãy chọn tải bản mới hoặc ghi đè!');
+            return { ok: false, conflict: true };
+          }
+          const r = rows[0];
+          CLOUD.version = Number(r.version) || nextVer;
+          CLOUD.updatedAt = r.updated_at || new Date().toISOString();
+          CLOUD.updatedByEmail = r.updated_by_email || CLOUD.email;
+          CLOUD.dirty = false;
+          CLOUD.conflict = false;
+          CLOUD.remoteAhead = null;
+          CLOUD.saving = false;
+          updateCloudUI();
+          return { ok: true, version: CLOUD.version };
+        } catch (err) {
+          CLOUD.saving = false;
+          CLOUD.lastError = err.message;
+          updateCloudUI();
+          throw err;
+        }
+      },
+      async load() {
+        const cfg = this.getConfig();
+        if (cfg.mode === 'supabase') {
+          return this.sbLoadState();
+        }
         if (cfg.mode === 'api' && cfg.apiUrl) {
+          const res = await fetch(`${cfg.apiUrl}/tkb/state`, { credentials: 'include' });
+          if (!res.ok) throw new Error(`API HTTP ${res.status}`);
+          return res.json();
+        }
+        return this.loadLocal();
+      },
+      async save(stateObj, forceImmediate = false) {
+        const cfg = this.getConfig();
+        if (cfg.mode === 'supabase') {
+          if (CLOUD.role === 'viewer') return { ok: false, reason: 'viewer' };
+          if (CLOUD.conflict && !forceImmediate) {
+            CLOUD.dirty = true;
+            updateCloudUI();
+            return { ok: false, conflict: true };
+          }
+          return this.sbSaveState(stateObj, false);
+        }
+        if (cfg.mode === 'api' && cfg.apiUrl) {
+          stateObj.meta.updatedAt = new Date().toISOString();
           const res = await fetch(`${cfg.apiUrl}/tkb/state`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
@@ -1511,12 +2048,7 @@
           if (!res.ok) throw new Error(`API HTTP ${res.status}`);
           return res.json();
         }
-        try {
-          localStorage.setItem(this.STATE_KEY, JSON.stringify(stateObj));
-        } catch (err) {
-          throw new Error('Bộ nhớ trình duyệt đầy — hãy xóa bớt tuần cũ hoặc tải sao lưu .json!');
-        }
-        return { ok: true };
+        return this.saveLocal(stateObj);
       }
     };
 
@@ -1714,7 +2246,7 @@
           if (t.deptOrder == null || isNaN(Number(t.deptOrder))) {
             t.deptOrder = DEFAULT_TEACHER_ORDER[t.name] || 999;
           }
-          if (DEFAULT_FULLNAME_FIX[t.name] && (!t.fullName || t.fullName === t.name || t.fullName === 'Tướng Tài Diệu Thư' || t.fullName === 'Grechelle Balaba Sol' || t.fullName === 'Nguyễn Thị Trinh Ngu')) {
+          if (DEFAULT_FULLNAME_FIX[t.name] && (!t.fullName || t.fullName === t.name)) {
             t.fullName = DEFAULT_FULLNAME_FIX[t.name];
           }
         });
@@ -1731,7 +2263,14 @@
     function isViewingHistory() {
       return !!(UI.viewingHistoryId && (STATE.history || []).some(x => x.id === UI.viewingHistoryId));
     }
+    function isViewerRole() {
+      return DATA_STORE.getConfig().mode === 'supabase' && CLOUD.role === 'viewer';
+    }
     function ensureEditable() {
+      if (isViewerRole()) {
+        showToast('Tài khoản Chỉ xem (viewer) — không có quyền sửa dữ liệu!');
+        return false;
+      }
       if (isViewingHistory()) {
         showToast('Đang xem lại TKB cũ — bấm "Khôi phục làm bản hiện tại" hoặc "Quay lại tuần hiện tại" để sửa!');
         return false;
@@ -1798,20 +2337,142 @@
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => t.classList.remove('show'), 2500);
     }
-    function persist() {
+    function persist(immediate = false) {
+      const cfg = DATA_STORE.getConfig();
+      if (cfg.mode === 'supabase') {
+        if (CLOUD.role === 'viewer') { refreshTopCounters(); return; }
+        CLOUD.dirty = true;
+        updateCloudUI();
+        clearTimeout(CLOUD.saveTimer);
+        const runSave = () => {
+          DATA_STORE.save(STATE, false).catch(err => {
+            console.error(err);
+            showToast('Lỗi lưu Cloud: ' + err.message);
+          });
+        };
+        if (immediate) runSave();
+        else CLOUD.saveTimer = setTimeout(runSave, 650);
+        refreshTopCounters();
+        return;
+      }
       DATA_STORE.save(STATE).catch(err => {
         console.error(err);
         showToast('Lỗi lưu dữ liệu: ' + err.message);
       });
       refreshTopCounters();
     }
-    function updateStoreBadge() {
+    async function flushCloudSaveNow(forceOverwrite = false) {
+      clearTimeout(CLOUD.saveTimer);
+      if (DATA_STORE.getConfig().mode !== 'supabase') {
+        return DATA_STORE.save(STATE);
+      }
+      return DATA_STORE.sbSaveState(STATE, forceOverwrite);
+    }
+    function fmtCloudTime(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return iso;
+      return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+    function updateCloudUI() {
       const cfg = DATA_STORE.getConfig();
       const pill = $('storePill');
-      pill.classList.toggle('api', cfg.mode === 'api');
-      $('storeStatusText').textContent = cfg.mode === 'api' ? 'API Server' : 'LocalStorage';
-      $('dsMode').value = cfg.mode;
-      $('dsApiUrl').value = cfg.apiUrl;
+      const statusTx = $('storeStatusText');
+      const isSb = cfg.mode === 'supabase';
+      const isAuthed = isSb && !!CLOUD.accessToken;
+
+      pill.classList.remove('api', 'cloud-ok', 'cloud-saving', 'cloud-err', 'cloud-ro');
+      if (isSb) {
+        if (!isAuthed) { pill.classList.add('cloud-ro'); statusTx.textContent = 'Chưa đăng nhập'; }
+        else if (CLOUD.conflict) { pill.classList.add('cloud-err'); statusTx.textContent = `Xung đột (v${CLOUD.version})`; }
+        else if (CLOUD.role === 'viewer') { pill.classList.add('cloud-ro'); statusTx.textContent = `Chỉ xem (v${CLOUD.version})`; }
+        else if (CLOUD.saving) { pill.classList.add('cloud-saving'); statusTx.textContent = 'Đang lưu Cloud...'; }
+        else if (CLOUD.lastError) { pill.classList.add('cloud-err'); statusTx.textContent = 'Lỗi lưu Cloud'; }
+        else if (CLOUD.dirty) { pill.classList.add('cloud-saving'); statusTx.textContent = 'Chờ đồng bộ...'; }
+        else if (!CLOUD.hasRemoteRow) { pill.classList.add('cloud-saving'); statusTx.textContent = 'Cloud trống'; }
+        else { pill.classList.add('cloud-ok'); statusTx.textContent = `Cloud ✓ v${CLOUD.version}`; }
+      } else if (cfg.mode === 'api') {
+        pill.classList.add('api');
+        statusTx.textContent = 'API Server';
+      } else {
+        statusTx.textContent = 'LocalStorage';
+      }
+
+      if ($('btnCloudPull')) $('btnCloudPull').style.display = isAuthed ? '' : 'none';
+      if ($('btnLogout')) $('btnLogout').style.display = isAuthed ? '' : 'none';
+      if ($('userChip')) {
+        $('userChip').style.display = isAuthed ? 'inline-flex' : 'none';
+        if (isAuthed) {
+          const rLbl = ROLE_LABEL[CLOUD.role] || CLOUD.role;
+          $('userChip').textContent = `${CLOUD.email} • ${rLbl}`;
+          $('userChip').title = `${CLOUD.displayName ? CLOUD.displayName + ' — ' : ''}${CLOUD.email} (Quyền: ${rLbl})`;
+        }
+      }
+      if ($('roleBanner')) $('roleBanner').classList.toggle('open', isAuthed && CLOUD.role === 'viewer');
+      if ($('emptyCloudBanner')) {
+        const isEmpty = isAuthed && CLOUD.role !== 'viewer' && !CLOUD.hasRemoteRow && !(STATE.classes && STATE.classes.length) && !(STATE.timetable && STATE.timetable.length);
+        $('emptyCloudBanner').classList.toggle('open', isEmpty);
+      }
+      if ($('conflictBanner')) {
+        const showConf = isAuthed && (CLOUD.conflict || !!CLOUD.remoteAhead);
+        $('conflictBanner').classList.toggle('open', showConf);
+        if (showConf) {
+          const ra = CLOUD.remoteAhead;
+          if (CLOUD.conflict) {
+            $('conflictBannerText').innerHTML = `<b>Xung đột phiên bản!</b> Máy khác${ra ? ` (<b>${esc(ra.updatedByEmail)}</b>, v${ra.version})` : ''} vừa lưu bản mới hơn bản bạn đang mở (v${CLOUD.version}). Chọn <b>Tải bản mới</b> để giữ bản kia hoặc <b>Ghi đè</b> nếu muốn giữ bản của bạn.`;
+            $('btnConflictOverwrite').style.display = '';
+          } else if (ra) {
+            $('conflictBannerText').innerHTML = `Có bản cập nhật mới trên Cloud từ <b>${esc(ra.updatedByEmail)}</b> (<b>v${ra.version}</b> lúc ${fmtCloudTime(ra.updatedAt)}). Bấm <b>Tải bản mới</b> để đồng bộ trước khi sửa.`;
+            $('btnConflictOverwrite').style.display = 'none';
+          }
+        }
+      }
+      if ($('dsMode')) $('dsMode').value = cfg.mode;
+      if ($('dsApiUrl')) $('dsApiUrl').value = cfg.apiUrl;
+      if ($('dsAnonKey')) $('dsAnonKey').value = cfg.anonKey;
+      if ($('dsRowId')) $('dsRowId').value = cfg.rowId;
+      if ($('pwChangeRow')) $('pwChangeRow').style.display = isAuthed ? 'flex' : 'none';
+      if ($('cloudSessionInfo')) {
+        if (isAuthed) {
+          $('cloudSessionInfo').innerHTML =
+            `<b>Tài khoản:</b> ${esc(CLOUD.email)} (${esc(ROLE_LABEL[CLOUD.role] || CLOUD.role)})` +
+            ` • <b>Phiên bản:</b> v${CLOUD.version || 0}<br>` +
+            `<b>Lần lưu gần nhất:</b> ${fmtCloudTime(CLOUD.updatedAt)} ${CLOUD.updatedByEmail ? 'bởi <b>' + esc(CLOUD.updatedByEmail) + '</b>' : ''}` +
+            (CLOUD.lastError ? `<br><span style="color:#B91C1B"><b>Lỗi:</b> ${esc(CLOUD.lastError)}</span>` : '');
+        } else if (cfg.mode === 'supabase') {
+          $('cloudSessionInfo').textContent = 'Chế độ Supabase Cloud đang bật — chưa đăng nhập.';
+        } else if (cfg.mode === 'api') {
+          $('cloudSessionInfo').textContent = `Đang dùng API Server riêng: ${cfg.apiUrl || '(chưa nhập URL)'}`;
+        } else {
+          $('cloudSessionInfo').textContent = 'Đang dùng LocalStorage (chỉ lưu trên trình duyệt này, không tự đồng bộ giữa 2 máy).';
+        }
+      }
+    }
+    function updateStoreBadge() { updateCloudUI(); }
+    function showAuthGate(errMsg = '') {
+      $('appShell').style.display = 'none';
+      $('authGate').classList.remove('hidden');
+      const box = $('authErrBox');
+      if (errMsg) { box.textContent = errMsg; box.classList.add('open'); }
+      else { box.textContent = ''; box.classList.remove('open'); }
+      const cfg = DATA_STORE.getConfig();
+      $('authSbUrl').value = cfg.apiUrl || '';
+      $('authSbKey').value = cfg.anonKey || '';
+      $('authSbRowId').value = cfg.rowId || 'main';
+      if (!cfg.apiUrl || !cfg.anonKey) $('authCfgDetails').open = true;
+      updateCloudUI();
+    }
+    function hideAuthGate() {
+      $('authGate').classList.add('hidden');
+      $('appShell').style.display = 'flex';
+      updateCloudUI();
+    }
+    function forceSignOutToGate(msg) {
+      clearCloudSession();
+      STATE = JSON.parse(JSON.stringify(SEED_DATA));
+      UI.viewingHistoryId = null; UI.swapSrc = null; UI.selectedChip = null;
+      if ($('authPassword')) $('authPassword').value = '';
+      showAuthGate(msg || '');
     }
 
     /* ============================================================
@@ -3115,6 +3776,7 @@
         swapSlots(UI.swapSrc, { c, d, s, p }); return;
       }
       if (UI.selectedChip && UI.selectedChip.classId === c) {
+        if (!ensureEditable()) return;
         const exist = STATE.timetable.find(r => r.c === c && r.d === d && r.s === s && r.p === p);
         if (exist) { showToast('Ô này đã có tiết — xóa hoặc chọn ô trống!'); return; }
         STATE.timetable.push({ d, s, p, c, sub: UI.selectedChip.sub, t: UI.selectedChip.t, locked: false, ph: false });
@@ -4289,6 +4951,7 @@
       showToast('Đã quay lại tuần hiện tại!');
     };
     window.restoreHistorySnap = id => {
+      if (isViewerRole()) { showToast('Tài khoản Chỉ xem (viewer) — không có quyền khôi phục dữ liệu!'); return; }
       const sn = (STATE.history || []).find(x => x.id === id);
       if (!sn) return;
       if (!confirm(`Khôi phục bản "${sn.applyDate}" (${sn.note || 'không ghi chú'}) thành TKB hiện tại? (Bản hiện tại sẽ được tự sao lưu vào lịch sử trước khi thay.)`)) return;
@@ -4319,6 +4982,7 @@
       if (sn) exportTeacherByDeptXlsx(sn);
     };
     window.deleteHistorySnap = id => {
+      if (isViewerRole()) { showToast('Tài khoản Chỉ xem (viewer) — không có quyền xóa lịch sử!'); return; }
       const sn = (STATE.history || []).find(x => x.id === id);
       if (!sn) return;
       if (!confirm(`Xóa bản lưu tuần ${sn.applyDate} (${sn.note || 'không ghi chú'})?`)) return;
@@ -4347,6 +5011,7 @@
         `<span class="badge ${st.missSub?'b-err':'b-ok'}">Thiếu mã môn: ${st.missSub}</span></div>`
       ).join('');
       renderHistoryControls();
+      updateCloudUI();
     }
     /* ============================================================
        12. GẮN SỰ KIỆN & KHỞI TẠO
@@ -4768,14 +5433,16 @@
       showToast('Đã xóa toàn bộ ràng buộc');
     });
     $('btnUtilResetSeed').addEventListener('click', () => {
-      if (!confirm('Đặt lại TOÀN BỘ về dữ liệu gốc FPT 21/12/2026? Mọi sửa đổi chưa sao lưu sẽ mất!')) return;
+      if (!ensureEditable()) return;
+      if (!confirm('Xóa trắng dữ liệu làm việc hiện tại? (Bản cũ sẽ tự lưu vào lịch sử; danh mục môn học vẫn giữ nguyên.)')) return;
       const oldHist = (STATE.history || []).slice();
+      oldHist.unshift(makeSnapshotObject('Tự lưu trước khi xóa trắng'));
       STATE = JSON.parse(JSON.stringify(SEED_DATA));
       ensureMetaDefaults(STATE);
       STATE.history = oldHist;
       UI.viewingHistoryId = null;
-      saveCurrentSnapshot('Bản gốc FPT 21/12/2026', false);
-      renderAll(); showToast('Đã đặt lại dữ liệu gốc!');
+      persist(true);
+      renderAll(); showToast('Đã xóa trắng dữ liệu hiện tại (bản cũ vẫn trong lịch sử)!');
     });
 
     // Scheduler tab handlers
@@ -4999,13 +5666,26 @@
       showToast('Đã tải file sao lưu .json');
     });
     $('inpRestoreJson').addEventListener('change', e => {
+      if (isViewerRole()) { showToast('Tài khoản Chỉ xem (viewer) — không có quyền nạp JSON lên Cloud!'); e.target.value = ''; return; }
       const f = e.target.files[0]; if (!f) return;
       const fr = new FileReader();
-      fr.onload = () => {
+      fr.onload = async () => {
         try {
           const parsed = JSON.parse(fr.result);
           if (!parsed.classes || !parsed.timetable) throw new Error('File không đúng định dạng sao lưu.');
-          ensureMetaDefaults(parsed); STATE = parsed; UI.viewingHistoryId = null; persist(); renderAll(); showToast('Đã khôi phục dữ liệu từ file JSON!');
+          ensureMetaDefaults(parsed);
+          STATE = parsed;
+          UI.viewingHistoryId = null;
+          renderAll();
+          if (DATA_STORE.getConfig().mode === 'supabase') {
+            showToast('Đang đẩy dữ liệu JSON lên Cloud...');
+            const res = await flushCloudSaveNow(false);
+            if (res && res.ok) showToast(`Đã nạp JSON và đồng bộ lên Cloud (v${res.version})!`);
+            else if (res && res.conflict) showToast('Xung đột phiên bản trên Cloud — bấm "Ghi đè bằng bản của tôi" trên thanh đỏ nếu muốn thay thế!');
+          } else {
+            persist(true);
+            showToast('Đã khôi phục dữ liệu từ file JSON!');
+          }
         } catch (err) { showToast('Lỗi khôi phục: ' + err.message); }
       };
       fr.readAsText(f); e.target.value = '';
@@ -5159,32 +5839,182 @@
       fr.readAsText(f); e.target.value = '';
     });
 
+    async function loadWorkspaceAfterAuth() {
+      const saved = await DATA_STORE.load();
+      if (saved && Array.isArray(saved.classes) && Array.isArray(saved.timetable)) {
+        STATE = saved;
+      } else {
+        STATE = JSON.parse(JSON.stringify(SEED_DATA));
+      }
+      ensureMetaDefaults(STATE);
+      if (DATA_STORE.getConfig().mode !== 'supabase' && STATE.history.length === 0 && STATE.timetable.length > 0) {
+        STATE.history.push(makeSnapshotObject('Bản lưu ban đầu ' + fmtDateDMY(STATE.meta.mondayDate)));
+        DATA_STORE.save(STATE).catch(() => {});
+      }
+      $('mondayDateInput').value = STATE.meta.mondayDate || '2026-12-28';
+      $('historyDatePicker').value = STATE.meta.mondayDate || '2026-12-28';
+      $('optIncludeSat').checked = !!STATE.meta.includeSaturday;
+      $('optPeriodsPerSess').value = String(STATE.meta.periodsPerSession || 4);
+      UI.viewingHistoryId = null;
+      hideAuthGate();
+      renderAll();
+      updateCloudUI();
+    }
+
+    // Auth Gate handlers
+    $('btnTogglePw').addEventListener('click', () => {
+      const inp = $('authPassword');
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      $('btnTogglePw').textContent = show ? 'Ẩn' : 'Hiện';
+    });
+    $('btnAuthSaveCfg').addEventListener('click', () => {
+      const url = $('authSbUrl').value.trim();
+      const key = $('authSbKey').value.trim();
+      const rowId = $('authSbRowId').value.trim() || 'main';
+      if (!url || !key) {
+        showAuthGate('Vui lòng nhập đủ Supabase Project URL và Anon / Publishable Key.');
+        return;
+      }
+      if (isServiceRoleKey(key)) {
+        showAuthGate('Cảnh báo bảo mật: TUYỆT ĐỐI KHÔNG dán service_role key vào trình duyệt!');
+        return;
+      }
+      DATA_STORE.setConfig({ mode: 'supabase', apiUrl: url, anonKey: key, rowId });
+      showAuthGate('');
+      showToast('Đã lưu kết nối Supabase — hãy đăng nhập!');
+    });
+    $('btnUseLocalOffline').addEventListener('click', async () => {
+      DATA_STORE.setConfig({ mode: 'local', apiUrl: $('authSbUrl').value.trim(), anonKey: $('authSbKey').value.trim(), rowId: $('authSbRowId').value.trim() || 'main' });
+      await loadWorkspaceAfterAuth();
+      showToast('Đang mở chế độ LocalStorage (không đồng bộ Cloud).');
+    });
+    $('authForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const email = $('authEmail').value.trim();
+      const password = $('authPassword').value;
+      const btn = $('btnAuthSubmit');
+      btn.disabled = true; btn.textContent = 'Đang xác thực...';
+      try {
+        await DATA_STORE.sbSignIn(email, password);
+        $('authPassword').value = '';
+        await loadWorkspaceAfterAuth();
+        showToast(`Xin chào ${CLOUD.email} (${ROLE_LABEL[CLOUD.role] || CLOUD.role})!`);
+      } catch (err) {
+        showAuthGate(err.message || 'Đăng nhập thất bại.');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Đăng nhập';
+      }
+    });
+
+    // Cloud topbar & banners
+    $('btnLogout').addEventListener('click', async () => {
+      if (CLOUD.dirty && !CLOUD.conflict && !confirm('Có thay đổi chưa kịp lưu lên Cloud. Bạn vẫn muốn đăng xuất?')) return;
+      await DATA_STORE.sbSignOutSilent();
+      try { localStorage.removeItem('fpt_tkb_cached_csv_final'); localStorage.removeItem('fpt_tkb_cached_at_final'); } catch {}
+      forceSignOutToGate('');
+      showToast('Đã đăng xuất.');
+    });
+    async function pullLatestFromCloud() {
+      try {
+        if (CLOUD.dirty && !confirm('Bỏ các thay đổi chưa đồng bộ trên máy này và tải bản mới nhất từ Cloud?')) return;
+        const saved = await DATA_STORE.sbLoadState();
+        if (saved && Array.isArray(saved.classes) && Array.isArray(saved.timetable)) {
+          STATE = saved;
+        } else {
+          STATE = JSON.parse(JSON.stringify(SEED_DATA));
+        }
+        ensureMetaDefaults(STATE);
+        UI.viewingHistoryId = null; UI.swapSrc = null; UI.selectedChip = null;
+        renderAll();
+        updateCloudUI();
+        showToast(CLOUD.hasRemoteRow ? `Đã tải bản mới nhất từ Cloud (v${CLOUD.version})!` : 'Cloud hiện chưa có dữ liệu.');
+      } catch (err) {
+        showToast('Lỗi tải dữ liệu Cloud: ' + err.message);
+      }
+    }
+    $('btnCloudPull').addEventListener('click', pullLatestFromCloud);
+    $('btnConflictPull').addEventListener('click', pullLatestFromCloud);
+    $('btnConflictOverwrite').addEventListener('click', async () => {
+      if (!ensureEditable()) return;
+      if (!confirm('Ghi đè dữ liệu trên Cloud bằng bản đang mở trên máy bạn? Các chỉnh sửa ở máy kia sẽ bị thay thế!')) return;
+      try {
+        const res = await flushCloudSaveNow(true);
+        if (res && res.ok) showToast(`Đã ghi đè thành công lên Cloud (v${res.version})!`);
+      } catch (err) {
+        showToast('Lỗi ghi đè Cloud: ' + err.message);
+      }
+    });
+    $('btnGoRestoreInitial').addEventListener('click', () => {
+      setActiveTab('export');
+      const el = $('inpRestoreJson');
+      if (el && el.parentElement) el.parentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    // Tab 5 cloud config & password change
     $('btnSaveDsConfig').addEventListener('click', () => {
-      DATA_STORE.setConfig($('dsMode').value, $('dsApiUrl').value.trim());
-      showToast('Đã lưu cấu hình DATA_STORE!');
+      const mode = $('dsMode').value;
+      const apiUrl = $('dsApiUrl').value.trim();
+      const anonKey = $('dsAnonKey').value.trim();
+      const rowId = $('dsRowId').value.trim() || 'main';
+      if (mode === 'supabase' && isServiceRoleKey(anonKey)) {
+        showToast('KHÔNG dán service_role key vào file HTML!');
+        return;
+      }
+      DATA_STORE.setConfig({ mode, apiUrl, anonKey, rowId });
+      showToast('Đã lưu cấu hình! Đang tải lại...');
+      if (mode === 'supabase' && !CLOUD.accessToken) showAuthGate('');
+      else loadWorkspaceAfterAuth().catch(err => showToast('Lỗi tải dữ liệu: ' + err.message));
+    });
+    $('btnChangeMyPw').addEventListener('click', async () => {
+      const pw = $('newAccountPw').value;
+      try {
+        await DATA_STORE.sbChangePassword(pw);
+        $('newAccountPw').value = '';
+        showToast('Đã cập nhật mật khẩu thành công!');
+      } catch (err) {
+        showToast('Lỗi đổi mật khẩu: ' + err.message);
+      }
+    });
+
+    // Check remote version gently when tab regains focus + warn on unsaved close
+    window.addEventListener('focus', () => { DATA_STORE.sbPeekRemoteVersion(); });
+    window.addEventListener('beforeunload', e => {
+      if (DATA_STORE.getConfig().mode === 'supabase' && (CLOUD.dirty || CLOUD.saving) && CLOUD.role !== 'viewer') {
+        e.preventDefault();
+        e.returnValue = '';
+      }
     });
 
     /* INIT */
     (async function init() {
-      updateStoreBadge();
-      try {
-        const saved = await DATA_STORE.load();
-        if (saved && Array.isArray(saved.classes) && Array.isArray(saved.timetable)) {
-          STATE = saved;
+      const cfg = DATA_STORE.getConfig();
+      if (cfg.mode === 'supabase') {
+        const tabSess = loadSessionFromTab();
+        if (tabSess && tabSess.accessToken) {
+          CLOUD.accessToken = tabSess.accessToken;
+          CLOUD.refreshToken = tabSess.refreshToken || '';
+          CLOUD.userId = tabSess.userId || '';
+          CLOUD.email = tabSess.email || '';
+          try {
+            const ok = await DATA_STORE.sbVerifySession();
+            if (ok) { await loadWorkspaceAfterAuth(); return; }
+          } catch (err) {
+            forceSignOutToGate(err.message || '');
+            return;
+          }
         }
+        clearCloudSession();
+        showAuthGate('');
+        return;
+      }
+      try {
+        await loadWorkspaceAfterAuth();
       } catch (err) {
-        showToast('Không kết nối được API — tạm dùng dữ liệu gốc.');
+        hideAuthGate();
+        renderAll();
+        showToast('Không kết nối được nguồn dữ liệu — kiểm tra Tab 5 mục 5.');
       }
-      ensureMetaDefaults(STATE);
-      if (STATE.history.length === 0) {
-        STATE.history.push(makeSnapshotObject('Bản gốc FPT ' + fmtDateDMY(STATE.meta.mondayDate)));
-        DATA_STORE.save(STATE).catch(() => {});
-      }
-      $('mondayDateInput').value = STATE.meta.mondayDate || '2026-12-21';
-      $('historyDatePicker').value = STATE.meta.mondayDate || '2026-12-21';
-      $('optIncludeSat').checked = !!STATE.meta.includeSaturday;
-      $('optPeriodsPerSess').value = String(STATE.meta.periodsPerSession || 4);
-      renderAll();
     })();
   </script>
 </body>
