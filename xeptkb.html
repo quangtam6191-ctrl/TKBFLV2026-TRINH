@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet" />
   <style>
     /* ============================================================
-       DESIGN TOKENS (VietSchool layout + FPT Schools orange accent)
+       DESIGN TOKENS (FPT School layout + FPT Schools orange accent)
        ============================================================ */
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -290,7 +290,7 @@
     }
     @media (max-width: 1050px) { .split-pccm { grid-template-columns: 1fr; } }
 
-    /* ================= VIETSCHOOL CONSTRAINTS UI ================= */
+    /* ================= FPT SCHOOL CONSTRAINTS UI ================= */
     .vs-frame {
       background: #FFFFFF;
       border: 1px solid #94A3B8;
@@ -366,7 +366,7 @@
     }
     .vs-main { padding: 12px 14px; min-width: 0; }
 
-    /* VietSchool X-Matrix Grid */
+    /* FPT School X-Matrix Grid */
     .vs-grid-bar {
       display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
       margin-bottom: 8px;
@@ -867,7 +867,7 @@
     </section>
 
     <!-- ============================================================
-         TAB 3: RÀNG BUỘC (BỐ CỤC VIETSCHOOL)
+         TAB 3: RÀNG BUỘC (BỐ CỤC FPT SCHOOL)
          ============================================================ -->
     <section class="tab-panel active" id="tab-constraints">
       <div class="vs-frame">
@@ -936,7 +936,7 @@
               </div>
             </div>
 
-            <!-- c. Tạo thời gian bận GV (Exact VietSchool layout from image_68f6c1.png!) -->
+            <!-- c. Tạo thời gian bận GV (FPT School layout) -->
             <div id="vsm-gvbusy">
               <div class="vs-grid-bar">
                 <label><b>Giáo viên:</b> <select id="gbTeacher" style="min-width:210px"></select></label>
@@ -1058,12 +1058,12 @@
         <div id="vs-pane-utils" style="display:none;padding:12px 14px">
           <div class="export-grid">
             <div class="exp-card">
-              <h3>Cấu hình khung lưới VietSchool</h3>
+              <h3>Cấu hình khung lưới FPT School</h3>
               <label style="display:flex;align-items:center;gap:7px;font-weight:600"><input type="checkbox" id="optIncludeSat" /> Hiển thị thêm cột <b>Thứ 7</b></label>
               <label style="display:flex;align-items:center;gap:7px;font-weight:600">Số tiết mỗi buổi:
                 <select id="optPeriodsPerSess">
                   <option value="4">4 tiết Sáng + 4 tiết Chiều (chuẩn FPT)</option>
-                  <option value="5">5 tiết Sáng + 5 tiết Chiều (kiểu VietSchool)</option>
+                  <option value="5">5 tiết Sáng + 5 tiết Chiều (mở rộng - FPT School)</option>
                 </select>
               </label>
               <p>Tùy chọn thay đổi ngay trên tất cả lưới ràng buộc và bảng xếp TKB.</p>
@@ -2393,7 +2393,7 @@
     };
 
     /* ============================================================
-       9. RENDER TAB 3: RÀNG BUỘC (VIETSCHOOL STYLE)
+       9. RENDER TAB 3: RÀNG BUỘC (FPT SCHOOL STYLE)
        ============================================================ */
     function buildVsMatrix(containerId, draftSet, markClass, labelText, opts = {}) {
       const days = getDays();
@@ -4394,7 +4394,7 @@
       ['classes', 'teachers', 'subjects'].forEach(k => $('cat-' + k).style.display = k === btn.dataset.sub ? '' : 'none');
     });
 
-    // VietSchool top tabs & sidebar
+    // FPT School top tabs & sidebar
     $('vsTopTabs').addEventListener('click', e => {
       const btn = e.target.closest('.vs-top-tab'); if (!btn) return;
       document.querySelectorAll('.vs-top-tab').forEach(b => b.classList.remove('active'));
@@ -4604,7 +4604,7 @@
       showToast(`Đã đồng bộ PCCM: ${actN} đang dạy${zeroN ? ` • giữ ${zeroN} dòng 0 tiết` : ''}!`);
     });
 
-    // VietSchool Constraints handlers
+    // FPT School Constraints handlers
     $('gbTeacher').addEventListener('change', loadTeacherBusyDraft);
     $('btnGbClear').addEventListener('click', () => { UI.gbDraft.clear(); buildVsMatrix('gbMatrixWrap', UI.gbDraft, 'marked-x', 'X'); });
     $('btnGbSave').addEventListener('click', () => {
