@@ -348,20 +348,52 @@
       border: 1.7px solid #1E293B;
       color: #0F172A;
       padding: 2px 4px;
-      font-size: 18px;
+      font-size: 19.5px;
       font-weight: 800;
       white-space: nowrap;
       letter-spacing: -0.02em;
       gap: 1px;
     }
-    .tkb-time .time-meta {
+    .tkb-time .time-sub {
       font-size: 10.5px;
       font-weight: 700;
       color: #1E293B;
       line-height: 1.05;
-      letter-spacing: 0.01em;
+      letter-spacing: 0;
+      opacity: 0.92;
       white-space: nowrap;
     }
+    .empty-state {
+      grid-column: 1 / -1;
+      grid-row: 1 / -1;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px dashed #D97706;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 24px;
+      gap: 10px;
+      color: #0F172A;
+    }
+    .empty-state h3 { font-size: 22px; font-weight: 800; color: #9A3412; }
+    .empty-state p { font-size: 14px; color: #334155; max-width: 640px; line-height: 1.55; }
+    .empty-state-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; justify-content: center; }
+    .status-pill.err { border-color: #FCA5A5; background: #FEF2F2; color: #991B1B; }
+    .status-pill.err .status-dot { background: #DC2626; }
+    .info-box {
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #1E293B;
+      line-height: 1.65;
+      margin: 10px 0 6px;
+    }
+    a.btn { text-decoration: none; }
 
     .tkb-hr {
       grid-column: 2 / -1;
@@ -646,9 +678,9 @@
   <!-- ================= THANH CÔNG CỤ ================= -->
   <div class="toolbar">
     <span class="brand-chip">FPT TKB</span>
-    <button type="button" class="status-pill" id="statusPill" title="Bấm để cấu hình nguồn Google Sheet">
+    <button type="button" class="status-pill" id="statusPill" title="Bấm để xem thông tin nguồn dữ liệu Cloud">
       <span class="status-dot"></span>
-      <span id="statusText">Dữ liệu mẫu</span>
+      <span id="statusText">Đang kết nối...</span>
     </button>
 
     <select id="viewMode">
@@ -680,7 +712,6 @@
     </label>
 
     <button type="button" class="btn btn-zoom" id="btnZoomToggle">Cuộn 100%</button>
-    <button type="button" class="btn btn-sheet" id="btnOpenSheet">Nguồn Google Sheet</button>
     <button type="button" class="btn" id="btnRefresh">↻ Làm mới</button>
     <button type="button" class="btn btn-png" id="btnExportPng">Tải ảnh PNG (Full A4)</button>
     <button type="button" class="btn btn-print" id="btnPrint">In / Lưu PDF (A4 Ngang)</button>
@@ -698,7 +729,7 @@
 
             <div class="title-box" id="titleBox">
               <h1 id="mainTitle">THỜI KHÓA BIỂU TIỂU HỌC</h1>
-              <div class="subtitle" id="subTitle">(Áp dụng từ ngày 21/12/2026 đến 25/12/2026)</div>
+              <div class="subtitle" id="subTitle">(Đang tải dữ liệu...)</div>
             </div>
 
             <div class="entity-badge" id="entityBadge">
@@ -722,26 +753,20 @@
     <b>Mẹo xuất to rõ nét:</b> Bấm <b>Tải ảnh PNG (Full A4)</b> để tải thẳng ảnh <b>2970×2100 px</b> không co lề. Khi bấm <b>In / Lưu PDF (A4 Ngang)</b>, chọn <b>Bố cục: Ngang</b> • <b>Khổ giấy: A4</b> • <b>Lề: Không có (None)</b> • <b>Tỉ lệ: 100%</b> • Bật <b>Đồ họa nền</b>.
   </div>
 
-  <!-- ================= MODAL NGUỒN GOOGLE SHEET ================= -->
-  <div class="modal-backdrop" id="sheetModal">
+  <!-- ================= MODAL THÔNG TIN NGUỒN CLOUD (SUPABASE) ================= -->
+  <div class="modal-backdrop" id="infoModal">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <h2 id="modalTitle">Cấu hình nguồn Google Sheet</h2>
-      <p class="desc">Dán link Google Trang tính công khai (<b>Share → Anyone with the link (Viewer)</b>) hoặc link <b>Publish to web (.csv)</b>. Tự động nhận diện ma trận chuẩn, tab <code>TKB</code> nhiều dòng cấu hình và CSV phẳng.</p>
+      <h2 id="modalTitle">Thông tin nguồn thời khóa biểu</h2>
+      <p class="desc">Trang này đọc trực tiếp bản thời khóa biểu đã xuất bản từ <b>Supabase Cloud</b> (<code>public.tkb_public</code>) — không cần Google Sheet hay file CSV thủ công. Dữ liệu nội bộ như username FPT, PCCM và lịch sử tuần luôn được khóa riêng tư bên trang Xếp TKB.</p>
 
-      <label class="field-label" for="sheetUrlInput">Đường dẫn Google Sheet / CSV</label>
-      <input type="text" id="sheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/.../edit hoặc .../pub?output=csv" />
-
-      <div class="modal-note">
-        <b>Lưu ý:</b> File còn huy hiệu xanh <b>.XLSX</b> trên Google Drive sẽ không đọc được CSV tự động. Vào <b>File → Save as Google Sheets</b> để chuyển sang Google Trang tính gốc rồi mở quyền <b>Anyone with the link (Viewer)</b> hoặc <b>Publish to web (.csv)</b>. Để mọi người mở link GitHub đều tự nhận link mới, sửa dòng <code>DEFAULT_SHEET_URL</code> trong file <code>index.html</code> rồi commit lên repo.
-      </div>
-
-      <div class="modal-msg" id="modalMsg"></div>
+      <div class="info-box" id="sourceInfoBox">Đang tải thông tin...</div>
 
       <div class="modal-actions">
-        <button type="button" class="btn btn-print" id="btnSaveLoadSheet">Lưu &amp; Tải dữ liệu</button>
-        <button type="button" class="btn" id="btnUseDefault">Dùng link mặc định</button>
-        <button type="button" class="btn" id="btnExportCsv">Tải CSV mẫu</button>
-        <button type="button" class="btn" id="btnCloseModal">Đóng</button>
+        <button type="button" class="btn btn-print" id="btnModalRefresh">↻ Tải bản mới nhất</button>
+        <button type="button" class="btn" id="btnOpenPublished" style="display:none">Xem bản đã xuất bản</button>
+        <button type="button" class="btn" id="btnExportCsv">Tải CSV hiện tại</button>
+        <a class="btn btn-sheet" href="./xeptkb.html">Mở trang Xếp TKB ↗</a>
+        <button type="button" class="btn" id="btnCloseModal" style="margin-left:auto">Đóng</button>
       </div>
     </div>
   </div>
@@ -752,8 +777,12 @@
     /* ============================================================
        CẤU HÌNH MẶC ĐỊNH
        ============================================================ */
-    const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1F-3fn1HK8LW-qhItbqj-b2gimjpI4Q7V/edit?gid=606504134#gid=606504134';
-    const DEFAULT_APPLY_DATE = '21/12/2026 đến 25/12/2026';
+    const SUPABASE_CONFIG = {
+      url: 'https://qvtzllhbonaqrrafrwjc.supabase.co',
+      anonKey: 'sb_publishable_IGwNbl-ywFe2rpAZnGWR8A_-sWadnPn',
+      rowId: 'main'
+    };
+    const DEFAULT_APPLY_DATE = '';
 
     const HR_STAR_SVG = '<svg class="hr-star-svg" id="hrStarSvg" viewBox="0 0 24 24" width="22" height="22" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2.2l2.9 6.1 6.7.9-4.9 4.7 1.2 6.7L12 17.4 6.1 20.6l1.2-6.7-4.9-4.7 6.7-.9L12 2.2z" fill="#FDE047" stroke="#854D0E" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 
@@ -787,9 +816,12 @@
     };
 
     const LS_KEYS = {
-      sheetUrl: 'fpt_tkb_sheet_url_v2',
-      cachedCsv: 'fpt_tkb_cached_csv_final',
-      cachedAt: 'fpt_tkb_cached_at_final',
+      publicCsv: 'fpt_tkb_public_csv_v1',
+      publicApply: 'fpt_tkb_public_apply_v1',
+      publicAt: 'fpt_tkb_public_at_v1',
+      publicBy: 'fpt_tkb_public_by_v1',
+      draftCsv: 'fpt_tkb_cached_csv_final',
+      draftAt: 'fpt_tkb_cached_at_final',
       showTeacher: 'fpt_tkb_show_teacher_v2',
       schedule: 'fpt_tkb_schedule_v3',
       mergeEvents: 'fpt_tkb_merge_events_v1',
@@ -806,47 +838,7 @@
       7: { vi: 'Thứ Bảy', en: 'Saturday' }
     };
 
-    const FALLBACK_CSV = `Thứ,Buổi,Tiết,1A1,1A2,1A3,2A1,2A2,2A3,3A1,3A2,6A1,6A2,7A1,7A2,7A3,8A1,8A2,10A1_ELE,10A1_PRE,10A1_TN,10A2_XH,11A1,11A1_TN,11A1_XH
-2,S,1,Hoạt động trải nghiệm-Nguyễn T. Ánh Hồng,Hoạt động trải nghiệm-Lê Hải Yến,Hoạt động trải nghiệm-Văn Thị Bích Trâm,Hoạt động trải nghiệm-Hoàng S. Hương Lý,Hoạt động trải nghiệm-Nguyễn Huỳnh Hương G,Hoạt động trải nghiệm-Mai T. Mỹ Lệ,Hoạt động trải nghiệm-Hồ Xuân Ni,Hoạt động trải nghiệm-Hoàng Thị Vân,HĐTN-HN-Nguyễn Thị Hoàn,HĐTN-HN-Nguyễn Anh Thoa,HĐTN-HN-Nguyễn A. Thu Uyên,HĐTN-HN-Nguyễn Trà Mi,HĐTN-HN-Bùi Thanh Tâm,HĐTN-HN-Nguyễn Đ. Lộc Anh,HĐTN-HN-Dương T. Thu Nhung,,,HĐTN-HN-Trần T.Thanh Nhi,HĐTN-HN-Phạm T. Thanh Tâm,HĐTN-HN-Nguyễn Thị Trâm,,
-2,S,2,Mĩ thuật-Đinh Thị Thảo,Oxford English (NN)-Gianluigi Mazzilli,Văn hoá đọc-Văn Thị Bích Trâm,Tiếng Anh-Nguyễn T. Mỹ Duyên,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Việt-Mai T. Mỹ Lệ,TH-CN (Công nghệ)-Ngô Thị Huyền Ngân,Giáo dục thể chất-Hà Nam Ninh,Lịch sử và Địa lí_Lịch sử-Lương Ngọc Duyên,Âm nhạc-Nguyễn Thị Trinh Ngu,Giáo dục thể chất-Nguyễn Văn Bình,Oxford English (NN)-Grechelle Balaba Sol,Oxford English-GVNN(QN),Lịch sử và Địa lý_ Địa lí-Dương T. Thu Nhung,Tiếng Anh-Nguyễn Thị Trâm,,,Vật lí-Bùi Thanh Tâm,Toán-Trần T.Thanh Nhi,,Hóa học-Trần T.Trúc Quỳnh,Lịch Sử-Phan Trùng Ngạn
-2,S,3,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Oxford English (NN)-Gianluigi Mazzilli,Supplementary English-Nguyễn Trà Mi,Tiếng Anh-Nguyễn T. Mỹ Duyên,Tiếng Việt-Nguyễn Huỳnh Hương G,Tiếng Việt-Mai T. Mỹ Lệ,Tiếng Anh-Nguyễn Thị Kim Thi,Giáo dục thể chất-Hà Nam Ninh,Âm nhạc-Nguyễn Thị Trinh Ngu,Oxford English-GVNN(QN),Giáo dục thể chất-Nguyễn Văn Bình,Lịch sử và Địa lý_ Địa lí-Lương Ngọc Duyên,Khoa học tự nhiên-Lê Thị Thuỷ Trúc,Mĩ thuật-Đinh Thị Thảo,Robotics-Ngô Thị Huyền Ngân,,,Lịch Sử-Phan Trùng Ngạn,Toán-Trần T.Thanh Nhi,,Hóa học-Trần T.Trúc Quỳnh,Ngữ văn-Tưởng Tài Diệu Thư
-2,S,4,Toán-Nguyễn T. Ánh Hồng,Tiếng Việt-Lê Hải Yến,Supplementary English-Nguyễn Trà Mi,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Việt-Nguyễn Huỳnh Hương G,Toán-Mai T. Mỹ Lệ,Tiếng Anh-Nguyễn Thị Kim Thi,Toán-Hoàng Thị Vân,Oxford English-GVNN(QN),Lịch sử và Địa lí_Lịch sử-Lương Ngọc Duyên,Âm nhạc-Nguyễn Thị Trinh Ngu,Tin học-Nguyễn A. Thu Uyên,Khoa học tự nhiên-Lê Thị Thuỷ Trúc,Coding-Huỳnh Thị Tiểu Linh,Mĩ thuật-Đinh Thị Thảo,,,Toán-Trần T.Thanh Nhi,Lịch Sử-Phan Trùng Ngạn,,Vật lí-Bùi Thanh Tâm,Địa Lí-Dương T. Thu Nhung
-2,C,1,Tiếng Việt-Nguyễn T. Ánh Hồng,Toán-Lê Hải Yến,Tiếng Việt-Văn Thị Bích Trâm,Tiếng Việt-Hoàng S. Hương Lý,Oxford English (VN)-Nguyễn T. Mỹ Duyên,Oxford English (NN)-Gianluigi Mazzilli,Tiếng Việt-Hồ Xuân Ni,Oxford English-GVNN(QN),Ngữ văn-Nguyễn Thị Hoàn,Khoa học tự nhiên-Nguyễn Anh Thoa,Tiếng Anh-Nguyễn Đ. Lộc Anh,Giáo dục thể chất-Nguyễn Văn Bình,Toán-Nguyễn Đào Như Ngọc,Khoa học tự nhiên-Trần T.Trúc Quỳnh,Coding-Huỳnh Thị Tiểu Linh,,,Sinh học-Lê Thị Thuỷ Trúc,Tiếng Anh-Huỳnh Thị Thu Hồng,Tiếng Anh-Nguyễn Thị Trâm,,
-2,C,2,Tiếng Việt-Nguyễn T. Ánh Hồng,Mĩ thuật-Đinh Thị Thảo,Tiếng Việt-Văn Thị Bích Trâm,Tiếng Việt-Hoàng S. Hương Lý,Oxford English (VN)-Nguyễn T. Mỹ Duyên,Oxford English (NN)-Gianluigi Mazzilli,Tiếng Việt-Hồ Xuân Ni,Oxford English-GVNN(QN),Ngữ văn-Nguyễn Thị Hoàn,Khoa học tự nhiên-Nguyễn Anh Thoa,Oxford English (VN)-Nguyễn Đ. Lộc Anh,Giáo dục thể chất-Nguyễn Văn Bình,Toán-Nguyễn Đào Như Ngọc,Khoa học tự nhiên-Trần T.Trúc Quỳnh,Oxford English (NN)-Grechelle Balaba Sol,,,Sinh học-Lê Thị Thuỷ Trúc,GDQP-AN-Phan Hữu Hà,Vật lí-Bùi Thanh Tâm,,
-2,C,3,Oxford English (NN)-Gianluigi Mazzilli,Tiếng Anh-Nguyễn Thị Kim Thi,Mĩ thuật-Đinh Thị Thảo,Supplementary English-Nguyễn T. Mỹ Duyên,Giáo dục thể chất-Hà Nam Ninh,STEM-Huỳnh Thị Tiểu Linh,Oxford English-GVNN(QN),Wellbeing-Nguyễn Viết Vũ,Công nghệ-Lê Thị Thuỷ Trúc,Ngữ văn-Nguyễn Thị Hoàn,Ngữ văn-Tưởng Tài Diệu Thư,Tiếng Anh-Nguyễn Trà Mi,Giáo dục thể chất-Nguyễn Văn Bình,Oxford English (NN)-Grechelle Balaba Sol,Toán-Nguyễn Đào Như Ngọc,,,GDQP-AN-Phan Hữu Hà,Địa Lí-Dương T. Thu Nhung,Vật lí-Bùi Thanh Tâm,,
-2,C,4,Oxford English (NN)-Gianluigi Mazzilli,Tiếng Anh-Nguyễn Thị Kim Thi,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Supplementary English-Nguyễn T. Mỹ Duyên,Giáo dục thể chất-Hà Nam Ninh,STEM-Huỳnh Thị Tiểu Linh,Oxford English-GVNN(QN),Mĩ thuật-Đinh Thị Thảo,Giáo dục công dân-Lương Duy Gia Hân,Ngữ văn-Nguyễn Thị Hoàn,Ngữ văn-Tưởng Tài Diệu Thư,Tiếng Anh-Nguyễn Trà Mi,Giáo dục thể chất-Nguyễn Văn Bình,Oxford English (NN)-Grechelle Balaba Sol,Toán-Nguyễn Đào Như Ngọc,,,AI Project-Bùi Thanh Tâm,Địa Lí-Dương T. Thu Nhung,GDQP-AN-Phan Hữu Hà,,
-3,S,1,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Việt-Lê Hải Yến,Tiếng Việt-Văn Thị Bích Trâm,Giáo dục thể chất-Đặng Xuân Khang,Toán-Nguyễn Huỳnh Hương G,Âm nhạc-Lê Thị Yến Vi,Giáo dục thể chất-Hà Nam Ninh,Tiếng Việt-Hoàng Thị Vân,Toán-Trần T.Thanh Nhi,Oxford English (NN)-Gianluigi Mazzilli,Oxford English (NN)-Grechelle Balaba Sol,Oxford English-GVNN(QN),Toán-Nguyễn Đào Như Ngọc,Ngữ văn-Nguyễn Thị Hoàn,Khoa học tự nhiên-Trần T.Trúc Quỳnh,,,Ngữ văn-Nguyễn Thị Cẩm Ly,Tin học-Nguyễn A. Thu Uyên,Ngữ văn-Tưởng Tài Diệu Thư,,
-3,S,2,Văn hoá đọc-Nguyễn T. Ánh Hồng,Âm nhạc-Lê Thị Yến Vi,Tiếng Việt-Văn Thị Bích Trâm,Giáo dục thể chất-Đặng Xuân Khang,Toán-Nguyễn Huỳnh Hương G,Đạo đức-Đỗ Thuỵ Hà My,Giáo dục thể chất-Hà Nam Ninh,Tiếng Việt-Hoàng Thị Vân,Toán-Trần T.Thanh Nhi,Oxford English (NN)-Gianluigi Mazzilli,Oxford English (NN)-Grechelle Balaba Sol,Oxford English-GVNN(QN),Toán-Nguyễn Đào Như Ngọc,Ngữ văn-Nguyễn Thị Hoàn,Khoa học tự nhiên-Trần T.Trúc Quỳnh,,,HĐTN (TC văn)-Nguyễn Thị Cẩm Ly,Tin học-Nguyễn A. Thu Uyên,Ngữ văn-Tưởng Tài Diệu Thư,,
-3,S,3,Tiếng Việt-Nguyễn T. Ánh Hồng,Giáo dục thể chất-Đặng Xuân Khang,Toán-Văn Thị Bích Trâm,Tiếng Việt-Hoàng S. Hương Lý,Âm nhạc-Lê Thị Yến Vi,Robotics-Huỳnh Thị Tiểu Linh,Tiếng Việt-Hồ Xuân Ni,Văn hoá đọc-Hoàng Thị Vân,Oxford English (NN)-Gianluigi Mazzilli,Toán-Nguyễn Thị Bảo Khanh,Khoa học tự nhiên-Nguyễn Anh Thoa,Ngữ văn-Tưởng Tài Diệu Thư,Công nghệ-Trần T.Trúc Quỳnh,Oxford English (NN)-Grechelle Balaba Sol,Oxford English-GVNN(QN),,,Tiếng Anh-Nguyễn Đ. Lộc Anh,Ngữ văn-Nguyễn Thị Cẩm Ly,Tin học-Nguyễn A. Thu Uyên,,
-3,S,4,Tiếng Việt-Nguyễn T. Ánh Hồng,Giáo dục thể chất-Đặng Xuân Khang,Âm nhạc-Lê Thị Yến Vi,Tiếng Việt-Hoàng S. Hương Lý,Tiếng Việt-Nguyễn Huỳnh Hương G,Robotics-Huỳnh Thị Tiểu Linh,Tiếng Việt-Hồ Xuân Ni,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Oxford English (NN)-Gianluigi Mazzilli,Toán-Nguyễn Thị Bảo Khanh,Khoa học tự nhiên-Nguyễn Anh Thoa,Ngữ văn-Tưởng Tài Diệu Thư,Ngữ văn-Nguyễn Thị Hoàn,Oxford English (NN)-Grechelle Balaba Sol,Oxford English-GVNN(QN),,,Tiếng Anh-Nguyễn Đ. Lộc Anh,Ngữ văn-Nguyễn Thị Cẩm Ly,Tin học-Nguyễn A. Thu Uyên,,
-3,C,1,Giáo dục thể chất-Đặng Xuân Khang,Tiếng Việt-Lê Hải Yến,Oxford English (NN)-Gianluigi Mazzilli,Toán-Hoàng S. Hương Lý,Tiếng Việt-Nguyễn Huỳnh Hương G,Tiếng Việt-Mai T. Mỹ Lệ,Supplementary English-Nguyễn Thị Kim Thi,Toán-Hoàng Thị Vân,Ngữ văn-Nguyễn Thị Hoàn,Tiếng Anh-Nguyễn T. Mỹ Duyên,Lịch sử và Địa lí_Lịch sử-Lương Ngọc Duyên,Tiếng Anh-Nguyễn Trà Mi,Lịch sử và Địa lý_ Địa lí-Dương T. Thu Nhung,Tiếng Anh-Nguyễn Đ. Lộc Anh,Ngữ văn-Tưởng Tài Diệu Thư,,,Hóa học-Trần T.Trúc Quỳnh,Giáo dục kinh tế và pháp luật-Lương Duy Gia Hân,Tiếng Anh-Nguyễn Thị Trâm,,
-3,C,2,Giáo dục thể chất-Đặng Xuân Khang,Tiếng Việt-Lê Hải Yến,Oxford English (NN)-Gianluigi Mazzilli,Đạo đức-Đỗ Thuỵ Hà My,Tiếng Việt-Nguyễn Huỳnh Hương G,Tiếng Việt-Mai T. Mỹ Lệ,Supplementary English-Nguyễn Thị Kim Thi,Toán-Hoàng Thị Vân,Ngữ văn-Nguyễn Thị Hoàn,Supplementary English-Nguyễn T. Mỹ Duyên,Supplementary English-Nguyễn Đ. Lộc Anh,Lịch sử và Địa lí_Lịch sử-Lương Ngọc Duyên,Tin học-Nguyễn A. Thu Uyên,Công nghệ-Nguyễn Anh Thoa,Ngữ văn-Tưởng Tài Diệu Thư,,,Hóa học-Trần T.Trúc Quỳnh,Giáo dục kinh tế và pháp luật-Lương Duy Gia Hân,Tiếng Anh-Nguyễn Thị Trâm,,
-3,C,3,Toán-Nguyễn T. Ánh Hồng,Supplementary English-Nguyễn Thị Kim Thi,Tiếng Việt-Văn Thị Bích Trâm,Tiếng Việt-Hoàng S. Hương Lý,STEM-Huỳnh Thị Tiểu Linh,Giáo dục thể chất-Đặng Xuân Khang,Toán-Hồ Xuân Ni,TH-CN (Công nghệ)-Ngô Thị Huyền Ngân,Tin học-Nguyễn A. Thu Uyên,Lịch sử và Địa lý_ Địa lí-Dương T. Thu Nhung,Toán-Nguyễn Đào Như Ngọc,Toán-Nguyễn Thị Bảo Khanh,Oxford English (NN)-Gianluigi Mazzilli,Lịch sử và Địa lí_Lịch sử-Cao V. Thế,Lịch sử và Địa lí_Lịch sử-Lương Ngọc Duyên,Oxford English (NN)-Grechelle Balaba Sol,,,,Dự án PDP-Nguyễn Viết Vũ,,
-3,C,4,Đạo đức-Nguyễn T. Ánh Hồng,Supplementary English-Nguyễn Thị Kim Thi,Tiếng Việt-Văn Thị Bích Trâm,Tiếng Việt-Hoàng S. Hương Lý,STEM-Huỳnh Thị Tiểu Linh,Giáo dục thể chất-Đặng Xuân Khang,Toán-Hồ Xuân Ni,Đạo đức-Đỗ Thuỵ Hà My,Lịch sử và Địa lí_Lịch sử-Lương Ngọc Duyên,Công nghệ-Lê Thị Thuỷ Trúc,Toán-Nguyễn Đào Như Ngọc,Toán-Nguyễn Thị Bảo Khanh,Oxford English (NN)-Gianluigi Mazzilli,Tin học-Nguyễn A. Thu Uyên,Công nghệ-Nguyễn Anh Thoa,Oxford English (NN)-Grechelle Balaba Sol,,,,Dự án PDP-Nguyễn Viết Vũ,,
-4,S,1,Âm nhạc-Lê Thị Yến Vi,STEM-Ngô Thị Huyền Ngân,Oxford English-GVNN(QN),Oxford English (NN)-Gianluigi Mazzilli,Mĩ thuật-Đinh Thị Thảo,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tin học và Công nghệ (TH)-Nguyễn A. Thu Uyên,Oxford English (NN)-Grechelle Balaba Sol,Khoa học tự nhiên-Lê Thị Thuỷ Trúc,Giáo dục thể chất-Hà Nam Ninh,Giáo dục công dân-Lương Duy Gia Hân,Toán-Nguyễn Thị Bảo Khanh,Tiếng Anh-Huỳnh Thị Thu Hồng,Khoa học tự nhiên-Trần T.Trúc Quỳnh,Toán-Nguyễn Đào Như Ngọc,,,Giáo dục thể chất-Nguyễn Văn Bình,Dự án PDP-Lâm Thu Ngân,Ngữ văn-Tưởng Tài Diệu Thư,,
-4,S,2,Toán-Nguyễn T. Ánh Hồng,STEM-Ngô Thị Huyền Ngân,Oxford English-GVNN(QN),Oxford English (NN)-Gianluigi Mazzilli,Toán-Nguyễn Huỳnh Hương G,Mĩ thuật-Đinh Thị Thảo,Âm nhạc-Lê Thị Yến Vi,Oxford English (NN)-Grechelle Balaba Sol,Khoa học tự nhiên-Lê Thị Thuỷ Trúc,Giáo dục thể chất-Hà Nam Ninh,Lịch sử và Địa lý_ Địa lí-Dương T. Thu Nhung,Toán-Nguyễn Thị Bảo Khanh,Tiếng Anh-Huỳnh Thị Thu Hồng,Khoa học tự nhiên-Trần T.Trúc Quỳnh,Toán-Nguyễn Đào Như Ngọc,,,Giáo dục thể chất-Nguyễn Văn Bình,AI Project-Bùi Thanh Tâm,Ngữ văn-Tưởng Tài Diệu Thư,,
-4,S,3,Oxford English-GVNN(QN),Toán-Lê Hải Yến,Tiếng Việt-Văn Thị Bích Trâm,Mĩ thuật-Đinh Thị Thảo,Oxford English (NN)-Gianluigi Mazzilli,Supplementary English-Nguyễn Trà Mi,Văn hoá đọc-Hồ Xuân Ni,Âm nhạc-Lê Thị Yến Vi,Tiếng Anh-Nguyễn Thị Trâm,Tiếng Anh-Nguyễn T. Mỹ Duyên,Tiếng Anh-Nguyễn Đ. Lộc Anh,Coding-Ngô Thị Huyền Ngân,Coding-Bùi Thanh Tâm,Toán-Nguyễn Thị Bảo Khanh,Giáo dục thể chất-Hà Nam Ninh,,,Toán-Trần T.Thanh Nhi,Giáo dục thể chất-Nguyễn Văn Bình,Oxford English (NN)-Grechelle Balaba Sol,,
-4,S,4,Oxford English-GVNN(QN),Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Việt-Văn Thị Bích Trâm,Âm nhạc-Lê Thị Yến Vi,Oxford English (NN)-Gianluigi Mazzilli,Supplementary English-Nguyễn Trà Mi,Mĩ thuật-Đinh Thị Thảo,Tin học và Công nghệ (TH)-Nguyễn A. Thu Uyên,Tiếng Anh-Nguyễn Thị Trâm,Tiếng Anh-Nguyễn T. Mỹ Duyên,Tiếng Anh-Nguyễn Đ. Lộc Anh,Coding-Ngô Thị Huyền Ngân,Coding-Bùi Thanh Tâm,Toán-Nguyễn Thị Bảo Khanh,Giáo dục thể chất-Hà Nam Ninh,,,Toán-Trần T.Thanh Nhi,Giáo dục thể chất-Nguyễn Văn Bình,Oxford English (NN)-Grechelle Balaba Sol,,
-4,C,1,Supplementary English-Nguyễn Thị Kim Thi,Oxford English-GVNN(QN),Tiếng Anh-Nguyễn Trà Mi,STEM-Huỳnh Thị Tiểu Linh,Tiếng Anh-Nguyễn T. Mỹ Duyên,Oxford English (NN)-Gianluigi Mazzilli,Oxford English (NN)-Grechelle Balaba Sol,Tiếng Anh-Huỳnh Thị Thu Hồng,Toán-Trần T.Thanh Nhi,Toán-Nguyễn Thị Bảo Khanh,Tin học-Nguyễn A. Thu Uyên,Ngữ văn-Tưởng Tài Diệu Thư,Giáo dục công dân-Lương Duy Gia Hân,Robotics-Ngô Thị Huyền Ngân,Supplementary English-Nguyễn Thị Trâm,,,Wellbeing-Võ Hồng Kính,Vật lí-Bùi Thanh Tâm,,Hóa học-Trần T.Trúc Quỳnh,Địa Lí-Dương T. Thu Nhung
-4,C,2,Supplementary English-Nguyễn Thị Kim Thi,Oxford English-GVNN(QN),Tiếng Anh-Nguyễn Trà Mi,STEM-Huỳnh Thị Tiểu Linh,Tiếng Anh-Nguyễn T. Mỹ Duyên,Oxford English (NN)-Gianluigi Mazzilli,Oxford English (NN)-Grechelle Balaba Sol,Tiếng Anh-Huỳnh Thị Thu Hồng,Toán-Trần T.Thanh Nhi,Toán-Nguyễn Thị Bảo Khanh,Coding-Ngô Thị Huyền Ngân,Ngữ văn-Tưởng Tài Diệu Thư,Lịch sử và Địa lí_Lịch sử-Cao V. Thế,Ngữ văn-Nguyễn Thị Hoàn,Oxford English (VN)-Nguyễn Thị Trâm,,,Ngữ văn-Nguyễn Thị Cẩm Ly,Vật lí-Bùi Thanh Tâm,,Sinh học-Lê Thị Thuỷ Trúc,Địa Lí-Dương T. Thu Nhung
-4,C,3,Tiếng Việt-Nguyễn T. Ánh Hồng,Tiếng Việt-Lê Hải Yến,Đạo đức-Văn Thị Bích Trâm,Toán-Hoàng S. Hương Lý,Tiếng Việt-Nguyễn Huỳnh Hương G,Tiếng Việt-Mai T. Mỹ Lệ,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Việt-Hoàng Thị Vân,Coding-Huỳnh Thị Tiểu Linh,Oxford English (NN)-Gianluigi Mazzilli,Coding-Ngô Thị Huyền Ngân,Oxford English (NN)-Grechelle Balaba Sol,Toán-Nguyễn Đào Như Ngọc,Tiếng Anh-Nguyễn Đ. Lộc Anh,Ngữ văn-Tưởng Tài Diệu Thư,,,Dự án PDP-Võ Hồng Kính,HĐTN (TC văn)-Nguyễn Thị Cẩm Ly,,Sinh học-Lê Thị Thuỷ Trúc,Giáo dục kinh tế và pháp luật-Lương Duy Gia Hân
-4,C,4,Tiếng Việt-Nguyễn T. Ánh Hồng,Tiếng Việt-Lê Hải Yến,Tiếng Việt-Văn Thị Bích Trâm,Toán-Hoàng S. Hương Lý,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Việt-Mai T. Mỹ Lệ,Wellbeing-Nguyễn Viết Vũ,Tiếng Việt-Hoàng Thị Vân,Coding-Huỳnh Thị Tiểu Linh,Oxford English (NN)-Gianluigi Mazzilli,Công nghệ-Trần T.Trúc Quỳnh,Oxford English (NN)-Grechelle Balaba Sol,Toán-Nguyễn Đào Như Ngọc,Tiếng Anh-Nguyễn Đ. Lộc Anh,Ngữ văn-Tưởng Tài Diệu Thư,,,Dự án PDP-Võ Hồng Kính,Ngữ văn-Nguyễn Thị Cẩm Ly,,Toán-Trần T.Thanh Nhi,Giáo dục kinh tế và pháp luật-Lương Duy Gia Hân
-5,S,1,Tiếng Việt-Nguyễn T. Ánh Hồng,Tiếng Việt-Lê Hải Yến,Oxford English (NN)-Gianluigi Mazzilli,Toán-Hoàng S. Hương Lý,Văn hoá đọc-Nguyễn Huỳnh Hương G,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Anh-Nguyễn Thị Kim Thi,Oxford English (NN)-Grechelle Balaba Sol,Giáo dục thể chất-Hà Nam Ninh,Ngữ văn-Nguyễn Thị Hoàn,Âm nhạc-Nguyễn Thị Trinh Ngu,Oxford English (VN)-Nguyễn Trà Mi,HĐTN-HN-Bùi Thanh Tâm,Toán-Nguyễn Thị Bảo Khanh,Giáo dục công dân-Lương Duy Gia Hân,,,HĐTN (TC TA)-Hoàng Quốc Việt,Địa Lí-Dương T. Thu Nhung,Toán-Trần T.Thanh Nhi,,
-5,S,2,Tiếng Việt-Nguyễn T. Ánh Hồng,Tiếng Việt-Lê Hải Yến,Oxford English (NN)-Gianluigi Mazzilli,Toán-Hoàng S. Hương Lý,Đạo đức-Đỗ Thuỵ Hà My,Toán-Mai T. Mỹ Lệ,Tiếng Anh-Nguyễn Thị Kim Thi,Oxford English (NN)-Grechelle Balaba Sol,Giáo dục thể chất-Hà Nam Ninh,Ngữ văn-Nguyễn Thị Hoàn,Ngữ văn-Tưởng Tài Diệu Thư,Supplementary English-Nguyễn Trà Mi,Âm nhạc-Nguyễn Thị Trinh Ngu,Toán-Nguyễn Thị Bảo Khanh,Tiếng Anh-Nguyễn Thị Trâm,,,Tin học-Nguyễn A. Thu Uyên,HĐTN (TC TA)-Hoàng Quốc Việt,Toán-Trần T.Thanh Nhi,,
-5,S,3,STEM-Ngô Thị Huyền Ngân,Văn hoá đọc-Lê Hải Yến,Tiếng Việt-Văn Thị Bích Trâm,Oxford English (VN)-Nguyễn T. Mỹ Duyên,Tiếng Việt-Nguyễn Huỳnh Hương G,Toán-Mai T. Mỹ Lệ,Toán-Hồ Xuân Ni,Tiếng Việt-Hoàng Thị Vân,Khoa học tự nhiên-Lê Thị Thuỷ Trúc,Coding-Huỳnh Thị Tiểu Linh,Khoa học tự nhiên-Nguyễn Anh Thoa,Âm nhạc-Nguyễn Thị Trinh Ngu,Oxford English (NN)-Gianluigi Mazzilli,Giáo dục công dân-Lương Duy Gia Hân,Tiếng Anh-Nguyễn Thị Trâm,,,Tin học-Nguyễn A. Thu Uyên,Toán-Trần T.Thanh Nhi,HĐTN (TC TA)-Hoàng Quốc Việt,,
-5,S,4,STEM-Ngô Thị Huyền Ngân,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Việt-Văn Thị Bích Trâm,Oxford English (VN)-Nguyễn T. Mỹ Duyên,Tiếng Việt-Nguyễn Huỳnh Hương G,Văn hoá đọc-Mai T. Mỹ Lệ,Toán-Hồ Xuân Ni,Tiếng Việt-Hoàng Thị Vân,Khoa học tự nhiên-Lê Thị Thuỷ Trúc,Coding-Huỳnh Thị Tiểu Linh,Khoa học tự nhiên-Nguyễn Anh Thoa,Ngữ văn-Tưởng Tài Diệu Thư,Oxford English (NN)-Gianluigi Mazzilli,Oxford English (NN)-Grechelle Balaba Sol,Âm nhạc-Hoàng Quốc Việt,,,Hóa học-Trần T.Trúc Quỳnh,Toán-Trần T.Thanh Nhi,AI Project-Bùi Thanh Tâm,,
-5,C,1,Tiếng Việt-Nguyễn T. Ánh Hồng,Tiếng Việt-Lê Hải Yến,STEM-Ngô Thị Huyền Ngân,Tiếng Việt-Hoàng S. Hương Lý,Oxford English (NN)-Gianluigi Mazzilli,Tiếng Việt-Mai T. Mỹ Lệ,Tiếng Việt-Hồ Xuân Ni,Supplementary English-Huỳnh Thị Thu Hồng,Supplementary English-Nguyễn Thị Trâm,Toán-Nguyễn Thị Bảo Khanh,Oxford English (NN)-Grechelle Balaba Sol,Khoa học tự nhiên-Nguyễn Anh Thoa,Ngữ văn-Nguyễn Thị Hoàn,Âm nhạc-Hoàng Quốc Việt,Lịch sử và Địa lý_ Địa lí-Dương T. Thu Nhung,,,Vật lí-Bùi Thanh Tâm,Lịch Sử-Phan Trùng Ngạn,Dự án PDP-Nguyễn Viết Vũ,,
-5,C,2,Tiếng Việt-Nguyễn T. Ánh Hồng,Tiếng Việt-Lê Hải Yến,STEM-Ngô Thị Huyền Ngân,Tiếng Việt-Hoàng S. Hương Lý,Oxford English (NN)-Gianluigi Mazzilli,Tiếng Việt-Mai T. Mỹ Lệ,Tiếng Việt-Hồ Xuân Ni,Supplementary English-Huỳnh Thị Thu Hồng,Oxford English (VN)-Nguyễn Thị Trâm,Toán-Nguyễn Thị Bảo Khanh,Oxford English (NN)-Grechelle Balaba Sol,Khoa học tự nhiên-Nguyễn Anh Thoa,Ngữ văn-Nguyễn Thị Hoàn,Lịch sử và Địa lí_Lịch sử-Cao V. Thế,Ngữ văn-Tưởng Tài Diệu Thư,,,Vật lí-Bùi Thanh Tâm,Wellbeing-Nguyễn Viết Vũ,Lịch Sử-Phan Trùng Ngạn,,
-5,C,3,Tiếng Anh-Nguyễn Thị Kim Thi,Oxford English (NN)-Gianluigi Mazzilli,Giáo dục thể chất-Hà Nam Ninh,Robotics-Ngô Thị Huyền Ngân,Toán-Nguyễn Huỳnh Hương G,Tiếng Anh-Nguyễn Trà Mi,Đạo đức-Đỗ Thuỵ Hà My,Toán-Hoàng Thị Vân,Toán-Trần T.Thanh Nhi,Giáo dục công dân-Lương Duy Gia Hân,Toán-Nguyễn Đào Như Ngọc,Toán-Nguyễn Thị Bảo Khanh,Khoa học tự nhiên-Lê Thị Thuỷ Trúc,Ngữ văn-Nguyễn Thị Hoàn,Khoa học tự nhiên-Trần T.Trúc Quỳnh,Oxford English (VN)-Nguyễn Đ. Lộc Anh,Oxford English (VN)-Huỳnh Thị Thu Hồng,,,Robotics-Bùi Thanh Tâm,,
-5,C,4,Tiếng Anh-Nguyễn Thị Kim Thi,Oxford English (NN)-Gianluigi Mazzilli,Giáo dục thể chất-Hà Nam Ninh,Robotics-Ngô Thị Huyền Ngân,Toán-Nguyễn Huỳnh Hương G,Tiếng Anh-Nguyễn Trà Mi,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Toán-Hoàng Thị Vân,Toán-Trần T.Thanh Nhi,Tin học-Nguyễn A. Thu Uyên,Toán-Nguyễn Đào Như Ngọc,Toán-Nguyễn Thị Bảo Khanh,Khoa học tự nhiên-Lê Thị Thuỷ Trúc,Ngữ văn-Nguyễn Thị Hoàn,Khoa học tự nhiên-Trần T.Trúc Quỳnh,Oxford English (VN)-Nguyễn Đ. Lộc Anh,Oxford English (VN)-Huỳnh Thị Thu Hồng,,,Robotics-Bùi Thanh Tâm,,
-6,S,1,Tiếng Việt-Nguyễn T. Ánh Hồng,Supplementary English-Nguyễn Thị Kim Thi,Supplementary English-Nguyễn Trà Mi,Oxford English (NN)-Gianluigi Mazzilli,Robotics-Huỳnh Thị Tiểu Linh,Tiếng Việt-Mai T. Mỹ Lệ,Oxford English (NN)-Grechelle Balaba Sol,Tiếng Anh-Huỳnh Thị Thu Hồng,Tiếng Anh-Nguyễn Thị Trâm,Oxford English (VN)-Nguyễn T. Mỹ Duyên,Toán-Nguyễn Đào Như Ngọc,Âm nhạc-Nguyễn Thị Trinh Ngu,Lịch sử và Địa lý_ Địa lí-Dương T. Thu Nhung,Oxford English (VN)-Nguyễn Đ. Lộc Anh,Lịch sử và Địa lí_Lịch sử-Lương Ngọc Duyên,,,Toán-Trần T.Thanh Nhi,Ngữ văn-Nguyễn Thị Cẩm Ly,Giáo dục thể chất-Hà Nam Ninh,,
-6,S,2,Tiếng Việt-Nguyễn T. Ánh Hồng,Supplementary English-Nguyễn Thị Kim Thi,Supplementary English-Nguyễn Trà Mi,Oxford English (NN)-Gianluigi Mazzilli,Robotics-Huỳnh Thị Tiểu Linh,Tiếng Việt-Mai T. Mỹ Lệ,Oxford English (NN)-Grechelle Balaba Sol,Tiếng Anh-Huỳnh Thị Thu Hồng,Lịch sử và Địa lý_ Địa lí-Lương Ngọc Duyên,Ngữ văn-Nguyễn Thị Hoàn,Toán-Nguyễn Đào Như Ngọc,Khoa học tự nhiên-Nguyễn Anh Thoa,Âm nhạc-Nguyễn Thị Trinh Ngu,Supplementary English-Nguyễn Đ. Lộc Anh,Tin học-Nguyễn A. Thu Uyên,,,Toán-Trần T.Thanh Nhi,Ngữ văn-Nguyễn Thị Cẩm Ly,Giáo dục thể chất-Hà Nam Ninh,,
-6,S,3,Oxford English (NN)-Gianluigi Mazzilli,Toán-Lê Hải Yến,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Tiếng Việt-Hoàng S. Hương Lý,Tiếng Việt-Nguyễn Huỳnh Hương G,Oxford English (VN)-Nguyễn Trà Mi,Toán-Hồ Xuân Ni,Tiếng Việt-Hoàng Thị Vân,Âm nhạc-Nguyễn Thị Trinh Ngu,Lịch sử và Địa lí_Lịch sử-Lương Ngọc Duyên,Oxford English (NN)-Grechelle Balaba Sol,Khoa học tự nhiên-Nguyễn Anh Thoa,Tiếng Anh-Huỳnh Thị Thu Hồng,Toán-Nguyễn Thị Bảo Khanh,Toán-Nguyễn Đào Như Ngọc,,,Ngữ văn-Nguyễn Thị Cẩm Ly,Robotics-Bùi Thanh Tâm,Oxford English (VN)-Nguyễn Thị Trâm,,
-6,S,4,Oxford English (NN)-Gianluigi Mazzilli,Đạo đức-Lê Hải Yến,Tiếng Việt-Văn Thị Bích Trâm,Tiếng Việt-Hoàng S. Hương Lý,Tiếng Việt-Nguyễn Huỳnh Hương G,Oxford English (VN)-Nguyễn Trà Mi,Toán-Hồ Xuân Ni,Tiếng Việt-Hoàng Thị Vân,Ngữ văn-Nguyễn Thị Hoàn,Âm nhạc-Nguyễn Thị Trinh Ngu,Lịch sử và Địa lý_ Địa lí-Dương T. Thu Nhung,Lịch sử và Địa lý_ Địa lí-Lương Ngọc Duyên,Oxford English (VN)-Huỳnh Thị Thu Hồng,Toán-Nguyễn Thị Bảo Khanh,Toán-Nguyễn Đào Như Ngọc,,,Ngữ văn-Nguyễn Thị Cẩm Ly,Robotics-Bùi Thanh Tâm,Oxford English (VN)-Nguyễn Thị Trâm,,
-6,C,1,Supplementary English-Nguyễn Thị Kim Thi,Tiếng Việt-Lê Hải Yến,Toán-Văn Thị Bích Trâm,Văn hoá đọc-Hoàng S. Hương Lý,Supplementary English-Nguyễn T. Mỹ Duyên,Toán-Mai T. Mỹ Lệ,Tiếng Việt-Hồ Xuân Ni,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Oxford English (NN)-Gianluigi Mazzilli,Khoa học tự nhiên-Nguyễn Anh Thoa,Ngữ văn-Tưởng Tài Diệu Thư,Giáo dục công dân-Lương Duy Gia Hân,Ngữ văn-Nguyễn Thị Hoàn,Giáo dục thể chất-Hà Nam Ninh,Oxford English (NN)-Grechelle Balaba Sol,,,Tiếng Anh-Nguyễn Đ. Lộc Anh,Tiếng Anh-Huỳnh Thị Thu Hồng,Toán-Trần T.Thanh Nhi,,
-6,C,2,Supplementary English-Nguyễn Thị Kim Thi,Tiếng Việt-Lê Hải Yến,Toán-Văn Thị Bích Trâm,Tự nhiên và xã hội-Đỗ Thuỵ Hà My,Supplementary English-Nguyễn T. Mỹ Duyên,Toán-Mai T. Mỹ Lệ,Tiếng Việt-Hồ Xuân Ni,Toán-Hoàng Thị Vân,Oxford English (NN)-Gianluigi Mazzilli,Khoa học tự nhiên-Nguyễn Anh Thoa,Ngữ văn-Tưởng Tài Diệu Thư,Công nghệ-Trần T.Trúc Quỳnh,Ngữ văn-Nguyễn Thị Hoàn,Giáo dục thể chất-Hà Nam Ninh,Oxford English (NN)-Grechelle Balaba Sol,,,Robotics-Bùi Thanh Tâm,Tiếng Anh-Huỳnh Thị Thu Hồng,Toán-Trần T.Thanh Nhi,,
-6,C,3,Hoạt động trải nghiệm-Nguyễn T. Ánh Hồng,Hoạt động trải nghiệm-Lê Hải Yến,Hoạt động trải nghiệm-Văn Thị Bích Trâm,Hoạt động trải nghiệm-Hoàng S. Hương Lý,Hoạt động trải nghiệm-Nguyễn Huỳnh Hương G,Hoạt động trải nghiệm-Mai T. Mỹ Lệ,Hoạt động trải nghiệm-Hồ Xuân Ni,Hoạt động trải nghiệm-Hoàng Thị Vân,HĐTN-HN(H)-Lương Duy Gia Hân,HĐTN-HN-Nguyễn Anh Thoa,HĐTN-HN-Nguyễn A. Thu Uyên,HĐTN-HN-Nguyễn Trà Mi,Supplementary English-Huỳnh Thị Thu Hồng,HĐTN-HN-Nguyễn Đ. Lộc Anh,HĐTN-HN-Dương T. Thu Nhung,,,Robotics-Bùi Thanh Tâm,Dự án PDP-Lâm Thu Ngân,HĐTN (TC văn)-Tưởng Tài Diệu Thư,,
-6,C,4,Hoạt động trải nghiệm-Nguyễn T. Ánh Hồng,Hoạt động trải nghiệm-Lê Hải Yến,Hoạt động trải nghiệm-Văn Thị Bích Trâm,Hoạt động trải nghiệm-Hoàng S. Hương Lý,Hoạt động trải nghiệm-Nguyễn Huỳnh Hương G,Hoạt động trải nghiệm-Mai T. Mỹ Lệ,Hoạt động trải nghiệm-Hồ Xuân Ni,Hoạt động trải nghiệm-Hoàng Thị Vân,HĐTN-HN-Nguyễn Thị Hoàn,HĐTN-HN-Nguyễn Anh Thoa,HĐTN-HN-Nguyễn A. Thu Uyên,HĐTN-HN-Nguyễn Trà Mi,HĐTN-HN-Bùi Thanh Tâm,HĐTN-HN-Nguyễn Đ. Lộc Anh,HĐTN-HN-Dương T. Thu Nhung,,,HĐTN-HN(H)-Lương Duy Gia Hân,HĐTN-HN-Phạm T. Thanh Tâm,HĐTN-HN-Nguyễn Thị Trâm,,`;
+    /* Đã gỡ toàn bộ dữ liệu mẫu cố định — dữ liệu thật tải trực tiếp từ Supabase public.tkb_public */
 
     /* ============================================================
        STATE & ELEMENTS
@@ -855,9 +847,12 @@
       classes: [],
       teachers: [],
       records: [],
-      applyDate: DEFAULT_APPLY_DATE,
-      source: 'fallback',
-      sourceTime: ''
+      applyDate: '',
+      source: 'empty',        // 'live' | 'local' | 'cache' | 'empty' | 'missing_table' | 'error'
+      sourceTime: '',
+      sourceUpdatedAt: '',
+      sourceUpdatedBy: '',
+      errorMsg: ''
     };
 
     const el = {
@@ -871,7 +866,6 @@
       mergeSame: document.getElementById('mergeSame'),
       toggleTeacherWrap: document.getElementById('toggleTeacherWrap'),
       btnZoomToggle: document.getElementById('btnZoomToggle'),
-      btnOpenSheet: document.getElementById('btnOpenSheet'),
       btnRefresh: document.getElementById('btnRefresh'),
       btnExportPng: document.getElementById('btnExportPng'),
       btnPrint: document.getElementById('btnPrint'),
@@ -890,11 +884,10 @@
       footerDeco: document.getElementById('footerDeco'),
       decoLeft: document.getElementById('decoLeft'),
       decoRight: document.getElementById('decoRight'),
-      sheetModal: document.getElementById('sheetModal'),
-      sheetUrlInput: document.getElementById('sheetUrlInput'),
-      modalMsg: document.getElementById('modalMsg'),
-      btnSaveLoadSheet: document.getElementById('btnSaveLoadSheet'),
-      btnUseDefault: document.getElementById('btnUseDefault'),
+      infoModal: document.getElementById('infoModal'),
+      sourceInfoBox: document.getElementById('sourceInfoBox'),
+      btnModalRefresh: document.getElementById('btnModalRefresh'),
+      btnOpenPublished: document.getElementById('btnOpenPublished'),
       btnExportCsv: document.getElementById('btnExportCsv'),
       btnCloseModal: document.getElementById('btnCloseModal'),
       toast: document.getElementById('toast')
@@ -1031,15 +1024,13 @@
         const mRange = line.match(/(\d{1,2}\/\d{1,2}\/\d{4}\s*(?:đến(?:\s*ngày)?|-|–)\s*\d{1,2}\/\d{1,2}\/\d{4})/i);
         if (mRange) return normalizeApplyDate(mRange[1]);
         const mSingle = line.match(/(\d{1,2}\/\d{1,2}\/\d{4})/);
-        if (mSingle) {
-          return mSingle[1] === '21/12/2026' ? DEFAULT_APPLY_DATE : mSingle[1];
-        }
+        if (mSingle) return mSingle[1];
       }
-      return DEFAULT_APPLY_DATE;
+      return '';
     }
 
     function parseAnyTKB(rows) {
-      if (!rows || rows.length < 2) throw new Error('Dữ liệu CSV rỗng hoặc không hợp lệ.');
+      if (!rows || rows.length < 2) throw new Error('Dữ liệu TKB rỗng hoặc không hợp lệ.');
       const applyDate = extractDateFromRows(rows);
       let headerIdx = -1;
       for (let i = 0; i < Math.min(rows.length, 8); i++) {
@@ -1052,54 +1043,50 @@
         const hdr = rows[headerIdx].map(c => String(c || '').trim());
         const hdrLower = hdr.map(c => c.toLowerCase());
         const isFlat = hdrLower.includes('lớp') && (hdrLower.includes('môn') || hdrLower.includes('môn học'));
-        const iD = hdrLower.indexOf('thứ');
-        const iS = hdrLower.indexOf('buổi');
-        const iP = hdrLower.indexOf('tiết');
-
-        // Pass 1: tự nhận diện 4 hay 5 tiết mỗi buổi
-        let hasMorning5 = false, maxRawP = 0;
-        for (let r = headerIdx + 1; r < rows.length; r++) {
-          const row = rows[r]; if (!row) continue;
-          const rp = parseInt(String(row[iP] || '').trim(), 10);
-          if (!isNaN(rp)) {
-            if (rp > maxRawP) maxRawP = rp;
-            const rs = iS >= 0 ? normalizeSession(row[iS]) : '';
-            if (rs === 'S' && rp === 5) hasMorning5 = true;
-          }
-        }
-        const sessSize = (hasMorning5 || maxRawP >= 9) ? 5 : 4;
-
-        const resolveSP = (rawS, rawP) => {
-          if (isNaN(rawP) || rawP < 1 || rawP > sessSize * 2) return null;
-          let s = rawS || '';
-          let p = rawP;
-          if (!s) {
-            if (rawP > sessSize) { s = 'C'; p = rawP - sessSize; }
-            else { s = 'S'; p = rawP; }
-          } else if (s === 'C' && rawP > sessSize) {
-            p = rawP - sessSize;
-          }
-          if (p < 1 || p > sessSize) return null;
-          return { s, p };
-        };
 
         if (isFlat) {
           const iC = hdrLower.indexOf('lớp');
+          const iD = hdrLower.indexOf('thứ');
+          const iS = hdrLower.indexOf('buổi');
+          const iP = hdrLower.indexOf('tiết');
           const iSub = hdrLower.findIndex(x => x === 'môn' || x === 'môn học');
           const iT = hdrLower.findIndex(x => x === 'giáo viên' || x === 'gv');
+          let fHasM5 = false, fMaxP = 0;
+          for (let r = headerIdx + 1; r < rows.length; r++) {
+            const row = rows[r];
+            if (!row || !String(row[iSub] || '').trim()) continue;
+            const rp = parseInt(String(row[iP] || '').trim(), 10);
+            const rs = iS >= 0 ? normalizeSession(row[iS]) : '';
+            if (!isNaN(rp) && rp >= 1 && rp <= 10) {
+              if (rp > fMaxP) fMaxP = rp;
+              if (rs === 'S' && rp === 5) fHasM5 = true;
+            }
+          }
+          const sessSize = (fHasM5 || fMaxP >= 9) ? 5 : 4;
           for (let r = headerIdx + 1; r < rows.length; r++) {
             const row = rows[r];
             const c = String(row[iC] || '').trim();
             const d = normalizeDay(row[iD]);
-            const rawS = iS >= 0 ? normalizeSession(row[iS]) : '';
-            const sp = resolveSP(rawS, parseInt(String(row[iP] || '').trim(), 10));
+            let s = iS >= 0 ? normalizeSession(row[iS]) : '';
+            let p = parseInt(String(row[iP] || '').trim(), 10);
+            if (isNaN(p) || p < 1 || p > sessSize * 2) continue;
+            if (!s) {
+              if (p > sessSize) { s = 'C'; p -= sessSize; } else { s = 'S'; }
+            } else if (s === 'C' && p > sessSize) {
+              p -= sessSize;
+            } else if (s === 'S' && p > sessSize) {
+              s = 'C'; p -= sessSize;
+            }
             const sub = String(row[iSub] || '').trim();
             const t = iT >= 0 ? String(row[iT] || '').trim() : '';
-            if (!c || !d || d > 7 || !sp || !sub) continue;
+            if (!c || !d || d > 7 || !p || p < 1 || p > sessSize || !sub) continue;
             classSet.add(c); if (t) teacherSet.add(t);
-            records.push({ d, s: sp.s, p: sp.p, c, sub, t });
+            records.push({ d, s, p, c, sub, t });
           }
         } else {
+          const iD = hdrLower.indexOf('thứ');
+          const iS = hdrLower.indexOf('buổi');
+          const iP = hdrLower.indexOf('tiết');
           const classCols = [];
           for (let c = 0; c < hdr.length; c++) {
             if (c === iD || c === iS || c === iP) continue;
@@ -1107,6 +1094,28 @@
             if (!name || /^unnamed/i.test(name)) continue;
             classCols.push({ idx: c, name });
           }
+
+          // Pass 1: detect 4 vs 5 periods/session using ONLY rows with at least 1 class entry
+          let hasMorning5 = false, maxRawP = 0, p1CurS = '';
+          for (let r = headerIdx + 1; r < rows.length; r++) {
+            const row = rows[r];
+            if (!row || row.every(x => !String(x || '').trim())) continue;
+            if (/hiệu trưởng|ngày \d+ tháng/.test(row.join(' ').toLowerCase())) continue;
+            if (iS >= 0) {
+              const ns = normalizeSession(row[iS]);
+              if (ns) p1CurS = ns;
+            }
+            const hasAnyClass = classCols.some(col => String(row[col.idx] || '').trim() !== '');
+            if (!hasAnyClass) continue;
+            const rawP = parseInt(String(row[iP] || '').trim(), 10);
+            if (!isNaN(rawP) && rawP >= 1 && rawP <= 10) {
+              if (rawP > maxRawP) maxRawP = rawP;
+              if (iS >= 0 && p1CurS === 'S' && rawP === 5) hasMorning5 = true;
+            }
+          }
+          const sessSize = (hasMorning5 || maxRawP >= 9) ? 5 : 4;
+
+          // Pass 2: parse both local (1..4 / 1..5) and global (1..8 / 1..10) numbering
           let curD = 0, curS = '';
           for (let r = headerIdx + 1; r < rows.length; r++) {
             const row = rows[r];
@@ -1117,15 +1126,28 @@
             const rawP = iP >= 0 ? String(row[iP] || '').trim() : '';
             if (rawD) { const nd = normalizeDay(rawD); if (nd) curD = nd; }
             if (rawS) { const ns = normalizeSession(rawS); if (ns) curS = ns; }
-            const sp = resolveSP(iS >= 0 ? curS : '', parseInt(rawP, 10));
-            if (!curD || curD < 2 || curD > 7 || !sp) continue;
+            const rp = parseInt(rawP, 10);
+            if (!curD || curD < 2 || curD > 7 || isNaN(rp) || rp < 1 || rp > sessSize * 2) continue;
+
+            let rowS = iS >= 0 ? curS : '';
+            let p = rp;
+            if (!rowS) {
+              if (rp > sessSize) { rowS = 'C'; p = rp - sessSize; }
+              else { rowS = 'S'; p = rp; }
+            } else if (rowS === 'C' && rp > sessSize) {
+              p = rp - sessSize;
+            } else if (rowS === 'S' && !rawS && rp > sessSize) {
+              rowS = 'C'; p = rp - sessSize;
+            }
+            if (p < 1 || p > sessSize) continue;
+
             for (const col of classCols) {
               const val = row[col.idx];
               if (!val || !String(val).trim()) continue;
               const parsed = splitSubTeacher(val);
               if (!parsed) continue;
               classSet.add(col.name); if (parsed.t) teacherSet.add(parsed.t);
-              records.push({ d: curD, s: sp.s, p: sp.p, c: col.name, sub: parsed.sub, t: parsed.t });
+              records.push({ d: curD, s: rowS, p, c: col.name, sub: parsed.sub, t: parsed.t });
             }
           }
         }
@@ -1138,70 +1160,100 @@
         applyDate
       };
     }
+
     /* ============================================================
-       ĐỒNG BỘ GOOGLE SHEET TRỰC TIẾP
+       ĐỒNG BỘ TRỰC TIẾP TỪ SUPABASE (BẢNG public.tkb_public)
        ============================================================ */
-    function toCsvCandidates(rawUrl) {
-      const url = String(rawUrl || '').trim();
-      if (!url) return [];
-      const ts = Date.now();
-      const addBust = u => `${u}${u.includes('?') ? '&' : '?'}_t=${ts}`;
-      if (/output=csv|format=csv|tqx=out:csv|\.csv(\?|$)/i.test(url)) return [addBust(url)];
-      const mId = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
-      if (mId) {
-        const id = mId[1];
-        const mGid = url.match(/[?&#]gid=(\d+)/);
-        const gid = mGid ? `&gid=${mGid[1]}` : '';
-        return [
-          addBust(`https://docs.google.com/spreadsheets/d/${id}/export?format=csv${gid}`),
-          addBust(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=0${gid}`)
-        ];
-      }
-      return [addBust(url)];
+    function fmtCloudTime(iso, shortOnly = false) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      if (shortOnly) return `${hh}:${mm}`;
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} ${hh}:${mm}`;
     }
 
     function setStatus(mode, text) {
-      el.statusPill.classList.remove('live', 'loading');
+      el.statusPill.classList.remove('live', 'loading', 'err');
       if (mode === 'live') el.statusPill.classList.add('live');
       if (mode === 'loading') el.statusPill.classList.add('loading');
+      if (mode === 'err') el.statusPill.classList.add('err');
       el.statusText.textContent = text;
     }
 
-    function applyParsedData(parsed, source, timeStr) {
+    function applyParsedData(parsed, source, meta = {}) {
       const prevEntity = el.entitySelect.value;
-      STATE = { ...parsed, source, sourceTime: timeStr || '' };
-      if (source === 'live') setStatus('live', `Live Sheet${timeStr ? ' • ' + timeStr : ''}`);
-      else if (source === 'local') setStatus('fallback', `Bản nháp từ Xếp TKB`);
-      else if (source === 'cache') setStatus('fallback', `Bản lưu tạm`);
-      else setStatus('fallback', `Dữ liệu mẫu`);
+      STATE = {
+        ...parsed,
+        source,
+        sourceTime: meta.timeStr || '',
+        sourceUpdatedAt: meta.updatedAt || '',
+        sourceUpdatedBy: meta.updatedBy || '',
+        errorMsg: ''
+      };
+      if (source === 'live') setStatus('live', `Live Cloud${meta.timeStr ? ' • ' + meta.timeStr : ''}`);
+      else if (source === 'local') setStatus('fallback', 'Bản nháp từ Xếp TKB');
+      else if (source === 'cache') setStatus('fallback', `Bản lưu tạm${meta.timeStr ? ' • ' + meta.timeStr : ''}`);
+      else setStatus('err', 'Chưa xuất bản');
       populateEntities(prevEntity);
     }
 
-    async function fetchSheetCsv(url, silent = false) {
-      const candidates = toCsvCandidates(url);
-      if (!candidates.length) throw new Error('Chưa nhập đường dẫn Google Sheet.');
-      if (!silent) setStatus('loading', 'Đang tải Sheet...');
-      let lastErr = null;
-      for (const cUrl of candidates) {
-        try {
-          const res = await fetch(cUrl, { cache: 'no-store' });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const text = await res.text();
-          if (/<!doctype html|<html/i.test(text.slice(0, 300))) {
-            throw new Error('Link chưa mở quyền công khai hoặc vẫn là file .XLSX.');
-          }
-          const parsed = parseAnyTKB(parseCSV(text));
-          const now = new Date();
-          const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-          safeSetLS(LS_KEYS.cachedCsv, text);
-          safeSetLS(LS_KEYS.cachedAt, hhmm);
-          applyParsedData(parsed, 'live', hhmm);
-          return parsed;
-        } catch (err) {
-          lastErr = err;
+    function applyEmptyState(source, msg) {
+      STATE = {
+        classes: [],
+        teachers: [],
+        records: [],
+        applyDate: '',
+        source,
+        sourceTime: '',
+        sourceUpdatedAt: '',
+        sourceUpdatedBy: '',
+        errorMsg: msg || ''
+      };
+      if (source === 'missing_table') setStatus('err', 'Chưa tạo tkb_public');
+      else if (source === 'error') setStatus('err', 'Lỗi kết nối Cloud');
+      else setStatus('fallback', 'Chưa xuất bản');
+      populateEntities('');
+    }
+
+    async function fetchPublicTkb(silent = false) {
+      if (!silent) setStatus('loading', 'Đang tải Cloud...');
+      const base = String(SUPABASE_CONFIG.url || '').replace(/\/+$/, '');
+      const endpoint = `${base}/rest/v1/tkb_public?id=eq.${encodeURIComponent(SUPABASE_CONFIG.rowId)}&select=csv,apply_date,updated_at,updated_by_email`;
+      const res = await fetch(endpoint, {
+        headers: { apikey: SUPABASE_CONFIG.anonKey },
+        cache: 'no-store'
+      });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => '');
+        if (res.status === 404 || /PGRST205|does not exist|tkb_public/i.test(txt)) {
+          const e = new Error('Chưa tạo bảng public.tkb_public trên Supabase (cần chạy file tkb_public_setup.sql trong SQL Editor).');
+          e.code = 'MISSING_TABLE';
+          throw e;
         }
+        throw new Error(`Không tải được TKB từ Supabase (HTTP ${res.status}).`);
       }
-      throw lastErr || new Error('Không tải được Google Sheet.');
+      const rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length || !rows[0].csv) {
+        return { empty: true };
+      }
+      const row = rows[0];
+      const parsed = parseAnyTKB(parseCSV(row.csv));
+      if (row.apply_date && String(row.apply_date).trim()) {
+        parsed.applyDate = normalizeApplyDate(row.apply_date);
+      }
+      const hhmm = fmtCloudTime(row.updated_at, true) || fmtCloudTime(new Date().toISOString(), true);
+      safeSetLS(LS_KEYS.publicCsv, row.csv);
+      safeSetLS(LS_KEYS.publicApply, parsed.applyDate || '');
+      safeSetLS(LS_KEYS.publicAt, row.updated_at || new Date().toISOString());
+      safeSetLS(LS_KEYS.publicBy, row.updated_by_email || '');
+      applyParsedData(parsed, 'live', {
+        timeStr: hhmm,
+        updatedAt: row.updated_at || '',
+        updatedBy: row.updated_by_email || ''
+      });
+      return { empty: false, parsed };
     }
 
     /* ============================================================
@@ -1324,8 +1376,10 @@
       let minT = 99;
       timeEls.forEach(t => {
         const sp = t.querySelector('.fit-txt') || t;
-        fitSingleLine(sp, Math.max(60, t.clientWidth - 10), Math.max(18, t.clientHeight - (t.querySelector('.time-meta') ? 17 : 4)), 12, 19.5);
-        minT = Math.min(minT, parseFloat(sp.style.fontSize) || 19);
+        const sub = t.querySelector('.time-sub');
+        const subH = sub ? (sub.offsetHeight || 11) + 2 : 0;
+        fitSingleLine(sp, Math.max(60, t.clientWidth - 10), Math.max(16, t.clientHeight - subH - 4), 12.5, 20);
+        minT = Math.min(minT, parseFloat(sp.style.fontSize) || 18);
       });
       if (minT < 99) timeEls.forEach(t => { (t.querySelector('.fit-txt') || t).style.fontSize = minT.toFixed(2) + 'px'; });
 
@@ -1482,7 +1536,36 @@
         el.levelPill.textContent = meta.pill;
         el.entityTitleMain.textContent = formatCleanClassTitle(selected);
       }
-      el.subTitle.textContent = `(Áp dụng từ ngày ${normalizeApplyDate(STATE.applyDate || DEFAULT_APPLY_DATE)})`;
+      if (!STATE.records.length) {
+        el.mainTitle.textContent = 'THỜI KHÓA BIỂU FPT SCHOOLS';
+        el.levelPill.textContent = 'SUPABASE CLOUD';
+        el.entityTitleMain.textContent = '—';
+        el.subTitle.textContent = STATE.source === 'missing_table'
+          ? '(Chưa tạo bảng public.tkb_public trên Supabase)'
+          : (STATE.source === 'error' ? '(Không kết nối được Supabase Cloud)' : '(Chưa có dữ liệu xuất bản)');
+        el.tkbGrid.style.gridTemplateColumns = '1fr';
+        el.tkbGrid.style.gridTemplateRows = '1fr';
+        let titleTxt = 'Chưa có thời khóa biểu được xuất bản';
+        let descHtml = 'Mở trang <b>Xếp TKB (<code>xeptkb.html</code>)</b>, đăng nhập và bấm nút <b>🚀 Xuất bản</b> để hiển thị TKB trực tiếp tại đây — không cần Google Sheet hay file CSV.';
+        if (STATE.source === 'missing_table') {
+          titleTxt = 'Chưa tạo bảng public.tkb_public trên Supabase';
+          descHtml = 'Mở Supabase → <b>SQL Editor → New query</b>, dán và chạy file <b><code>tkb_public_setup.sql</code></b> rồi quay lại <b><code>xeptkb.html</code></b> bấm <b>🚀 Xuất bản</b>.';
+        } else if (STATE.source === 'local') {
+          titleTxt = 'Không tìm thấy bản nháp trên trình duyệt này';
+          descHtml = 'Hãy bấm lại nút <b>Xem &amp; In A4 ↗</b> từ trang <b><code>xeptkb.html</code></b>, hoặc mở bản đã xuất bản công khai.';
+        } else if (STATE.source === 'error') {
+          titleTxt = 'Không tải được dữ liệu từ Supabase Cloud';
+          descHtml = escapeHtml(STATE.errorMsg || 'Kiểm tra kết nối mạng rồi bấm Thử tải lại.');
+        }
+        el.tkbGrid.innerHTML = `<div class="empty-state"><h3>${titleTxt}</h3><p>${descHtml}</p><div class="empty-state-actions"><button type="button" class="btn btn-print" onclick="el.btnRefresh.click()">↻ Thử tải lại</button><a class="btn btn-sheet" href="./xeptkb.html">Mở trang Xếp TKB ↗</a></div></div>`;
+        updateStageScale();
+        fitSingleLine(el.mainTitle, Math.max(160, el.titleBox.clientWidth - 10), 46, 20, 34);
+        return;
+      }
+
+      el.subTitle.textContent = STATE.applyDate
+        ? `(Áp dụng từ ngày ${normalizeApplyDate(STATE.applyDate)})`
+        : '(Thời khóa biểu đang áp dụng)';
 
       const filtered = STATE.records.filter(r => mode === 'class' ? r.c === selected : r.t === selected);
       const hasSat = filtered.some(r => r.d === 7);
@@ -1507,11 +1590,11 @@
         html += `<div class="tkb-hr" style="grid-column:2 / -1;grid-row:2">${HR_STAR_SVG}<span class="hr-text">Sinh hoạt đầu giờ</span></div>`;
       }
 
-      const maxSessP = lessonSlots.some(sl => sl.p === 5) ? 5 : 4;
+      const maxPerSess = Math.max(4, ...lessonSlots.map(sl => sl.p));
       const matrix = lessonSlots.map((slot, rIdx) => {
-        const pGlobal = (slot.s === 'C' ? maxSessP : 0) + slot.p;
-        const metaTxt = `${slot.s === 'S' ? 'Sáng' : 'Chiều'} • Tiết ${pGlobal}`;
-        html += `<div class="tkb-time" style="grid-column:1;grid-row:${rIdx + 3}"><span class="time-meta">${metaTxt}</span><span class="fit-txt">${escapeHtml(slot.label)}</span></div>`;
+        const gP = (slot.s === 'C' ? maxPerSess : 0) + slot.p;
+        const pLbl = `${slot.s === 'S' ? 'Sáng' : 'Chiều'} • Tiết ${gP}`;
+        html += `<div class="tkb-time" style="grid-column:1;grid-row:${rIdx + 3}"><span class="time-sub">${pLbl}</span><span class="fit-txt">${escapeHtml(slot.label)}</span></div>`;
         return activeDays.map(day => {
           const matches = filtered.filter(r => r.d === day && r.s === slot.s && r.p === slot.p);
           if (!matches.length) return { matches: [], mergeable: false, key: '', isEvt: false, isRest: false };
@@ -1524,7 +1607,7 @@
             const ownerKey = isTeacher ? (m.c || '') : (m.t || '');
             const key = isEvt
               ? `EVT:${normSub.toUpperCase()}`
-              : `SUB:${slot.s}|${normSub.toUpperCase()}|${ownerKey.toUpperCase().trim()}`;
+              : `SUB:${normSub.toUpperCase()}|${ownerKey.toUpperCase().trim()}`;
             return { matches, mergeable, key, isEvt, isRest };
           }
           return { matches, mergeable: false, key: '', isEvt: false, isRest: false };
@@ -1691,6 +1774,7 @@
     }
 
     async function exportHighResPng() {
+      if (!STATE.records.length) { showToast('Chưa có dữ liệu TKB để xuất ảnh PNG.'); return; }
       const btn = el.btnExportPng;
       const oldTxt = btn.textContent;
       btn.disabled = true; btn.textContent = 'Đang xuất PNG...';
@@ -1752,8 +1836,8 @@
             drawText(ctx, box.querySelector('.hdr-vi'), wrapRect, invS, S, cx);
             drawText(ctx, box.querySelector('.hdr-en'), wrapRect, invS, S, cx);
           } else if (box.classList.contains('tkb-time')) {
-            const tm = box.querySelector('.time-meta');
-            if (tm) drawText(ctx, tm, wrapRect, invS, S, cx);
+            const ts = box.querySelector('.time-sub');
+            if (ts) drawText(ctx, ts, wrapRect, invS, S, cx);
             drawText(ctx, box.querySelector('.fit-txt') || box, wrapRect, invS, S, cx);
           } else if (box.classList.contains('tkb-hr')) {
             const starEl = box.querySelector('svg');
@@ -1806,16 +1890,17 @@
     }
 
     function downloadCsvTemplate() {
+      if (!STATE.records.length) { showToast('Chưa có dữ liệu TKB để tải CSV.'); return; }
       const classes = STATE.classes;
       const lines = [['Thứ', 'Buổi', 'Tiết', ...classes].join(',')];
       const esc = v => { const s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
       const dlDays = STATE.records.some(r => r.d === 7) ? [2, 3, 4, 5, 6, 7] : DAYS;
-      const dlMaxP = STATE.records.some(r => r.p === 5) ? 5 : 4;
-      const dlPeriods = dlMaxP === 5 ? [1, 2, 3, 4, 5] : [1, 2, 3, 4];
+      const dlPeriods = STATE.records.some(r => r.p === 5) ? [1, 2, 3, 4, 5] : [1, 2, 3, 4];
       dlDays.forEach(d => {
         ['S', 'C'].forEach(sess => {
           dlPeriods.forEach(p => {
-            const row = [d, sess, (sess === 'C' ? dlMaxP : 0) + p];
+            const mp = dlPeriods.length;
+            const row = [d, sess, (sess === 'C' ? mp : 0) + p];
             classes.forEach(c => {
               const ms = STATE.records.filter(r => r.d === d && r.s === sess && r.p === p && r.c === c);
               row.push(esc(ms.map(m => m.t ? `${m.sub}-${m.t}` : m.sub).join(' / ')));
@@ -1832,9 +1917,87 @@
       showToast('Đã tải file CSV mẫu!');
     }
 
-    function showModalMsg(text, ok = true) {
-      el.modalMsg.textContent = text;
-      el.modalMsg.className = `modal-msg ${ok ? 'ok' : 'err'}`;
+    function updateSourceInfoBox() {
+      const srcLabel = {
+        live: '<b style="color:#166534">Live Supabase Cloud</b> (đọc trực tiếp từ <code>public.tkb_public</code>)',
+        local: '<b style="color:#9A3412">Bản nháp từ Xếp TKB</b> (lưu tạm trên trình duyệt này qua <code>?src=local</code>)',
+        cache: '<b style="color:#92400E">Bản lưu tạm offline</b> (lần cuối tải thành công từ Supabase)',
+        missing_table: '<b style="color:#991B1B">Chưa tạo bảng public.tkb_public</b>',
+        error: '<b style="color:#991B1B">Lỗi kết nối Supabase Cloud</b>',
+        empty: '<b style="color:#475569">Chưa xuất bản lần nào</b>'
+      }[STATE.source] || STATE.source;
+      const lastTime = STATE.sourceUpdatedAt ? fmtCloudTime(STATE.sourceUpdatedAt, false) : (STATE.sourceTime || '—');
+      el.sourceInfoBox.innerHTML =
+        `<div><b>Trạng thái:</b> ${srcLabel}</div>` +
+        `<div><b>Tuần áp dụng:</b> ${escapeHtml(STATE.applyDate || '—')}</div>` +
+        `<div><b>Xuất bản lúc:</b> ${escapeHtml(lastTime)}${STATE.sourceUpdatedBy ? ' bởi <b>' + escapeHtml(STATE.sourceUpdatedBy) + '</b>' : ''}</div>` +
+        `<div><b>Số lượng:</b> ${STATE.classes.length} lớp • ${STATE.teachers.length} giáo viên • ${STATE.records.length} tiết học</div>` +
+        (STATE.errorMsg ? `<div style="color:#991B1B;margin-top:4px"><b>Chi tiết:</b> ${escapeHtml(STATE.errorMsg)}</div>` : '');
+      const isLocal = new URLSearchParams(window.location.search).get('src') === 'local';
+      el.btnOpenPublished.style.display = isLocal ? '' : 'none';
+      el.btnExportCsv.style.display = STATE.records.length ? '' : 'none';
+    }
+
+    function openInfoModal() {
+      updateSourceInfoBox();
+      el.infoModal.classList.add('open');
+    }
+
+    function loadDraftFromLocalStorage() {
+      const draftCsv = safeGetLS(LS_KEYS.draftCsv);
+      const pApply = new URLSearchParams(window.location.search).get('apply');
+      if (!draftCsv) {
+        applyEmptyState('local', 'Không có bản nháp cục bộ — hãy bấm Xem & In A4 từ xeptkb.html.');
+        return false;
+      }
+      const parsed = parseAnyTKB(parseCSV(draftCsv));
+      if (pApply) parsed.applyDate = normalizeApplyDate(pApply);
+      applyParsedData(parsed, 'local', { timeStr: safeGetLS(LS_KEYS.draftAt) || '' });
+      return true;
+    }
+
+    async function refreshData(silent = false) {
+      const isLocal = new URLSearchParams(window.location.search).get('src') === 'local';
+      if (isLocal) {
+        const ok = loadDraftFromLocalStorage();
+        updateSourceInfoBox();
+        if (!silent) showToast(ok ? 'Đã nạp lại bản nháp mới nhất từ Xếp TKB!' : 'Chưa có bản nháp cục bộ.');
+        return;
+      }
+      try {
+        const res = await fetchPublicTkb(silent);
+        if (res.empty) {
+          applyEmptyState('empty', 'Chưa có bản thời khóa biểu nào trong bảng tkb_public.');
+          if (!silent) showToast('Chưa có dữ liệu xuất bản trên Supabase.');
+        } else if (!silent) {
+          showToast('Đã làm mới TKB từ Supabase Cloud!');
+        }
+      } catch (err) {
+        const cached = safeGetLS(LS_KEYS.publicCsv);
+        if (cached && err.code !== 'MISSING_TABLE') {
+          try {
+            const p = parseAnyTKB(parseCSV(cached));
+            const ca = safeGetLS(LS_KEYS.publicApply);
+            if (ca) p.applyDate = normalizeApplyDate(ca);
+            const cat = safeGetLS(LS_KEYS.publicAt) || '';
+            applyParsedData(p, 'cache', {
+              timeStr: fmtCloudTime(cat, true),
+              updatedAt: cat,
+              updatedBy: safeGetLS(LS_KEYS.publicBy) || ''
+            });
+            if (!silent) showToast('Không kết nối được Cloud — đang dùng bản lưu tạm.');
+          } catch {
+            applyEmptyState('error', err.message);
+            if (!silent) showToast(err.message);
+          }
+        } else {
+          applyEmptyState(err.code === 'MISSING_TABLE' ? 'missing_table' : 'error', err.message);
+          if (!silent) showToast(err.message);
+        }
+      }
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      autoFitAll();
+      updateSourceInfoBox();
     }
 
     /* ============================================================
@@ -1870,44 +2033,17 @@
       window.print();
     });
 
-    function openSheetModal() {
-      el.sheetUrlInput.value = safeGetLS(LS_KEYS.sheetUrl) || DEFAULT_SHEET_URL;
-      el.modalMsg.className = 'modal-msg';
-      el.sheetModal.classList.add('open');
-    }
-    el.btnOpenSheet.addEventListener('click', openSheetModal);
-    el.statusPill.addEventListener('click', openSheetModal);
-    el.btnCloseModal.addEventListener('click', () => el.sheetModal.classList.remove('open'));
-    el.sheetModal.addEventListener('click', e => { if (e.target === el.sheetModal) el.sheetModal.classList.remove('open'); });
-
-    el.btnSaveLoadSheet.addEventListener('click', async () => {
-      const u = el.sheetUrlInput.value.trim();
-      if (!u) { showModalMsg('Vui lòng nhập đường dẫn Google Sheet hoặc CSV.', false); return; }
-      try {
-        showModalMsg('Đang kết nối và đọc dữ liệu...', true);
-        const parsed = await fetchSheetCsv(u);
-        safeSetLS(LS_KEYS.sheetUrl, u);
-        showModalMsg(`Thành công! Đã nạp ${parsed.classes.length} lớp, ${parsed.teachers.length} giáo viên (${parsed.records.length} tiết).`, true);
-        showToast('Đã cập nhật từ Google Sheet!');
-      } catch (err) {
-        showModalMsg(`Chưa tải được: ${err.message}`, false);
-      }
-    });
-    el.btnUseDefault.addEventListener('click', () => {
-      el.sheetUrlInput.value = DEFAULT_SHEET_URL;
-      try { localStorage.removeItem(LS_KEYS.sheetUrl); } catch {}
-      showModalMsg('Đã đặt lại link mặc định. Bấm "Lưu & Tải dữ liệu" để kiểm tra.', true);
-    });
+    el.statusPill.addEventListener('click', openInfoModal);
+    el.btnCloseModal.addEventListener('click', () => el.infoModal.classList.remove('open'));
+    el.infoModal.addEventListener('click', e => { if (e.target === el.infoModal) el.infoModal.classList.remove('open'); });
     el.btnExportCsv.addEventListener('click', downloadCsvTemplate);
-    el.btnRefresh.addEventListener('click', async () => {
-      const u = safeGetLS(LS_KEYS.sheetUrl) || DEFAULT_SHEET_URL;
-      try {
-        await fetchSheetCsv(u);
-        showToast('Đã làm mới dữ liệu từ Google Sheet!');
-      } catch {
-        setStatus('fallback', 'Dữ liệu mẫu');
-        showToast('Không tải được Sheet trực tiếp — đang dùng dữ liệu dự phòng.');
-      }
+    el.btnRefresh.addEventListener('click', () => refreshData(false));
+    el.btnModalRefresh.addEventListener('click', () => refreshData(false));
+    el.btnOpenPublished.addEventListener('click', () => {
+      const params = new URLSearchParams(window.location.search);
+      params.delete('src'); params.delete('apply');
+      const qs = params.toString();
+      window.location.href = `./${qs ? '?' + qs : ''}`;
     });
 
     window.addEventListener('resize', updateStageScale);
@@ -1925,27 +2061,7 @@
        ============================================================ */
     (async function init() {
       const params = new URLSearchParams(window.location.search);
-
       const isLocalPreview = params.get('src') === 'local';
-      const fallbackParsed = parseAnyTKB(parseCSV(FALLBACK_CSV));
-      const cachedCsv = safeGetLS(LS_KEYS.cachedCsv);
-      if (cachedCsv) {
-        try {
-          applyParsedData(
-            parseAnyTKB(parseCSV(cachedCsv)),
-            isLocalPreview ? 'local' : 'cache',
-            safeGetLS(LS_KEYS.cachedAt) || ''
-          );
-        } catch {
-          applyParsedData(fallbackParsed, 'fallback');
-        }
-      } else {
-        applyParsedData(fallbackParsed, 'fallback');
-      }
-      const pApply = params.get('apply');
-      if (isLocalPreview && pApply) {
-        STATE.applyDate = normalizeApplyDate(pApply);
-      }
 
       const savedShowGV = safeGetLS(LS_KEYS.showTeacher);
       el.showTeacher.checked = savedShowGV === null ? true : (savedShowGV === '1');
@@ -1958,28 +2074,38 @@
       if (params.get('gvshow') === '0') el.showTeacher.checked = false;
 
       const pLop = params.get('lop'), pGv = params.get('gv');
+      el.viewMode.value = pGv ? 'teacher' : 'class';
+
+      // Render cached published copy instantly while refreshing (when not in local draft preview)
+      if (!isLocalPreview) {
+        const cachedPub = safeGetLS(LS_KEYS.publicCsv);
+        if (cachedPub) {
+          try {
+            const p = parseAnyTKB(parseCSV(cachedPub));
+            const ca = safeGetLS(LS_KEYS.publicApply);
+            if (ca) p.applyDate = normalizeApplyDate(ca);
+            const cat = safeGetLS(LS_KEYS.publicAt) || '';
+            applyParsedData(p, 'cache', {
+              timeStr: fmtCloudTime(cat, true),
+              updatedAt: cat,
+              updatedBy: safeGetLS(LS_KEYS.publicBy) || ''
+            });
+            populateEntities(pGv || pLop || '1A1');
+          } catch {}
+        }
+        await refreshData(true);
+      } else {
+        loadDraftFromLocalStorage();
+        showToast('Đang mở bản nháp trực tiếp từ trang Xếp TKB');
+      }
+
       if (pGv) { el.viewMode.value = 'teacher'; populateEntities(pGv); }
-      else { el.viewMode.value = 'class'; populateEntities(pLop || '1A1'); }
+      else { el.viewMode.value = 'class'; populateEntities(pLop || (STATE.classes[0] || '1A1')); }
 
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => autoFitAll());
       } else {
         setTimeout(autoFitAll, 150);
-      }
-
-      if (!isLocalPreview) {
-        const sheetUrl = params.get('sheet') || safeGetLS(LS_KEYS.sheetUrl) || DEFAULT_SHEET_URL;
-        if (sheetUrl) {
-          try {
-            await fetchSheetCsv(sheetUrl, true);
-            if (document.fonts && document.fonts.ready) await document.fonts.ready;
-            autoFitAll();
-          } catch {
-            if (!cachedCsv) setStatus('fallback', 'Dữ liệu mẫu');
-          }
-        }
-      } else {
-        showToast('Đang mở bản nháp trực tiếp từ trang Xếp TKB');
       }
     })();
   </script>

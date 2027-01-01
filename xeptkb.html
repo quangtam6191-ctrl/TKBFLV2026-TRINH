@@ -5305,15 +5305,18 @@
     $('btnExpPublishPublic').addEventListener('click', publishToPublic);
     $('btnOpenPublicView').addEventListener('click', () => {
       const S = getViewState();
-      const cls = $('scViewMode').value === 'class' ? $('scEntity').value : (S.classes[0] ? S.classes[0].id : '1A1');
-      window.open(`./?lop=${encodeURIComponent(cls)}&gvshow=1`, '_blank');
+      const vm = $('scViewMode').value, ent = $('scEntity').value;
+      const q = vm === 'teacher' && ent ? `gv=${encodeURIComponent(ent)}` : `lop=${encodeURIComponent(vm === 'class' && ent ? ent : (S.classes[0] ? S.classes[0].id : '1A1'))}`;
+      window.open(`./?${q}&gvshow=1`, '_blank');
     });
     $('btnTopOpenPrint').addEventListener('click', () => {
       const csv = buildWebCsv();
       localStorage.setItem('fpt_tkb_cached_csv_final', csv);
       localStorage.setItem('fpt_tkb_cached_at_final', nowTimeStr().split(' ')[1] || '');
-      const S = getViewState(); const cls = $('scViewMode').value === 'class' ? $('scEntity').value : (S.classes[0] ? S.classes[0].id : '1A1');
-      window.open(`./?lop=${encodeURIComponent(cls)}&gvshow=1&src=local&apply=${encodeURIComponent(S.meta.applyDate || computeApplyRange(S.meta.mondayDate, !!S.meta.includeSaturday))}`, '_blank');
+      const S = getViewState();
+      const vm = $('scViewMode').value, ent = $('scEntity').value;
+      const q = vm === 'teacher' && ent ? `gv=${encodeURIComponent(ent)}` : `lop=${encodeURIComponent(vm === 'class' && ent ? ent : (S.classes[0] ? S.classes[0].id : '1A1'))}`;
+      window.open(`./?${q}&gvshow=1&src=local&apply=${encodeURIComponent(S.meta.applyDate || computeApplyRange(S.meta.mondayDate, !!S.meta.includeSaturday))}`, '_blank');
     });
 
     // Catalog CRUD
@@ -5330,8 +5333,13 @@
         const idx = STATE.classes.findIndex(c => c.id === orig);
         if (idx >= 0) STATE.classes[idx] = obj;
         if (orig !== id) {
+          if (STATE.classes.some((c, i) => i !== idx && c.id === id)) { showToast('Mã lớp này đã tồn tại!'); return; }
+          STATE.classes.forEach(c => { if (c.parent === orig) c.parent = id; });
           STATE.assignments.forEach(a => { if (a.classId === orig) a.classId = id; });
           STATE.timetable.forEach(r => { if (r.c === orig) r.c = id; });
+          STATE.constraints.fixedSlots.forEach(x => { if (x.classId === orig) x.classId = id; });
+          STATE.constraints.classOffSlots.forEach(x => { if (x.classId === orig) x.classId = id; });
+          STATE.constraints.subjectRules.forEach(x => { if (x.classId === orig) x.classId = id; });
         }
       } else {
         if (STATE.classes.some(c => c.id === id)) { showToast('Lớp này đã tồn tại!'); return; }
@@ -5384,17 +5392,42 @@
         name, codeTH: $('subTH').value.trim(), codeTHCS: $('subTHCS').value.trim(),
         codeTHPT: $('subTHPT').value.trim(), note: $('subNote').value.trim()
       };
+      let extraMsg = '';
       if (orig) {
         const idx = STATE.subjects.findIndex(x => x.name === orig);
+        if (orig !== name && STATE.subjects.some((x, i) => i !== idx && x.name === name)) {
+          showToast('Tên môn này đã tồn tại trong danh mục!');
+          return;
+        }
         if (idx >= 0) STATE.subjects[idx] = obj;
+        if (orig !== name) {
+          let tCnt = 0, pCnt = 0, fxCnt = 0, srCnt = 0;
+          STATE.timetable.forEach(r => { if (r.sub === orig) { r.sub = name; tCnt++; } });
+          STATE.assignments.forEach(a => { if (a.subject === orig) { a.subject = name; pCnt++; } });
+          STATE.constraints.fixedSlots.forEach(fx => { if (fx.subject === orig) { fx.subject = name; fxCnt++; } });
+          STATE.constraints.subjectRules.forEach(sr => { if (sr.subject === orig) { sr.subject = name; srCnt++; } });
+          const ps = [];
+          if (tCnt) ps.push(`${tCnt} tiết TKB`);
+          if (pCnt) ps.push(`${pCnt} dòng PCCM`);
+          if (fxCnt) ps.push(`${fxCnt} tiết cố định`);
+          if (srCnt) ps.push(`${srCnt} ràng buộc`);
+          if (ps.length) extraMsg = ` (đã đồng bộ: ${ps.join(', ')})`;
+        }
       } else {
+        if (STATE.subjects.some(x => x.name === name)) {
+          showToast('Môn này đã tồn tại trong danh mục!');
+          return;
+        }
         STATE.subjects.push(obj);
       }
       $('subEditOrig').value = ''; $('subName').value = ''; $('subTH').value = ''; $('subTHCS').value = ''; $('subTHPT').value = ''; $('subNote').value = '';
       $('btnCancelSubject').style.display = 'none';
-      persist(); renderAll(); showToast('Đã lưu môn ' + name);
+      persist(); renderAll(); showToast(`Đã lưu môn "${name}"${extraMsg}`);
     });
-    $('btnCancelSubject').addEventListener('click', () => { $('subEditOrig').value = ''; $('subName').value = ''; $('btnCancelSubject').style.display = 'none'; });
+    $('btnCancelSubject').addEventListener('click', () => {
+      $('subEditOrig').value = ''; $('subName').value = ''; $('subTH').value = ''; $('subTHCS').value = ''; $('subTHPT').value = ''; $('subNote').value = '';
+      $('btnCancelSubject').style.display = 'none';
+    });
     $('searchSubjectCat').addEventListener('input', renderCatalog);
 
     // PCCM
@@ -5408,7 +5441,17 @@
       const eid = $('pcEditId').value;
       if (eid) {
         const a = STATE.assignments.find(x => x.id === eid);
-        if (a) Object.assign(a, { classId, subject, teacher, periods, blockSize });
+        if (a) {
+          const oldCls = a.classId, oldSub = a.subject, oldT = a.teacher || '';
+          Object.assign(a, { classId, subject, teacher, periods, blockSize });
+          if (oldCls === classId && (oldSub !== subject || oldT !== (teacher || ''))) {
+            const matches = STATE.timetable.filter(r => !r.ph && r.c === oldCls && r.sub === oldSub && (r.t || '') === oldT);
+            if (matches.length > 0 && confirm(`Phát hiện ${matches.length} tiết đang xếp trên TKB của lớp ${classId} (${oldSub}${oldT ? ' - ' + oldT : ''}).\nBấm OK để cập nhật luôn sang "${subject}${teacher ? ' - ' + teacher : ''}" trên bảng TKB?`)) {
+              matches.forEach(r => { r.sub = subject; r.t = teacher || ''; });
+              renderScheduleTab();
+            }
+          }
+        }
       } else {
         const ns = normalizeMergeText(subject).toLowerCase();
         const nt = normalizeMergeText(teacher || '').toLowerCase();
