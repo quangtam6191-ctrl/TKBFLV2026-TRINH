@@ -265,21 +265,6 @@
       align-items: flex-end;
       justify-content: center;
       text-align: right;
-      gap: 2px;
-    }
-    .level-pill {
-      display: inline-block;
-      background: #FDEDB2;
-      border: 1.4px solid #D97706;
-      color: #92400E;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      padding: 2px 9px;
-      border-radius: 999px;
-      line-height: 1.2;
-      white-space: nowrap;
     }
     .entity-badge .label-main {
       font-size: 31px;
@@ -723,7 +708,6 @@
             </div>
 
             <div class="entity-badge" id="entityBadge">
-              <div class="level-pill" id="levelPill">CẤP 1 • TIỂU HỌC</div>
               <div class="label-main" id="entityTitleMain">LỚP 1A1</div>
             </div>
           </div>
@@ -868,7 +852,6 @@
       mainTitle: document.getElementById('mainTitle'),
       subTitle: document.getElementById('subTitle'),
       entityBadge: document.getElementById('entityBadge'),
-      levelPill: document.getElementById('levelPill'),
       entityTitleMain: document.getElementById('entityTitleMain'),
       tkbGrid: document.getElementById('tkbGrid'),
       footerDeco: document.getElementById('footerDeco'),
@@ -909,9 +892,9 @@
 
     function getLevelMeta(cls) {
       const g = getGradeOfClass(cls);
-      if (g <= 5) return { title: 'THỜI KHÓA BIỂU TIỂU HỌC', pill: 'CẤP 1 • TIỂU HỌC' };
-      if (g <= 9) return { title: 'THỜI KHÓA BIỂU THCS', pill: 'CẤP 2 • THCS' };
-      return { title: 'THỜI KHÓA BIỂU THPT', pill: 'CẤP 3 • THPT' };
+      if (g <= 5) return { title: 'THỜI KHÓA BIỂU TIỂU HỌC' };
+      if (g <= 9) return { title: 'THỜI KHÓA BIỂU THCS' };
+      return { title: 'THỜI KHÓA BIỂU THPT' };
     }
 
     function formatCleanClassTitle(cls) {
@@ -1516,17 +1499,14 @@
       el.entityBadge.classList.toggle('teacher-mode', isTeacher);
       if (isTeacher) {
         el.mainTitle.textContent = 'THỜI KHÓA BIỂU GIÁO VIÊN';
-        el.levelPill.textContent = 'GIÁO VIÊN';
         el.entityTitleMain.textContent = selected || '';
       } else {
         const meta = getLevelMeta(selected);
         el.mainTitle.textContent = meta.title;
-        el.levelPill.textContent = meta.pill;
         el.entityTitleMain.textContent = formatCleanClassTitle(selected);
       }
       if (!STATE.records.length) {
         el.mainTitle.textContent = 'THỜI KHÓA BIỂU FPT SCHOOLS';
-        el.levelPill.textContent = 'SUPABASE CLOUD';
         el.entityTitleMain.textContent = '—';
         el.subTitle.textContent = STATE.source === 'missing_table'
           ? '(Chưa tạo bảng public.tkb_public trên Supabase)'
@@ -1805,9 +1785,7 @@
         drawText(ctx, el.mainTitle, wrapRect, invS, S, tbCx);
         drawText(ctx, el.subTitle, wrapRect, invS, S, tbCx);
 
-        // Level pill & class label
-        const lpInfo = drawBox(ctx, el.levelPill, wrapRect, invS, S);
-        drawText(ctx, el.levelPill, wrapRect, invS, S, lpInfo.x + lpInfo.w / 2);
+        // Class / teacher label
         const bdR = el.entityBadge.getBoundingClientRect();
         const bdRx = (bdR.right - wrapRect.left) * invS * S;
         drawText(ctx, el.entityTitleMain, wrapRect, invS, S, bdRx, 'right');
