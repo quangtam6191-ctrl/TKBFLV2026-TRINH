@@ -747,8 +747,9 @@
       <button type="button" class="btn btn-vs btn-sm" id="btnCloudPull" style="display:none" title="Tải phiên bản mới nhất từ Cloud">↻ Tải mới</button>
       <span class="user-chip" id="userChip" style="display:none" title="Tài khoản đang đăng nhập"></span>
       <button type="button" class="btn btn-danger btn-sm" id="btnLogout" style="display:none" title="Đăng xuất và khóa màn hình">Đăng xuất</button>
-      <button type="button" class="btn btn-green" id="btnTopExportCsv">Xuất CSV Web</button>
-      <button type="button" class="btn btn-blue" id="btnTopOpenPrint">Xem &amp; In A4 ↗</button>
+      <button type="button" class="btn btn-primary btn-sm" id="btnTopPublish" style="display:none" title="Xuất bản TKB hiện tại thẳng lên trang xem công khai (index.html) qua Supabase — không cần Google Sheet hay file CSV">🚀 Xuất bản</button>
+      <button type="button" class="btn btn-green" id="btnTopExportCsv" title="Tải file CSV dự phòng">Xuất CSV Web</button>
+      <button type="button" class="btn btn-blue" id="btnTopOpenPrint" title="Xem nháp &amp; in A4 ngay trên máy này">Xem &amp; In A4 ↗</button>
     </div>
   </header>
 
@@ -1211,6 +1212,7 @@
               <h3>Thao tác nhanh trên TKB &amp; Ràng buộc</h3>
               <div class="exp-actions" style="flex-direction:column;align-items:flex-start">
                 <button type="button" class="btn btn-vs" id="btnUtilLockHdtn">Chuyển HĐTN (T2 Sáng T1 &amp; T6 Chiều T8) thành tiết cố định</button>
+                <button type="button" class="btn btn-vs" id="btnUtilCleanPeriod5">Dọn dữ liệu dư ở Tiết 5 &amp; Tiết 10 (về chuẩn 4 tiết/buổi)</button>
                 <button type="button" class="btn btn-vs" id="btnUtilLockAll">Khóa toàn bộ ô TKB hiện tại</button>
                 <button type="button" class="btn" id="btnUtilUnlockAll">Mở khóa tất cả ô (trừ ô phân ban)</button>
                 <button type="button" class="btn btn-danger" id="btnUtilClearRules">Xóa toàn bộ ràng buộc</button>
@@ -1255,6 +1257,7 @@
           <b>Thao tác:</b> Kéo-thả 2 ô để đổi chỗ • Hoặc bấm nút <b>⇄</b> trên 2 ô để tráo đổi • Bấm <b>🔒</b> để khóa/mở • Bấm <b>✎</b> để sửa trực tiếp. Khay bên dưới hiển thị các tiết PCCM chưa xếp.
         </div>
 
+        <div id="scPeriod5Banner" class="c-item warn" style="display:none;margin-bottom:8px;justify-content:space-between;flex-wrap:wrap"></div>
         <div id="scGridContainer" style="overflow-x:auto"></div>
 
         <div id="unplacedSection" style="margin-top:10px">
@@ -1281,20 +1284,20 @@
     <section class="tab-panel" id="tab-export">
       <div class="export-grid">
         <div class="exp-card">
-          <h3>1. Xuất cho trang xem &amp; in A4 (<code>index.html</code>)</h3>
-          <p>Xuất đúng định dạng ma trận <code>Thứ,Buổi,Tiết (1–8),1A1,1A2,...</code> (vẫn giữ cột <b>Buổi</b>) để nhập thẳng vào tab <b>TKB</b> trên Google Sheet đang kết nối với <code>index.html</code>.</p>
+          <h3>1. Xuất bản lên trang xem &amp; in A4 (<code>index.html</code>)</h3>
+          <p>Chốt xong lịch là bấm <b>🚀 Xuất bản</b> để đẩy thẳng bảng lịch học sang bảng công khai <code>tkb_public</code> trên Supabase — <b>không cần Google Sheet, không cần tải/gửi file CSV</b>. Dữ liệu nội bộ (username FPT, PCCM, ghi chú bận, lịch sử) vẫn khóa kín riêng tư.</p>
+          <div class="cloud-meta-box" id="publicPublishInfo">Chưa kiểm tra trạng thái xuất bản công khai.</div>
           <div class="exp-actions">
-            <button type="button" class="btn btn-primary" id="btnExpWebCsv">Tải CSV chuẩn Web</button>
-            <button type="button" class="btn btn-vs" id="btnCopyWebCsv">Copy CSV</button>
-            <button type="button" class="btn btn-blue" id="btnPreviewInIndex">Lưu nháp &amp; mở index.html ↗</button>
+            <button type="button" class="btn btn-primary" id="btnExpPublishPublic">🚀 Xuất bản lên trang xem</button>
+            <button type="button" class="btn btn-blue" id="btnOpenPublicView">Mở trang xem công khai ↗</button>
+            <button type="button" class="btn btn-vs" id="btnPreviewInIndex">Xem nháp trên máy ↗</button>
           </div>
           <details style="font-size:11.5px;color:#475569;margin-top:4px">
-            <summary style="cursor:pointer;font-weight:700;color:#0F172A">Mẹo xem nháp không cần đụng Google Sheet (?src=local)</summary>
-            <p style="margin:5px 0">Mở <code>index.html</code> và bọc đoạn <code>const sheetUrl = ...</code> cuối hàm <code>init()</code> thêm điều kiện <code>params.get('src') !== 'local'</code>:</p>
-            <pre class="code-box">if (params.get('src') !== 'local') {
-  const sheetUrl = params.get('sheet') || safeGetLS(LS_KEYS.sheetUrl) || DEFAULT_SHEET_URL;
-  ...
-}</pre>
+            <summary style="cursor:pointer;font-weight:700;color:#0F172A">Dự phòng CSV (nếu muốn tải tay hoặc lưu ngoài)</summary>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+              <button type="button" class="btn btn-sm" id="btnExpWebCsv">Tải CSV chuẩn Web</button>
+              <button type="button" class="btn btn-vs btn-sm" id="btnCopyWebCsv">Copy CSV</button>
+            </div>
           </details>
         </div>
 
@@ -1498,9 +1501,6 @@
 
   <script>
     /* ============================================================
-       1. DỮ LIỆU GỐC TRƯỜNG FPT SCHOOLS (22 lớp, 48 GV, 56 môn, 740 dòng TKB)
-       ============================================================ */
-    /* ============================================================
        0. CẤU HÌNH SUPABASE CLOUD (Điền sẵn 2 dòng này trước khi đưa lên link!)
           CHỈ dán anon / publishable key — TUYỆT ĐỐI KHÔNG dán service_role key!
        ============================================================ */
@@ -1572,7 +1572,12 @@
       return (s === 'C' ? mp : 0) + Number(p);
     }
     function fmtSessPeriod(s, p, maxPOverride) {
-      return `${s === 'S' ? 'Sáng' : 'Chiều'} • Tiết ${getGlobalPeriod(s, p, maxPOverride)}`;
+      const mp = maxPOverride || getMaxP();
+      const pn = Number(p);
+      if (pn > mp) {
+        return `${s === 'S' ? 'Sáng' : 'Chiều'} • Tiết ${getGlobalPeriod(s, pn, pn)} (ngoài khung ${mp} tiết)`;
+      }
+      return `${s === 'S' ? 'Sáng' : 'Chiều'} • Tiết ${getGlobalPeriod(s, pn, mp)}`;
     }
     const EVENT_CELL_RE = /^(?:\(\s*)?(?:nghỉ(?:\s+(?:lễ|tết|bù|học|hè|đông|xuân|phép|tạm))?(?:\s+.*)?|lễ\s+(?:khai\s*giảng|bế\s*giảng|tổng\s*kết|kỷ\s*niệm|tri\s*ân|trao\s*thưởng|chào\s*cờ|quốc\s*khánh|giỗ\s*tổ|.*)|khai\s*giảng(?:\s+.*)?|bế\s*giảng(?:\s+.*)?|tổng\s*kết(?:\s+.*)?|hội\s*nghị(?:\s+.*)?|hội\s*thao(?:\s+.*)?|hội\s*diễn(?:\s+.*)?|kiểm\s*tra(?:\s+.*)?|thi\s+(?:giữa|cuối|học\s*kỳ|học\s*kì|thử|tốt\s*nghiệp|hk\s*\d)(?:\s+.*)?|họp\s+(?:phụ\s*huynh|hội\s*đồng|chuyên\s*môn|tổ|gv|lớp)(?:\s+.*)?|chào\s*cờ(?:\s+.*)?|tập\s*trung(?:\s+.*)?|dã\s*ngoại(?:\s+.*)?|tham\s*quan(?:\s+.*)?|tự\s*học(?:\s+.*)?|ngày\s*lễ(?:\s+.*)?|sự\s*kiện(?:\s+.*)?)(?:\s*\))?$/i;
     const REST_ONLY_RE = /^(?:\(\s*)?nghỉ(?:\s*\))?$/i;
@@ -1661,7 +1666,13 @@
       conflict: false,
       remoteAhead: null,   // { version, updatedByEmail, updatedAt }
       saveTimer: null,
-      lastError: ''
+      lastError: '',
+      publicReady: null,        // null | true | false
+      publicPublishing: false,
+      publicApplyDate: '',
+      publicUpdatedAt: '',
+      publicUpdatedByEmail: '',
+      publicError: ''
     };
 
     const ROLE_LABEL = { admin: 'Admin', editor: 'Sửa', viewer: 'Chỉ xem' };
@@ -1718,6 +1729,12 @@
       CLOUD.conflict = false;
       CLOUD.remoteAhead = null;
       CLOUD.lastError = '';
+      CLOUD.publicReady = null;
+      CLOUD.publicPublishing = false;
+      CLOUD.publicApplyDate = '';
+      CLOUD.publicUpdatedAt = '';
+      CLOUD.publicUpdatedByEmail = '';
+      CLOUD.publicError = '';
       saveSessionToTab();
     }
 
@@ -1850,8 +1867,9 @@
         }
         const rows = await res.json();
         if (!Array.isArray(rows) || !rows.length) {
+          const triedEmail = CLOUD.email || '(không rõ email)';
           await this.sbSignOutSilent();
-          throw new Error(`Tài khoản ${CLOUD.email} chưa được cấp quyền trong bảng tkb_members. Liên hệ Admin chạy lệnh SQL cấp quyền.`);
+          throw new Error(`Tài khoản ${triedEmail} chưa được cấp quyền trong bảng tkb_members. Liên hệ Admin chạy lệnh SQL cấp quyền.`);
         }
         CLOUD.role = rows[0].role;
         CLOUD.displayName = rows[0].display_name || '';
@@ -2010,6 +2028,82 @@
         } catch (err) {
           CLOUD.saving = false;
           CLOUD.lastError = err.message;
+          updateCloudUI();
+          throw err;
+        }
+      },
+      async sbLoadPublicMeta() {
+        const cfg = this.getConfig();
+        if (cfg.mode !== 'supabase' || !CLOUD.accessToken) return;
+        try {
+          const res = await this.sbFetch(`/rest/v1/tkb_public?id=eq.${encodeURIComponent(cfg.rowId)}&select=id,apply_date,updated_at,updated_by_email`);
+          if (!res.ok) {
+            const txt = await res.text().catch(() => '');
+            if (res.status === 404 || /PGRST205|does not exist|tkb_public/i.test(txt)) {
+              CLOUD.publicReady = false;
+              CLOUD.publicError = 'Chưa tạo bảng tkb_public trên Supabase (chạy file tkb_public_setup.sql trong SQL Editor).';
+            } else {
+              CLOUD.publicError = `Không đọc được trạng thái xuất bản (HTTP ${res.status}).`;
+            }
+            updateCloudUI();
+            return;
+          }
+          const rows = await res.json();
+          CLOUD.publicReady = true;
+          CLOUD.publicError = '';
+          if (Array.isArray(rows) && rows.length) {
+            CLOUD.publicApplyDate = rows[0].apply_date || '';
+            CLOUD.publicUpdatedAt = rows[0].updated_at || '';
+            CLOUD.publicUpdatedByEmail = rows[0].updated_by_email || '';
+          } else {
+            CLOUD.publicApplyDate = '';
+            CLOUD.publicUpdatedAt = '';
+            CLOUD.publicUpdatedByEmail = '';
+          }
+          updateCloudUI();
+        } catch (err) {
+          CLOUD.publicError = err.message || 'Lỗi kiểm tra bảng tkb_public.';
+          updateCloudUI();
+        }
+      },
+      async sbPublishPublic(stateObj) {
+        if (CLOUD.role === 'viewer') return { ok: false, reason: 'viewer' };
+        const cfg = this.getConfig();
+        const csv = buildWebCsv();
+        const applyDate = String((stateObj && stateObj.meta && stateObj.meta.applyDate) || computeApplyRange((stateObj && stateObj.meta && stateObj.meta.mondayDate) || '2026-12-28', !!(stateObj && stateObj.meta && stateObj.meta.includeSaturday)));
+        CLOUD.publicPublishing = true;
+        CLOUD.publicError = '';
+        updateCloudUI();
+        try {
+          const res = await this.sbFetch('/rest/v1/tkb_public?on_conflict=id', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
+            body: JSON.stringify({ id: cfg.rowId, csv, apply_date: applyDate })
+          });
+          if (!res.ok) {
+            const txt = await res.text().catch(() => '');
+            if (res.status === 404 || /PGRST205|does not exist|tkb_public/i.test(txt)) {
+              CLOUD.publicReady = false;
+              throw new Error('Chưa tạo bảng public.tkb_public trên Supabase — hãy chạy file tkb_public_setup.sql trong SQL Editor trước!');
+            }
+            if (res.status === 401 || res.status === 403 || /row-level security/i.test(txt)) {
+              throw new Error('Tài khoản chưa có quyền xuất bản lên bảng tkb_public (cần quyền admin hoặc editor).');
+            }
+            throw new Error(`Xuất bản thất bại (HTTP ${res.status})${txt ? ': ' + txt.slice(0, 120) : ''}`);
+          }
+          const rows = await res.json().catch(() => []);
+          const r = (Array.isArray(rows) && rows[0]) ? rows[0] : {};
+          CLOUD.publicReady = true;
+          CLOUD.publicApplyDate = r.apply_date || applyDate;
+          CLOUD.publicUpdatedAt = r.updated_at || new Date().toISOString();
+          CLOUD.publicUpdatedByEmail = r.updated_by_email || CLOUD.email;
+          CLOUD.publicError = '';
+          CLOUD.publicPublishing = false;
+          updateCloudUI();
+          return { ok: true, applyDate: CLOUD.publicApplyDate };
+        } catch (err) {
+          CLOUD.publicPublishing = false;
+          CLOUD.publicError = err.message;
           updateCloudUI();
           throw err;
         }
@@ -2445,6 +2539,34 @@
           $('cloudSessionInfo').textContent = `Đang dùng API Server riêng: ${cfg.apiUrl || '(chưa nhập URL)'}`;
         } else {
           $('cloudSessionInfo').textContent = 'Đang dùng LocalStorage (chỉ lưu trên trình duyệt này, không tự đồng bộ giữa 2 máy).';
+        }
+      }
+      const canPub = isAuthed && CLOUD.role !== 'viewer';
+      if ($('btnTopPublish')) {
+        $('btnTopPublish').style.display = canPub ? '' : 'none';
+        $('btnTopPublish').disabled = !!CLOUD.publicPublishing;
+        $('btnTopPublish').textContent = CLOUD.publicPublishing ? 'Đang xuất bản...' : '🚀 Xuất bản';
+      }
+      if ($('btnExpPublishPublic')) {
+        $('btnExpPublishPublic').disabled = !canPub || !!CLOUD.publicPublishing;
+        $('btnExpPublishPublic').textContent = CLOUD.publicPublishing ? 'Đang xuất bản...' : '🚀 Xuất bản lên trang xem';
+      }
+      if ($('publicPublishInfo')) {
+        if (!isSb) {
+          $('publicPublishInfo').textContent = 'Chỉ dùng được nút Xuất bản trực tiếp khi đăng nhập Supabase Cloud.';
+        } else if (!isAuthed) {
+          $('publicPublishInfo').textContent = 'Chưa đăng nhập Cloud.';
+        } else if (CLOUD.publicReady === false) {
+          $('publicPublishInfo').innerHTML = `<span style="color:#B91C1B"><b>Chưa tạo bảng <code>tkb_public</code>:</b> Mở Supabase → SQL Editor → chạy file <code>tkb_public_setup.sql</code> để bật xuất bản trực tiếp.</span>`;
+        } else if (CLOUD.publicUpdatedAt) {
+          $('publicPublishInfo').innerHTML =
+            `<b>Bản đang hiển thị công khai:</b> Tuần <b>${esc(CLOUD.publicApplyDate || '—')}</b><br>` +
+            `<b>Cập nhật lần cuối:</b> ${fmtCloudTime(CLOUD.publicUpdatedAt)}${CLOUD.publicUpdatedByEmail ? ' bởi <b>' + esc(CLOUD.publicUpdatedByEmail) + '</b>' : ''}` +
+            (CLOUD.publicError ? `<br><span style="color:#B91C1B"><b>Lỗi gần nhất:</b> ${esc(CLOUD.publicError)}</span>` : '');
+        } else if (CLOUD.publicError) {
+          $('publicPublishInfo').innerHTML = `<span style="color:#B91C1B"><b>Lưu ý:</b> ${esc(CLOUD.publicError)}</span>`;
+        } else {
+          $('publicPublishInfo').textContent = 'Bảng tkb_public sẵn sàng — chưa xuất bản lần nào. Bấm "🚀 Xuất bản lên trang xem" để công khai TKB hiện tại.';
         }
       }
     }
@@ -3540,6 +3662,21 @@
         <div class="kpi-card ${hardErrs.length?'red':'green'}"><div class="kpi-val">${hardErrs.length}</div><div class="kpi-lbl">Xung đột cứng (trùng GV/phòng/bận)</div></div>
         <div class="kpi-card ${issues.length-hardErrs.length?'':'green'}"><div class="kpi-val">${issues.length - hardErrs.length}</div><div class="kpi-lbl">Cảnh báo mềm (định mức/môn)</div></div>
       `;
+      const p5Banner = $('scPeriod5Banner');
+      if (p5Banner) {
+        const curMaxP = Number(S.meta.periodsPerSession) === 5 ? 5 : 4;
+        const realP5 = S.timetable.filter(r => !r.ph && Number(r.p) >= 5).length;
+        if (curMaxP === 5 && realP5 === 0) {
+          const ex = countExtraPeriod5Items(S);
+          const canFix = !isViewingHistory() && !isViewerRole();
+          p5Banner.style.display = 'flex';
+          p5Banner.innerHTML = `<span><b>Lưu ý:</b> Đang bật khung <b>5 tiết/buổi (Tiết 5 &amp; Tiết 10)</b> nhưng không có tiết học thật nào ở 2 hàng này${ex.total ? ` (có ${ex.total} ô nghỉ/bận/ghi chú dư)` : ''}. Để tránh lệch số tiết khi xuất FSB/DATASHEET, nên đưa về chuẩn 4 tiết/buổi.</span>` +
+            (canFix ? '<button type="button" class="btn btn-primary btn-sm" onclick="cleanExtraPeriod5Items(true)">Đưa về 4 tiết &amp; dọn dư</button>' : '');
+        } else {
+          p5Banner.style.display = 'none';
+          p5Banner.innerHTML = '';
+        }
+      }
 
       const vm = $('scViewMode').value;
       const ent = $('scEntity').value;
@@ -5009,7 +5146,10 @@
       ].map(([lv, st]) => `<div style="margin:2px 0"><b>${lv}:</b> ${st.count} tiết • ` +
         `<span class="badge ${st.missUser?'b-mix':'b-ok'}">Thiếu username: ${st.missUser}</span> ` +
         `<span class="badge ${st.missSub?'b-err':'b-ok'}">Thiếu mã môn: ${st.missSub}</span></div>`
-      ).join('');
+      ).join('') +
+      ((Number(S.meta.periodsPerSession) === 5 && S.timetable.filter(r => !r.ph && Number(r.p) >= 5).length === 0)
+        ? '<div class="c-item warn" style="margin-top:6px"><b>Cảnh báo Slot:</b> Khung lưới đang ở <b>5 tiết/buổi</b> dù không có tiết học ở Tiết 5/10 — tiết chiều sẽ xuất thành Slot 6–9! Hãy đưa về <b>4 tiết/buổi</b> (Tab 3 → Tiện ích) trước khi xuất Excel FSB.</div>'
+        : '');
       renderHistoryControls();
       updateCloudUI();
     }
@@ -5046,7 +5186,7 @@
       btn.classList.add('active');
       $('tab-' + btn.dataset.tab).classList.add('active');
       if (btn.dataset.tab === 'schedule') renderScheduleTab();
-      if (btn.dataset.tab === 'export') renderExportTab();
+      if (btn.dataset.tab === 'export') { renderExportTab(); if (DATA_STORE.getConfig().mode === 'supabase' && CLOUD.accessToken) DATA_STORE.sbLoadPublicMeta().catch(() => {}); }
       if (btn.dataset.tab === 'pccm') renderPccm();
       if (btn.dataset.tab === 'catalog') renderCatalog();
     });
@@ -5122,12 +5262,61 @@
       downloadText('TKB_FPT_Chuan_Web.csv', buildWebCsv());
       showToast('Đã tải TKB_FPT_Chuan_Web.csv');
     });
+    async function publishToPublic() {
+      if (!ensureEditable()) return;
+      const cfg = DATA_STORE.getConfig();
+      if (cfg.mode !== 'supabase' || !CLOUD.accessToken) {
+        showToast('Chỉ xuất bản trực tiếp được khi đang đăng nhập Supabase Cloud!');
+        return;
+      }
+      if (CLOUD.conflict) {
+        showToast('Đang xung đột phiên bản Cloud — hãy xử lý thanh cảnh báo đỏ trước khi xuất bản!');
+        return;
+      }
+      const clsCnt = (STATE.classes || []).length;
+      const activeCnt = (STATE.timetable || []).filter(r => !r.ph).length;
+      if (!clsCnt || !activeCnt) {
+        if (!confirm('TKB hiện tại đang trống (0 lớp hoặc 0 tiết học). Bạn vẫn muốn xuất bản đè lên trang xem công khai?')) return;
+      }
+      const applyTxt = STATE.meta.applyDate || computeApplyRange(STATE.meta.mondayDate, !!STATE.meta.includeSaturday);
+      const curMaxP = Number(STATE.meta.periodsPerSession) === 5 ? 5 : 4;
+      const realP5 = (STATE.timetable || []).filter(r => !r.ph && Number(r.p) >= 5).length;
+      let extraWarn = '';
+      if (curMaxP === 5 && realP5 === 0) {
+        extraWarn = '\nLưu ý: Đang bật khung 5 tiết/buổi dù Tiết 5 & Tiết 10 không có tiết học thật.';
+      }
+      if (!confirm(`Xuất bản TKB tuần ${applyTxt} (${clsCnt} lớp, ${activeCnt} tiết) lên trang xem công khai (index.html)?${extraWarn}`)) return;
+      try {
+        if (CLOUD.dirty && !CLOUD.conflict) {
+          const sv = await flushCloudSaveNow(false);
+          if (sv && sv.conflict) {
+            showToast('Máy khác vừa lưu bản mới — hãy giải quyết xung đột trước khi xuất bản!');
+            return;
+          }
+        }
+        const res = await DATA_STORE.sbPublishPublic(STATE);
+        if (res && res.ok) showToast(`Đã xuất bản TKB (${res.applyDate}) — mọi máy mở index.html sẽ thấy ngay!`);
+      } catch (err) {
+        showToast(err.message || 'Lỗi xuất bản TKB.');
+        setActiveTab('export');
+      }
+    }
+    $('btnTopPublish').addEventListener('click', publishToPublic);
+    $('btnExpPublishPublic').addEventListener('click', publishToPublic);
+    $('btnOpenPublicView').addEventListener('click', () => {
+      const S = getViewState();
+      const vm = $('scViewMode').value, ent = $('scEntity').value;
+      const q = vm === 'teacher' && ent ? `gv=${encodeURIComponent(ent)}` : `lop=${encodeURIComponent(vm === 'class' && ent ? ent : (S.classes[0] ? S.classes[0].id : '1A1'))}`;
+      window.open(`./?${q}&gvshow=1`, '_blank');
+    });
     $('btnTopOpenPrint').addEventListener('click', () => {
       const csv = buildWebCsv();
       localStorage.setItem('fpt_tkb_cached_csv_final', csv);
       localStorage.setItem('fpt_tkb_cached_at_final', nowTimeStr().split(' ')[1] || '');
-      const S = getViewState(); const cls = $('scViewMode').value === 'class' ? $('scEntity').value : (S.classes[0] ? S.classes[0].id : '1A1');
-      window.open(`./?lop=${encodeURIComponent(cls)}&gvshow=1&src=local&apply=${encodeURIComponent(S.meta.applyDate || computeApplyRange(S.meta.mondayDate, !!S.meta.includeSaturday))}`, '_blank');
+      const S = getViewState();
+      const vm = $('scViewMode').value, ent = $('scEntity').value;
+      const q = vm === 'teacher' && ent ? `gv=${encodeURIComponent(ent)}` : `lop=${encodeURIComponent(vm === 'class' && ent ? ent : (S.classes[0] ? S.classes[0].id : '1A1'))}`;
+      window.open(`./?${q}&gvshow=1&src=local&apply=${encodeURIComponent(S.meta.applyDate || computeApplyRange(S.meta.mondayDate, !!S.meta.includeSaturday))}`, '_blank');
     });
 
     // Catalog CRUD
@@ -5144,8 +5333,13 @@
         const idx = STATE.classes.findIndex(c => c.id === orig);
         if (idx >= 0) STATE.classes[idx] = obj;
         if (orig !== id) {
+          if (STATE.classes.some((c, i) => i !== idx && c.id === id)) { showToast('Mã lớp này đã tồn tại!'); return; }
+          STATE.classes.forEach(c => { if (c.parent === orig) c.parent = id; });
           STATE.assignments.forEach(a => { if (a.classId === orig) a.classId = id; });
           STATE.timetable.forEach(r => { if (r.c === orig) r.c = id; });
+          STATE.constraints.fixedSlots.forEach(x => { if (x.classId === orig) x.classId = id; });
+          STATE.constraints.classOffSlots.forEach(x => { if (x.classId === orig) x.classId = id; });
+          STATE.constraints.subjectRules.forEach(x => { if (x.classId === orig) x.classId = id; });
         }
       } else {
         if (STATE.classes.some(c => c.id === id)) { showToast('Lớp này đã tồn tại!'); return; }
@@ -5198,17 +5392,42 @@
         name, codeTH: $('subTH').value.trim(), codeTHCS: $('subTHCS').value.trim(),
         codeTHPT: $('subTHPT').value.trim(), note: $('subNote').value.trim()
       };
+      let extraMsg = '';
       if (orig) {
         const idx = STATE.subjects.findIndex(x => x.name === orig);
+        if (orig !== name && STATE.subjects.some((x, i) => i !== idx && x.name === name)) {
+          showToast('Tên môn này đã tồn tại trong danh mục!');
+          return;
+        }
         if (idx >= 0) STATE.subjects[idx] = obj;
+        if (orig !== name) {
+          let tCnt = 0, pCnt = 0, fxCnt = 0, srCnt = 0;
+          STATE.timetable.forEach(r => { if (r.sub === orig) { r.sub = name; tCnt++; } });
+          STATE.assignments.forEach(a => { if (a.subject === orig) { a.subject = name; pCnt++; } });
+          STATE.constraints.fixedSlots.forEach(fx => { if (fx.subject === orig) { fx.subject = name; fxCnt++; } });
+          STATE.constraints.subjectRules.forEach(sr => { if (sr.subject === orig) { sr.subject = name; srCnt++; } });
+          const ps = [];
+          if (tCnt) ps.push(`${tCnt} tiết TKB`);
+          if (pCnt) ps.push(`${pCnt} dòng PCCM`);
+          if (fxCnt) ps.push(`${fxCnt} tiết cố định`);
+          if (srCnt) ps.push(`${srCnt} ràng buộc`);
+          if (ps.length) extraMsg = ` (đã đồng bộ: ${ps.join(', ')})`;
+        }
       } else {
+        if (STATE.subjects.some(x => x.name === name)) {
+          showToast('Môn này đã tồn tại trong danh mục!');
+          return;
+        }
         STATE.subjects.push(obj);
       }
       $('subEditOrig').value = ''; $('subName').value = ''; $('subTH').value = ''; $('subTHCS').value = ''; $('subTHPT').value = ''; $('subNote').value = '';
       $('btnCancelSubject').style.display = 'none';
-      persist(); renderAll(); showToast('Đã lưu môn ' + name);
+      persist(); renderAll(); showToast(`Đã lưu môn "${name}"${extraMsg}`);
     });
-    $('btnCancelSubject').addEventListener('click', () => { $('subEditOrig').value = ''; $('subName').value = ''; $('btnCancelSubject').style.display = 'none'; });
+    $('btnCancelSubject').addEventListener('click', () => {
+      $('subEditOrig').value = ''; $('subName').value = ''; $('subTH').value = ''; $('subTHCS').value = ''; $('subTHPT').value = ''; $('subNote').value = '';
+      $('btnCancelSubject').style.display = 'none';
+    });
     $('searchSubjectCat').addEventListener('input', renderCatalog);
 
     // PCCM
@@ -5222,7 +5441,17 @@
       const eid = $('pcEditId').value;
       if (eid) {
         const a = STATE.assignments.find(x => x.id === eid);
-        if (a) Object.assign(a, { classId, subject, teacher, periods, blockSize });
+        if (a) {
+          const oldCls = a.classId, oldSub = a.subject, oldT = a.teacher || '';
+          Object.assign(a, { classId, subject, teacher, periods, blockSize });
+          if (oldCls === classId && (oldSub !== subject || oldT !== (teacher || ''))) {
+            const matches = STATE.timetable.filter(r => !r.ph && r.c === oldCls && r.sub === oldSub && (r.t || '') === oldT);
+            if (matches.length > 0 && confirm(`Phát hiện ${matches.length} tiết đang xếp trên TKB của lớp ${classId} (${oldSub}${oldT ? ' - ' + oldT : ''}).\nBấm OK để cập nhật luôn sang "${subject}${teacher ? ' - ' + teacher : ''}" trên bảng TKB?`)) {
+              matches.forEach(r => { r.sub = subject; r.t = teacher || ''; });
+              renderScheduleTab();
+            }
+          }
+        }
       } else {
         const ns = normalizeMergeText(subject).toLowerCase();
         const nt = normalizeMergeText(teacher || '').toLowerCase();
@@ -5231,7 +5460,14 @@
           normalizeMergeText(a.subject).toLowerCase() === ns &&
           normalizeMergeText(a.teacher || '').toLowerCase() === nt
         );
-        if (exist) { exist.periods = Number(exist.periods || 0) + periods; exist.blockSize = blockSize; }
+        if (exist) {
+          if (periods === 0) {
+            showToast('Dòng này đã có sẵn — muốn đổi về 0 tiết hãy sửa ở cột Số tiết hoặc bấm ✎ trên dòng đó!');
+            return;
+          }
+          exist.periods = Number(exist.periods || 0) + periods;
+          exist.blockSize = blockSize;
+        }
         else STATE.assignments.push({ id: `PC${Date.now()}`, classId, subject, teacher, periods, blockSize });
       }
       $('pcEditId').value = ''; $('pcSubject').value = ''; $('btnCancelPccm').style.display = 'none';
@@ -5388,6 +5624,40 @@
       renderConflicts();
     });
 
+    function countExtraPeriod5Items(stateObj) {
+      const S = stateObj || STATE;
+      const co = (S.constraints && Array.isArray(S.constraints.classOffSlots)) ? S.constraints.classOffSlots.filter(x => Number(x.period) >= 5).length : 0;
+      const gb = (S.constraints && Array.isArray(S.constraints.teacherBusySlots)) ? S.constraints.teacherBusySlots.filter(x => Number(x.period) >= 5).length : 0;
+      const fx = (S.constraints && Array.isArray(S.constraints.fixedSlots)) ? S.constraints.fixedSlots.filter(x => Number(x.period) >= 5).length : 0;
+      const tt = Array.isArray(S.timetable) ? S.timetable.filter(r => Number(r.p) >= 5).length : 0;
+      return { co, gb, fx, tt, total: co + gb + fx + tt };
+    }
+    window.cleanExtraPeriod5Items = (alsoSwitchTo4 = true) => {
+      if (!ensureEditable()) return;
+      const ex = countExtraPeriod5Items(STATE);
+      if (!ex.total && (!alsoSwitchTo4 || Number(STATE.meta.periodsPerSession) !== 5)) {
+        showToast('Không có dữ liệu dư ở Tiết 5 & Tiết 10!');
+        return;
+      }
+      const realTt5 = STATE.timetable.filter(r => !r.ph && Number(r.p) >= 5).length;
+      const parts = [];
+      if (ex.co) parts.push(`${ex.co} ô nghỉ lớp`);
+      if (ex.gb) parts.push(`${ex.gb} ô GV bận`);
+      if (ex.fx) parts.push(`${ex.fx} tiết cố định`);
+      if (ex.tt) parts.push(`${ex.tt} ô trên TKB${realTt5 ? ` (gồm ${realTt5} tiết học thật!)` : ''}`);
+      const msg = (alsoSwitchTo4 ? 'Đưa khung lưới về chuẩn 4 tiết/buổi' : 'Dọn dữ liệu Tiết 5 & 10') +
+        (ex.total ? ` và XÓA ${parts.join(', ')}?` : '?');
+      if (!confirm(msg)) return;
+      STATE.constraints.classOffSlots = STATE.constraints.classOffSlots.filter(x => Number(x.period) < 5);
+      STATE.constraints.teacherBusySlots = STATE.constraints.teacherBusySlots.filter(x => Number(x.period) < 5);
+      STATE.constraints.fixedSlots = STATE.constraints.fixedSlots.filter(x => Number(x.period) < 5);
+      STATE.timetable = STATE.timetable.filter(r => Number(r.p) < 5);
+      if (alsoSwitchTo4) STATE.meta.periodsPerSession = 4;
+      persist(true);
+      renderAll();
+      showToast(alsoSwitchTo4 ? `Đã đưa về 4 tiết/buổi${ex.total ? ` & dọn ${ex.total} mục dư` : ''}!` : `Đã dọn ${ex.total} mục ở Tiết 5 & 10!`);
+    };
+
     // Utils
     $('optIncludeSat').addEventListener('change', e => {
       if (!ensureEditable()) { e.target.checked = !!getViewState().meta.includeSaturday; return; }
@@ -5397,9 +5667,20 @@
     });
     $('optPeriodsPerSess').addEventListener('change', e => {
       if (!ensureEditable()) { e.target.value = String(getViewState().meta.periodsPerSession || 4); return; }
-      STATE.meta.periodsPerSession = Number(e.target.value);
-      persist(); renderAll();
+      const nextVal = Number(e.target.value) === 5 ? 5 : 4;
+      STATE.meta.periodsPerSession = nextVal;
+      if (nextVal === 4) {
+        const ex = countExtraPeriod5Items(STATE);
+        if (ex.total > 0 && confirm(`Đã chuyển về chuẩn 4 tiết/buổi.\nPhát hiện ${ex.total} mục đang lưu ở Tiết 5 & Tiết 10 (${ex.co} nghỉ lớp, ${ex.gb} GV bận, ${ex.fx} cố định, ${ex.tt} ô TKB).\nBấm OK để xóa luôn các mục dư này (hoặc Cancel để tạm giữ ẩn).`)) {
+          STATE.constraints.classOffSlots = STATE.constraints.classOffSlots.filter(x => Number(x.period) < 5);
+          STATE.constraints.teacherBusySlots = STATE.constraints.teacherBusySlots.filter(x => Number(x.period) < 5);
+          STATE.constraints.fixedSlots = STATE.constraints.fixedSlots.filter(x => Number(x.period) < 5);
+          STATE.timetable = STATE.timetable.filter(r => Number(r.p) < 5);
+        }
+      }
+      persist(true); renderAll();
     });
+    $('btnUtilCleanPeriod5').addEventListener('click', () => window.cleanExtraPeriod5Items(true));
     $('btnUtilLockHdtn').addEventListener('click', () => {
       if (!ensureEditable()) return;
       const stamp = nowTimeStr();
@@ -5717,16 +5998,22 @@
           const cCols = []; hdr.forEach((h, idx) => { if (idx!==iD&&idx!==iS&&idx!==iP&&h&&!/^unnamed/i.test(h)) cCols.push({ idx, name: h }); });
           if (!cCols.length) throw new Error('Không tìm thấy cột lớp nào trong file CSV.');
 
-          // Pass 1: inspect session size (4 vs 5 periods/session) across file
-          let hasMorning5 = false, maxRawP = 0;
+          // Pass 1: inspect session size (4 vs 5 periods/session) using ONLY rows that contain at least 1 real class cell
+          let hasMorning5 = false, maxRawP = 0, p1CurS = '';
           for (let r = hi + 1; r < rows.length; r++) {
             const rr = rows[r];
             if (!rr || rr.length <= iP) continue;
+            if (/hiệu trưởng|ngày \d+ tháng/.test(rr.join(' ').toLowerCase())) continue;
+            if (iS >= 0) {
+              const rs = normalizeCsvSession(rr[iS]);
+              if (rs) p1CurS = rs;
+            }
+            const hasAnyClassVal = cCols.some(cc => (rr[cc.idx] || '').trim() !== '');
+            if (!hasAnyClassVal) continue;
             const rawP = parseInt(String(rr[iP] || '').trim(), 10);
-            if (!isNaN(rawP)) {
+            if (!isNaN(rawP) && rawP >= 1 && rawP <= 10) {
               if (rawP > maxRawP) maxRawP = rawP;
-              const rs = iS >= 0 ? normalizeCsvSession(rr[iS]) : '';
-              if (rs === 'S' && rawP === 5) hasMorning5 = true;
+              if (iS >= 0 && p1CurS === 'S' && rawP === 5) hasMorning5 = true;
             }
           }
           const sessSize = (hasMorning5 || maxRawP >= 9) ? 5 : 4;
@@ -5814,9 +6101,11 @@
           if (!newBoard.length) throw new Error('Không đọc được tiết học hợp lệ nào từ file CSV.');
           STATE.timetable = newBoard;
           if (hasSat) STATE.meta.includeSaturday = true;
-          if (sessSize === 5) STATE.meta.periodsPerSession = 5;
+          const prevPps = Number(STATE.meta.periodsPerSession) === 5 ? 5 : 4;
+          STATE.meta.periodsPerSession = sessSize;
 
-          const parts = [`Đã nhập ${newBoard.length} tiết`];
+          const parts = [`Đã nhập ${newBoard.length} tiết (${sessSize} tiết/buổi)`];
+          if (prevPps !== sessSize) parts.push(`chuyển khung lưới → ${sessSize} tiết/buổi`);
           if (autoSync) {
             const keepZ = !$('optKeepZeroPccm') || $('optKeepZeroPccm').checked;
             STATE.assignments = rebuildPccmFromTimetable(newBoard, STATE.assignments, STATE.classes, keepZ);
@@ -5859,6 +6148,9 @@
       hideAuthGate();
       renderAll();
       updateCloudUI();
+      if (DATA_STORE.getConfig().mode === 'supabase' && CLOUD.accessToken) {
+        DATA_STORE.sbLoadPublicMeta().catch(() => {});
+      }
     }
 
     // Auth Gate handlers
