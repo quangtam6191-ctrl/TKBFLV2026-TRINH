@@ -352,16 +352,6 @@
       font-weight: 800;
       white-space: nowrap;
       letter-spacing: -0.02em;
-      gap: 1px;
-    }
-    .tkb-time .time-sub {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #1E293B;
-      line-height: 1.05;
-      letter-spacing: 0;
-      opacity: 0.92;
-      white-space: nowrap;
     }
     .empty-state {
       grid-column: 1 / -1;
@@ -1376,10 +1366,8 @@
       let minT = 99;
       timeEls.forEach(t => {
         const sp = t.querySelector('.fit-txt') || t;
-        const sub = t.querySelector('.time-sub');
-        const subH = sub ? (sub.offsetHeight || 11) + 2 : 0;
-        fitSingleLine(sp, Math.max(60, t.clientWidth - 10), Math.max(16, t.clientHeight - subH - 4), 12.5, 20);
-        minT = Math.min(minT, parseFloat(sp.style.fontSize) || 18);
+        fitSingleLine(sp, Math.max(60, t.clientWidth - 10), Math.max(20, t.clientHeight - 4), 13, 21);
+        minT = Math.min(minT, parseFloat(sp.style.fontSize) || 19);
       });
       if (minT < 99) timeEls.forEach(t => { (t.querySelector('.fit-txt') || t).style.fontSize = minT.toFixed(2) + 'px'; });
 
@@ -1590,11 +1578,8 @@
         html += `<div class="tkb-hr" style="grid-column:2 / -1;grid-row:2">${HR_STAR_SVG}<span class="hr-text">Sinh hoạt đầu giờ</span></div>`;
       }
 
-      const maxPerSess = Math.max(4, ...lessonSlots.map(sl => sl.p));
       const matrix = lessonSlots.map((slot, rIdx) => {
-        const gP = (slot.s === 'C' ? maxPerSess : 0) + slot.p;
-        const pLbl = `${slot.s === 'S' ? 'Sáng' : 'Chiều'} • Tiết ${gP}`;
-        html += `<div class="tkb-time" style="grid-column:1;grid-row:${rIdx + 3}"><span class="time-sub">${pLbl}</span><span class="fit-txt">${escapeHtml(slot.label)}</span></div>`;
+        html += `<div class="tkb-time" style="grid-column:1;grid-row:${rIdx + 3}"><span class="fit-txt">${escapeHtml(slot.label)}</span></div>`;
         return activeDays.map(day => {
           const matches = filtered.filter(r => r.d === day && r.s === slot.s && r.p === slot.p);
           if (!matches.length) return { matches: [], mergeable: false, key: '', isEvt: false, isRest: false };
@@ -1836,8 +1821,6 @@
             drawText(ctx, box.querySelector('.hdr-vi'), wrapRect, invS, S, cx);
             drawText(ctx, box.querySelector('.hdr-en'), wrapRect, invS, S, cx);
           } else if (box.classList.contains('tkb-time')) {
-            const ts = box.querySelector('.time-sub');
-            if (ts) drawText(ctx, ts, wrapRect, invS, S, cx);
             drawText(ctx, box.querySelector('.fit-txt') || box, wrapRect, invS, S, cx);
           } else if (box.classList.contains('tkb-hr')) {
             const starEl = box.querySelector('svg');
